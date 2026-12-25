@@ -1,5 +1,7 @@
 // Elementi jednog niza u njegovim mjerama: x nadesno, y uvis, z ka sobi. Sve što se otvara je zasebna pokretna grupa.
+
 import * as THREE from 'three'
+import { redLadica } from '../kuhinja/ladice.ts'
 import { jePloca, jeVisok, type Kuhinja } from '../kuhinja/model.ts'
 import { kv, type Uv } from './geometrija.ts'
 import type { Materijali } from './materijali.ts'
@@ -269,9 +271,6 @@ function vitrina(b: Gradnja, a: number, c: number, y0: number, y1: number, dub: 
   }
 }
 
-const redLadica = (s: number): ('tanjiri' | 'serpe' | 'pribor')[] =>
-  s >= 0.6 ? ['serpe', 'tanjiri'] : ['serpe', 'pribor']
-
 export function napraviNiz(b: Gradnja) {
   const { g, M, o, vrh, k } = b
   const zlijeb = k.izbor.rucka === 'zlijeb'
@@ -320,7 +319,7 @@ export function napraviNiz(b: Gradnja) {
     }
     trup(b, a, c, 0.09, 0.898, 0.545, vrsta === 'vrata' ? [0.48] : [])
     if (vrsta === 'ladice' || vrsta === 'ploca') {
-      const [dolje, gore] = redLadica(sirina(e))
+      const [dolje, gore] = redLadica(Math.round(sirina(e) * 100))
       kv(g, M.bronza, a + 0.002, c - 0.002, 0.455, 0.505, 0.546, 0.566, { r: 0 })
       ladica(b, e.i, a, c, D0, 0.465, dolje ?? null)
       ladica(b, e.i, a, c, 0.495, D1, gore ?? null)

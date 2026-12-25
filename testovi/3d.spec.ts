@@ -17,7 +17,7 @@ const otvori = async (page: Page) => {
   return greske
 }
 
-test('svih šest kuhinja se nacrta, ujutru i uveče, bez grešaka', async ({ page }) => {
+test('@3d svih šest kuhinja se nacrta, ujutru i uveče, bez grešaka', async ({ page }) => {
   const greske = await otvori(page)
   const r = await page.evaluate(async () => {
     const izlaz: { id: string; sredina: number; razlika: number; poziva: number }[] = []
@@ -52,7 +52,7 @@ test('svih šest kuhinja se nacrta, ujutru i uveče, bez grešaka', async ({ pag
   expect(greske).toEqual([])
 })
 
-test('dodir otvara front, a drugi dodir ga zatvara', async ({ page }) => {
+test('@3d dodir otvara front, a drugi dodir ga zatvara', async ({ page }) => {
   const greske = await otvori(page)
   // sredina prvog donjeg elementa sa ladicama ili vratima u glavnom nizu kuhinje „bijela“
   const t = await page.evaluate(async () => {
@@ -85,7 +85,7 @@ test('dodir otvara front, a drugi dodir ga zatvara', async ({ page }) => {
   expect(greske).toEqual([])
 })
 
-test('šetnja tastaturom pomjera pogled, a Escape vraća cijelu kuhinju', async ({ page }) => {
+test('@3d šetnja tastaturom pomjera pogled, a Escape vraća cijelu kuhinju', async ({ page }) => {
   await otvori(page)
   const dugme = page.locator('[data-setnja]')
   await dugme.click()
@@ -101,7 +101,7 @@ test('šetnja tastaturom pomjera pogled, a Escape vraća cijelu kuhinju', async 
   await expect(dugme).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('bez 3D-a i kad se 3D prekine stranica to kaže riječima', async ({ page, context }) => {
+test('@3d bez 3D-a i kad se 3D prekine stranica to kaže riječima', async ({ page, context }) => {
   await otvori(page)
   await page.evaluate(() =>
     document.querySelector('canvas')?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(),

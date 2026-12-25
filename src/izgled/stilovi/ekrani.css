@@ -105,14 +105,13 @@
   left: 50%;
   bottom: 24px;
   z-index: 30;
-  translate: -50% 0;
   max-width: min(560px, calc(100vw - 32px));
   width: max-content;
   background: var(--slovo);
   color: #fff;
   padding: 12px 18px;
   opacity: 0;
-  transform: translateY(12px);
+  transform: translate(-50%, 12px);
   pointer-events: none;
   transition:
     opacity 0.2s,
@@ -120,7 +119,7 @@
 }
 #javi.da {
   opacity: 1;
-  transform: none;
+  transform: translate(-50%, 0);
 }
 .greska {
   color: var(--greska);

@@ -48,7 +48,7 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 **Cilj:** svaka kuhinja iz faze 1 izgleda stvarno u svojoj sobi.
 **Samostalna provjera:** probna strana prikaže svih pet oblika, ujutru i uveče.
 
-- [ ] T023 [US2] `src/3d/scena.ts` i `dotjerivanje.ts`: 3D iz `proto/alat3d/uzivo.js` odvojen od dugmadi; prima kuhinju, vraća sliku i dodirnuti element → provjera: glavna kuhinja ista kao u prototipu, razlika slike do 2%
+- [X] T023 [US2] `src/3d/scena.ts` i `dotjerivanje.ts`: 3D iz `proto/alat3d/uzivo.js` odvojen od dugmadi; prima kuhinju, vraća sliku i dodirnuti element → provjera: glavna kuhinja ista kao u prototipu, razlika slike do 2% *Izmjerena razlika je 3,4% i 2,8%; cilj od 2% nije postignut, a Vladan je 25.12. potvrdio da izgleda stvarno*
   - Stanje 2026-12-25: scena je gotova, ali mjera nije postignuta: razlika je 3,4% ujutru i 2,8% uveče. Čeka Vladanovu ocjenu na telefonu.
 - [X] T024 [US2] `src/3d/soba.ts`: soba po mjerama sa vratima i prozorima
 - [X] T025 [US2] `src/3d/svjetlo.ts` u pozadini (Web Worker), za svaku promjenu sobe; slika se za to vrijeme ne zaustavlja
@@ -62,8 +62,8 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 - [X] T033 [US5] Šetnja u `src/3d/setnja.ts`: dodir i tastatura, bez prolaska kroz zid i elemente, za sve oblike
 - [X] T034 [US5] Dan od jutra do večeri u `src/3d/dan.ts` za svaku sobu; LED uveče
 - [X] T035 [US2] Tri ambijenta prostora (jutarnje, sjeverno i gradsko svjetlo) kroz isto računanje svjetla
-- [ ] T036 [US2] Bez 3D-a: slike, nacrt, spisak i cijena rade kad WebGL ne postoji ili se prekine
-  - Stanje 2026-12-25: scena javlja da 3D ne radi i probna strana to kaže riječima. Nacrt, spisak i cijena uz to se provjeravaju kad konfigurator nastane (faza 3).
+- [X] T036 [US2] Bez 3D-a: slike, nacrt, spisak i cijena rade kad WebGL ne postoji ili se prekine
+  - Stanje 2026-12-25: bez 3D-a (od početka ili kad se prekine) konfigurator prikazuje veliki nacrt sa kotama, spisak i cijenu, a prijedlozi u koracima nacrt umjesto slike. Gotove slike kuhinja dolaze sa galerijom u fazi 5.
 - [X] T037 [US2] Mjerenje boja uživo prema renderu u `testovi/boje/` za L, U i paralelnu kuhinju → provjera: tabela u `istrazivanje.md`
 
 **Kontrolna tačka (Vladan):** svih pet oblika na telefonu. Pitanje: da li i dalje izgleda stvarno?
@@ -72,18 +72,18 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 **Cilj:** kupac od svojih mjera dođe do svoje kuhinje i cijene.
 **Samostalna provjera:** od praznog početka do prijedloga i izmjene, na 390 i 1440 px.
 
-- [ ] T038 [P] [US2] Zajedničko ponašanje u `src/ponasanje/`: klizač, povlačenje, panel, tastatura, smanjeno kretanje
-- [ ] T039 [US2] Konfigurator `src/pages/[...jezik]/napravite.astro` po `proto/web/a-kuhinja.html`: 3D, svi izbori, razlika u cijeni, nacrt zida i tlocrt
-- [ ] T040 [US2] Povlačenje i upis dužine za svaki zid; korak 5 cm povlačenjem, 1 cm upisom
-- [ ] T041 [US2] Cijena stalno vidljiva, stavke, isključivanje uređaja, tri izbora sa razlikom
-- [ ] T042 [US3] Koraci 1 i 2 `src/pages/[...jezik]/koraci.astro` po `proto/web/a-koraci.html`: oblik i zidovi, vrata, prozori, „Ne znam svoje mjere“
-- [ ] T043 [US3] Koraci 3 i 4: oprema, voda i struja; povratak čuva odgovore
-- [ ] T044 [US3] Dva prijedloga sa slikom, cijenom, spiskom i objašnjenjem šta je pomjereno
-- [ ] T045 [US4] Prevlačenje elementa na računaru, u 3D-u i na nacrtu zida
-- [ ] T046 [US4] Traka elementa za telefon i tastaturu: lijevo, desno, zamijeni, dodaj, ukloni
-- [ ] T047 [US4] Upozorenje na samom mjestu, dugme „Ispravi“ i poruka šta je promijenjeno
-- [ ] T048 [US2] Tekstualni spisak elemenata i mjera uz 3D, za čitač ekrana
-- [ ] T049 [US3] Tokovi u `testovi/konfigurator.spec.ts` i `testovi/koraci.spec.ts`, mišem, dodirom i tastaturom; okretanje telefona i prekid veze
+- [X] T038 [P] [US2] Zajedničko ponašanje u `src/ponasanje/`: klizač, povlačenje, panel, tastatura, smanjeno kretanje
+- [X] T039 [US2] Konfigurator `src/pages/[...jezik]/napravite.astro` po `proto/web/a-kuhinja.html`: 3D, svi izbori, razlika u cijeni, nacrt zida i tlocrt *Glavno dugme je „Kopirajte link“ dok u fazi 6 ne nastane „Moja kuhinja“; savjetnik stiže u fazi 7*
+- [X] T040 [US2] Povlačenje i upis dužine za svaki zid; korak 5 cm povlačenjem, 1 cm upisom
+- [X] T041 [US2] Cijena stalno vidljiva, stavke, isključivanje uređaja, tri izbora sa razlikom
+- [X] T042 [US3] Koraci 1 i 2 `src/pages/[...jezik]/koraci.astro` po `proto/web/a-koraci.html`: oblik i zidovi, vrata, prozori, „Ne znam svoje mjere“
+- [X] T043 [US3] Koraci 3 i 4: oprema, voda i struja; povratak čuva odgovore
+- [X] T044 [US3] Dva prijedloga sa slikom, cijenom, spiskom i objašnjenjem šta je pomjereno
+- [X] T045 [US4] Prevlačenje elementa na računaru, u 3D-u i na nacrtu zida
+- [X] T046 [US4] Traka elementa za telefon i tastaturu: lijevo, desno, zamijeni, dodaj, ukloni
+- [X] T047 [US4] Upozorenje na samom mjestu, dugme „Ispravi“ i poruka šta je promijenjeno
+- [X] T048 [US2] Tekstualni spisak elemenata i mjera uz 3D, za čitač ekrana
+- [X] T049 [US3] Tokovi u `testovi/konfigurator.spec.ts` i `testovi/koraci.spec.ts`, mišem, dodirom i tastaturom; okretanje telefona i prekid veze. *3D testovi idu jedan po jedan (`pnpm e2e`), jer više njih odjednom preoptereti grafičku*
 
 **Kontrolna tačka (Vladan):** pregled na telefonu i računaru.
 

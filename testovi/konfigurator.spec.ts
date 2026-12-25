@@ -1,0 +1,243 @@
+// Konfigurator kao kupac: mišem, prstom i tastaturom, sa 3D-om i bez njega.
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page, test } from '@playwright/test'
+import type { Kuhinja } from '../src/kuhinja/model.ts'
+
+type Prozor = Window & { __konf: { kuhinja(): Kuhinja } }
+const kuhinja = (p: Page) => p.evaluate(() => (window as unknown as Prozor).__konf.kuhinja())
+const redoslijed = async (p: Page, niz = 0) => (await kuhinja(p)).nizovi[niz]?.donji.map((e) => e.vrsta).join()
+const spremno = (p: Page) => p.waitForSelector('body.spremno', { state: 'attached', timeout: 25_000 })
+const bez3d = (p: Page) =>
+  p.addInitScript(() => {
+    const g = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, v: string, ...o: unknown[]) {
+      return v.startsWith('webgl') ? null : (g as (...a: unknown[]) => unknown).call(this, v, ...o)
+    } as typeof g
+  })
+const slusaj = (p: Page) => {
+  const greske: string[] = []
+  p.on('pageerror', (e) => greske.push(e.message))
+  p.on('console', (m) => m.type() === 'error' && greske.push(m.text()))
+  return greske
+}
+const cijena = (p: Page) => p.locator('[data-cijena]').textContent()
+
+test('@3d plava linija mijenja dužinu, cijena i nacrt je prate, a „Vrati“ vraća cijelo povlačenje', async ({
+  page,
+}) => {
+  const greske = slusaj(page)
+  await page.goto('/napravite')
+  await spremno(page)
+  await page.waitForTimeout(600)
+  const prije = await cijena(page)
+  const q = await page.locator('#rucka').boundingBox()
+  if (!q) throw new Error('nema ručke')
+  const [x, y] = [q.x + 26, q.y + 26]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 30, y, { steps: 6 })
+  await page.mouse.move(x + 60, y, { steps: 6 })
+  await page.mouse.up()
+  const d = (await kuhinja(page)).nizovi[0]?.duzina ?? 0
+  expect(d).toBeLessThan(420)
+  expect(d % 5).toBe(0)
+  await expect(page.locator('#duz-0')).toHaveValue(String(d))
+  expect(await cijena(page)).not.toBe(prije)
+  await page.click('[data-vrati]')
+  expect((await kuhinja(page)).nizovi[0]?.duzina).toBe(420)
+  await expect(page.locator('[data-vrati]')).toHaveAttribute('aria-disabled', 'true')
+  expect(greske).toEqual([])
+})
+
+test('@3d dodir fronta na slici bira element i otvara ga', async ({ page, isMobile }) => {
+  await page.goto('/napravite?od=orah')
+  await spremno(page)
+  await page.waitForTimeout(800)
+  const q = await page.locator('#platno').boundingBox()
+  if (!q) throw new Error('nema platna')
+  const na = { x: q.width / 2, y: q.height * 0.68 }
+  if (isMobile) await page.locator('#platno').tap({ position: na })
+  else await page.locator('#platno').click({ position: na })
+  await expect(page.locator('#alat')).toBeVisible()
+  await expect(page.locator('[data-el-ime]')).toContainText('cm')
+  await expect(page.locator('#izbor-zida')).toHaveValue('ostrvo')
+  // radna ploča vodi do svog izbora u listi
+  await page.click('[data-radi=gotovo]')
+  const ploca = { x: q.width / 2, y: q.height * 0.62 }
+  if (!isMobile) {
+    await page.locator('#platno').click({ position: ploca })
+    await expect(page.locator('[data-grupa=ploca]')).toBeInViewport()
+  }
+})
+
+test('upis dužine: granice, pa ispravna mjera', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite')
+  const p = page.locator('#duz-0')
+  await p.fill('9')
+  await p.press('Enter')
+  await expect(p).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.locator('#duz-0-g')).toContainText('150')
+  await p.fill('387')
+  await p.press('Enter')
+  await expect(p).not.toHaveAttribute('aria-invalid', 'true')
+  expect((await kuhinja(page)).nizovi[0]?.duzina).toBe(387)
+})
+
+test('tastatura: biranje, pomjeranje, uklanjanje, Ctrl+Z i Escape', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite')
+  const prije = await redoslijed(page)
+  await page.locator('[data-nacrt] [data-el="0"]').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#alat')).toBeVisible()
+  await page.keyboard.press('Shift+ArrowRight')
+  expect(await redoslijed(page)).not.toBe(prije)
+  await expect(page.locator('[data-nacrt] [data-el="1"]')).toBeFocused()
+  await expect(page.locator('#javi')).toContainText('2. od')
+  await page.keyboard.press('Delete')
+  expect(((await redoslijed(page)) ?? '').split('ladice').length).toBeLessThan((prije ?? '').split('ladice').length)
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Control+z')
+  expect(await redoslijed(page)).toBe(prije)
+  await page.locator('[data-mijenjaj]').click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#alat')).toBeHidden()
+  // ručka na slici je klizač i bez miša
+  await page.locator('[data-polje=boja] [aria-checked=true]').focus()
+  await page.keyboard.press('ArrowRight')
+  expect((await kuhinja(page)).izbor.boja).not.toBe('orah')
+})
+
+test('traka elementa: zamjena, dodavanje, upozorenje i „Ispravi“', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite')
+  await page.locator('[data-mijenjaj]').click()
+  await page.click('[data-radi=zamijeni]')
+  await page.click('#alat-izbor [data-vrsta=vrata]')
+  expect(await redoslijed(page)).toMatch(/^vrata/)
+  await page.locator('[data-nacrt] [data-el="1"]').click()
+  await page.click('[data-radi=desno]')
+  await page.click('[data-radi=desno]')
+  await expect(page.locator('#upozorenje')).toContainText('Mašina za suđe nije uz sudoperu')
+  await page.click('[data-ispravi]')
+  await expect(page.locator('#upozorenje')).toBeHidden()
+  await expect(page.locator('#javi')).not.toBeEmpty()
+})
+
+test('prevlačenje elementa na nacrtu mišem', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'na telefonu se element pomjera dugmadima')
+  await bez3d(page)
+  await page.goto('/napravite')
+  const prije = await redoslijed(page)
+  const q = await page.locator('[data-nacrt] [data-el="0"]').boundingBox()
+  if (!q) throw new Error('nema elementa')
+  await page.mouse.move(q.x + q.width / 2, q.y + 60)
+  await page.mouse.down()
+  await page.mouse.move(q.x + 120, q.y + 60, { steps: 8 })
+  await page.mouse.up()
+  expect(await redoslijed(page)).not.toBe(prije)
+  await page.click('[data-vrati]')
+  expect(await redoslijed(page)).toBe(prije)
+})
+
+test('bez 3D-a rade nacrt, spisak, cijena i link', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite')
+  await expect(page.locator('#stanje')).toContainText('3D')
+  await expect(page.locator('#veliki')).toBeVisible()
+  const prije = await cijena(page)
+  await page.click('[data-polje=boja] [data-v=kreda]')
+  expect(await cijena(page)).not.toBe(prije)
+  await page.locator('.sp summary').click()
+  await expect(page.locator('[data-spisak] table').first()).toBeVisible()
+  await page.waitForTimeout(200)
+  const link = page.url()
+  expect(link).toContain('#k=')
+  await page.evaluate(() => localStorage.clear())
+  await page.goto('/')
+  await page.goto(link)
+  expect((await kuhinja(page)).izbor.boja).toBe('kreda')
+})
+
+test('pokvaren link se kaže, a posljednja kuhinja se pamti', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite#k=xxxx')
+  await expect(page.locator('#javi')).not.toBeEmpty()
+  await page.click('[data-polje=boja] [data-v=plava]')
+  await page.goto('/')
+  await page.goto('/napravite')
+  expect((await kuhinja(page)).izbor.boja).toBe('plava')
+})
+
+test('@3d okretanje telefona i prekid veze ne gube kuhinju', async ({ page, context, isMobile }) => {
+  await page.goto('/napravite')
+  await spremno(page)
+  await context.setOffline(true)
+  await page.click('[data-polje=boja] [data-v=maslina]')
+  if (isMobile) await page.setViewportSize({ width: 844, height: 390 })
+  await page.waitForTimeout(700)
+  expect((await kuhinja(page)).izbor.boja).toBe('maslina')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await expect(page.locator('body')).toHaveClass(/spremno/)
+  await expect(page.locator('[data-cijena]')).toBeInViewport()
+})
+
+for (const adresa of ['/napravite', '/en/napravite'])
+  test(`pristupačnost i širina: ${adresa}`, async ({ page }) => {
+    await bez3d(page)
+    await page.goto(adresa)
+    await page.locator('[data-mijenjaj]').click()
+    await page.waitForTimeout(300)
+    const r = await new AxeBuilder({ page }).analyze()
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+
+test('@3d u 3D-u: izabrani element se prevlači mišem, šetnja radi, pristupačnost je čista', async ({
+  page,
+  isMobile,
+}) => {
+  const greske = slusaj(page)
+  await page.goto('/napravite?od=orah')
+  await spremno(page)
+  await page.waitForTimeout(800)
+  await page.locator('[data-mijenjaj]').click()
+  await page.waitForTimeout(300)
+  const r = await new AxeBuilder({ page }).analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  if (!isMobile) {
+    const prije = await redoslijed(page)
+    const o = await page.evaluate(() => {
+      const d = document.querySelector('#obris') as SVGPathElement
+      const [a, b] = [d.getBBox(), document.querySelector('#platno')?.getBoundingClientRect() as DOMRect]
+      return { x: b.left + a.x + a.width / 2, y: b.top + a.y + a.height * 0.6, w: a.width }
+    })
+    await page.mouse.move(o.x, o.y)
+    await page.mouse.down()
+    await page.mouse.move(o.x + o.w * 1.6, o.y, { steps: 10 })
+    await page.mouse.move(o.x + o.w * 2.2, o.y, { steps: 10 })
+    await page.mouse.up()
+    expect(await redoslijed(page)).not.toBe(prije)
+  }
+  await page.click('[data-radi=gotovo]')
+  await page.click('.pogledi [data-setnja]')
+  await expect(page.locator('.hod')).toBeVisible()
+  await page.locator('.hod .dosta').click()
+  await expect(page.locator('.hod')).toBeHidden()
+  expect(greske).toEqual([])
+})
+
+test('@3d kad se 3D prekine usred rada, kuhinja ostaje na nacrtu', async ({ page }) => {
+  await page.goto('/napravite')
+  await spremno(page)
+  await page.click('[data-polje=boja] [data-v=hrast]')
+  await page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>('#platno')
+    c?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()
+  })
+  await expect(page.locator('#veliki')).toBeVisible()
+  await expect(page.locator('#stanje')).toContainText('3D')
+  await page.click('[data-polje=boja] [data-v=kreda]')
+  expect((await kuhinja(page)).izbor.boja).toBe('kreda')
+})

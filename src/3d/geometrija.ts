@@ -7,6 +7,25 @@ export type T3 = [number, number, number]
 export type Uv = (p: THREE.Vector3, n: THREE.Vector3) => [number, number]
 type Opcije = { r?: number; uv?: Uv | null; sj?: boolean }
 
+/** Kvadri istih mjera se ponavljaju stotinama puta; računaju se jednom, pa prepisuju. */
+type Mreza = { p: Float32Array; n: Float32Array; uv: Float32Array }
+const pamti = new Map<string, Mreza>()
+function kvadar(w: number, h: number, d: number, r: number): Mreza {
+  const k = `${w.toFixed(5)}|${h.toFixed(5)}|${d.toFixed(5)}|${r.toFixed(5)}`
+  const ima = pamti.get(k)
+  if (ima) return ima
+  const puno: THREE.BufferGeometry = r
+    ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01))
+    : new THREE.BoxGeometry(w, h, d)
+  const g = puno.index ? puno.toNonIndexed() : puno
+  const niz = (a: string) => g.getAttribute(a).array as Float32Array
+  const nova = { p: niz('position'), n: niz('normal'), uv: niz('uv') }
+  if (pamti.size > 900) pamti.clear()
+  pamti.set(k, nova)
+  return nova
+}
+const [P, N] = [new THREE.Vector3(), new THREE.Vector3()]
+
 export function kv(
   gr: THREE.Object3D,
   mat: THREE.Material,
@@ -18,27 +37,33 @@ export function kv(
   z1: number,
   { r = 0.001, uv = null, sj = true }: Opcije = {},
 ) {
-  const [w, h, d] = [x1 - x0, y1 - y0, z1 - z0]
-  const puno: THREE.BufferGeometry = r
-    ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01))
-    : new THREE.BoxGeometry(w, h, d)
-  puno.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
-  const g = puno.index ? puno.toNonIndexed() : puno
+  const m = kvadar(x1 - x0, y1 - y0, z1 - z0, r)
+  const p = m.p.slice()
+  const [cx, cy, cz] = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]
+  for (let i = 0; i < p.length; i += 3) {
+    p[i] = (p[i] as number) + cx
+    p[i + 1] = (p[i + 1] as number) + cy
+    p[i + 2] = (p[i + 2] as number) + cz
+  }
+  const u = m.uv.slice()
   if (uv) {
-    const P = g.getAttribute('position')
-    const N = g.getAttribute('normal')
-    const T = g.getAttribute('uv') as THREE.BufferAttribute
-    const [p, n, q] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
-    for (let i = 0; i < P.count; i += 3) {
-      n.set(0, 0, 0)
-      for (let j = 0; j < 3; j++) n.add(q.fromBufferAttribute(N, i + j))
-      n.normalize()
-      for (let j = 0; j < 3; j++) {
-        const t = uv(p.fromBufferAttribute(P, i + j), n)
-        T.setXY(i + j, t[0], t[1])
+    const n = m.n
+    const na = (i: number) => n[i] as number
+    // jedna strana trougla se preslikava cijela, prema svojoj srednjoj normali
+    for (let i = 0; i < p.length; i += 9) {
+      N.set(na(i) + na(i + 3) + na(i + 6), na(i + 1) + na(i + 4) + na(i + 7), na(i + 2) + na(i + 5) + na(i + 8))
+      N.normalize()
+      for (let j = i; j < i + 9; j += 3) {
+        const t = uv(P.set(p[j] as number, p[j + 1] as number, p[j + 2] as number), N)
+        u[(j / 3) * 2] = t[0]
+        u[(j / 3) * 2 + 1] = t[1]
       }
     }
   }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3))
+  g.setAttribute('normal', new THREE.BufferAttribute(m.n.slice(), 3))
+  g.setAttribute('uv', new THREE.BufferAttribute(u, 2))
   return dodaj(gr, g, mat, sj)
 }
 export function dodaj(gr: THREE.Object3D, g: THREE.BufferGeometry, mat: THREE.Material, sj = true) {
@@ -94,6 +119,8 @@ export function cijev(gr: THREE.Object3D, mat: THREE.Material, T: T3[], r: numbe
   )
 }
 
+const BEZ_POMAKA = new THREE.Matrix4()
+const pomak = new THREE.Matrix4()
 /** Spoji sve mreže istog materijala u grupi, pa ih je za crtanje deset umjesto dvjesta; pokretne grupe ostaju svoje. */
 export function spoji(g: THREE.Object3D, niz: number) {
   const po = new Map<string, { mat: THREE.Material; sj: boolean; g: THREE.BufferGeometry[] }>()
@@ -108,7 +135,8 @@ export function spoji(g: THREE.Object3D, niz: number) {
       }
       if (d instanceof THREE.Mesh && d.material instanceof THREE.Material && !d.userData.posebno) {
         const q = d.geometry as THREE.BufferGeometry
-        q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(nazad, d.matrixWorld))
+        pomak.multiplyMatrices(nazad, d.matrixWorld)
+        if (!pomak.equals(BEZ_POMAKA)) q.applyMatrix4(pomak)
         for (const a of Object.keys(q.attributes))
           if (a !== 'position' && a !== 'normal' && a !== 'uv') q.deleteAttribute(a)
         const k = `${d.material.uuid}|${d.castShadow}`

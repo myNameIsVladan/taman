@@ -1,5 +1,7 @@
 // Sudopere, slavina, posuđe u ladicama i nekoliko predmeta na radnoj ploči.
+
 import * as THREE from 'three'
+import { type Sadrzaj, staje } from '../kuhinja/ladice.ts'
 import { jePloca, jeVisok } from '../kuhinja/model.ts'
 import { type Gradnja, prozoriNiza } from './elementi.ts'
 import { cijev, dodaj, kv, lat, meko, type T3 } from './geometrija.ts'
@@ -130,19 +132,6 @@ const CINIJA: [number, number][] = [
   [0, 0.009],
 ]
 
-export type Sadrzaj = 'tanjiri' | 'serpe' | 'pribor'
-/** Koliko čega staje u ladicu te širine; isti broj se crta i ispisuje (FR-051). */
-export function staje(
-  vrsta: Sadrzaj,
-  cm: number,
-): { tanjiri?: number; cinije?: number; serpe?: number; pribor?: number } {
-  if (vrsta === 'tanjiri') {
-    const n = Math.floor((cm / 100 - 0.07) / 0.27)
-    return { tanjiri: n * 6, cinije: n * 3 }
-  }
-  if (vrsta === 'serpe') return { serpe: Math.max(1, Math.floor((cm / 100 - 0.07) / 0.25)) }
-  return { pribor: Math.max(1, Math.floor((cm / 100 - 0.06) / 0.08)) * 6 }
-}
 export function posudje(
   u: THREE.Object3D,
   M: Materijali,

@@ -1,0 +1,171 @@
+---
+// Konfigurator: jedna kuhinja, a slika, nacrt, tlocrt, cijena i spisak je prate.
+import { firma } from '../../firma/firma.ts'
+import { materijali } from '../../firma/materijali.ts'
+import { oprema } from '../../firma/uredjaji.ts'
+import { crtic } from '../../izgled/crtici.ts'
+import Stranica from '../../izgled/Stranica.astro'
+import '../../izgled/stilovi/konfigurator.css'
+import { type Polje, ponuda } from '../../kuhinja/cijena.ts'
+import { AMBIJENTI } from '../../kuhinja/model.ts'
+import { type Jezik, put, putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const prerender = true
+export const getStaticPaths = putanjeJezika
+interface Props {
+  j: Jezik
+}
+const { j } = Astro.props
+const t = tekst(j)
+const k = t.konf
+const drugi: Jezik = j === 'me' ? 'en' : 'me'
+const crtana = ['front', 'rucka', 'sudopera', 'slavina'] as const
+type Grupa = { polje: Polje; cijena: boolean; cetiri: boolean }
+const grupe: Grupa[] = [
+  { polje: 'boja', cijena: true, cetiri: false },
+  { polje: 'front', cijena: true, cetiri: true },
+  { polje: 'rucka', cijena: true, cetiri: false },
+  { polje: 'bojaGore', cijena: true, cetiri: false },
+  { polje: 'ploca', cijena: true, cetiri: true },
+  { polje: 'obloga', cijena: true, cetiri: true },
+  { polje: 'sudopera', cijena: true, cetiri: false },
+  { polje: 'slavina', cijena: true, cetiri: false },
+  { polje: 'zid', cijena: false, cetiri: true },
+  { polje: 'pod', cijena: false, cetiri: false },
+]
+const imeOd = (p: Polje, id: string) =>
+  (crtana as readonly string[]).includes(p)
+    ? oprema[p as (typeof crtana)[number]].find((x) => x.id === id)?.ime[j]
+    : materijali.find((m) => m.id === id)?.ime[j]
+---
+<Stranica j={j} naslov={k.naslov} opis={k.opis} strana="napravite" klasa="radni" gola>
+  <header class="vrh">
+    <a class="znak" href={put(j)}>{firma.logo ? <img src={firma.logo} alt={firma.ime} height="28"> : firma.ime}</a>
+    <nav aria-label={k.alati}>
+      <a href={put(j, 'koraci')} data-koraci-veza>{t.meni.koraci}</a>
+      <a class="jezik-k" href={put(drugi, 'napravite')} hreflang={tekst(drugi).jezik.oznaka} data-jezik-veza>{t.jezik.drugi}<span class="skriv" lang={tekst(drugi).jezik.oznaka}>, {t.jezik.prebaci}</span></a>
+    </nav>
+    <a class="veza nazad" href={put(j)}>{k.nazad}</a>
+  </header>
+  <main class="sto" id="sadrzaj">
+    <h1 class="skriv">{k.h1}</h1>
+    <section id="scena" aria-label={k.scena}>
+      <canvas id="platno" role="img" aria-label={k.platno}></canvas>
+      <svg id="veliki" class="sakrij" role="img"></svg>
+      <svg class="mj" aria-hidden="true"><path id="kota" /><path id="obris" /></svg>
+      <div id="mjera" class="mj" aria-hidden="true"></div>
+      <button id="rucka" class="mj" type="button" role="slider"></button>
+      <button id="tacka" class="mj" type="button" hidden><span aria-hidden="true">!</span></button>
+      <div id="stanje" role="status">{k.ucitavam}</div>
+      <div class="gore-l">
+        <button type="button" data-vrati aria-disabled="true">{k.vrati}</button>
+        <button type="button" data-ponovi aria-disabled="true">{k.ponovi}</button>
+      </div>
+      <div id="alat" role="group" aria-label={k.izabrani} hidden>
+        <div class="alat-ime"><b data-el-ime></b><span data-el-staje></span></div>
+        <div class="alat-red">
+          <button type="button" data-radi="lijevo">{k.lijevo}</button>
+          <button type="button" data-radi="desno">{k.desno}</button>
+          <button type="button" data-radi="zamijeni" aria-expanded="false" aria-controls="alat-izbor">{k.zamijeni}</button>
+          <button type="button" data-radi="dodaj" aria-expanded="false" aria-controls="alat-izbor">{k.dodaj}</button>
+          <button type="button" data-radi="ukloni">{k.ukloni}</button>
+          <button type="button" data-radi="gotovo">{k.gotovo}</button>
+        </div>
+        <div id="alat-izbor" role="group" hidden></div>
+      </div>
+      <div id="upozorenje" role="alert" hidden>
+        <p><b data-up-tekst></b> <span data-up-uputstvo></span></p>
+        <button type="button" class="dug" data-ispravi hidden>{k.ispravi}</button>
+        <small data-up-jos></small>
+      </div>
+      <div class="hod" role="group" aria-label={k.hodanje}>
+        <button type="button" data-hod="n">{k.naprijed}</button>
+        <button type="button" data-hod="l">{k.lijevo}</button>
+        <button type="button" data-hod="z">{k.unazad}</button>
+        <button type="button" data-hod="d">{k.desno}</button>
+        <button type="button" class="dosta" data-setnja>{k.dosta}</button>
+      </div>
+      <div class="traka-d">
+        <div class="pogledi" role="group" aria-label={k.pogled}>
+          <button type="button" data-pogled="cijela" aria-pressed="true">{k.cijela}</button>
+          <button type="button" data-pogled="izbliza" aria-pressed="false">{k.izbliza}</button>
+          <button type="button" data-pogled="ladica" aria-pressed="false">{k.ladica}</button>
+          <button type="button" data-setnja>{k.prosetajte}</button>
+        </div>
+        <label class="dan-kl"><span class="dan-im">{k.dan}</span><input type="range" min="0" max="100" value="0" data-dan aria-label={k.doba}><b data-sat>7:00</b></label>
+      </div>
+    </section>
+    <section class="crtez" aria-label={k.nacrt}>
+      <svg data-nacrt role="group"></svg>
+      <dl class="podaci">
+        <div class="p-zid"><dt><label for="izbor-zida">{k.zid}</label></dt><dd><select id="izbor-zida"></select></dd></div>
+        <div><dt>{k.elemenata}</dt><dd data-elemenata></dd></div>
+        <div><dt>{k.popuna}</dt><dd data-popuna></dd></div>
+        <div class="p-red"><dt>{k.redoslijed}</dt><dd><button type="button" data-mijenjaj>{k.mijenjajte}</button></dd></div>
+      </dl>
+      <svg data-tlocrt role="img" aria-label={k.tlocrt}></svg>
+    </section>
+    <section class="izbor" aria-label={k.izbor}>
+      <div class="lista">
+        <fieldset class="f-w"><legend>{k.duzina}</legend><div data-duzine></div></fieldset>
+        {grupe.map(({ polje, cijena, cetiri }) => (
+          <fieldset data-grupa={polje}>
+            <legend>{t.polja[polje]}</legend>
+            <div class:list={['mreza', cetiri && 'dvije']} role="radiogroup" aria-label={t.polja[polje]} data-polje={polje}>
+              {ponuda(polje).map((id) => (
+                <button class="uz" type="button" role="radio" data-v={id} aria-checked="false">
+                  {(crtana as readonly string[]).includes(polje)
+                    ? <i class="cr" set:html={crtic(polje, id)} />
+                    : <i style={`background-image:url(/slike/uzorci/${id}.webp)`} />}
+                  <span><b>{imeOd(polje, id)}</b>{cijena && <em data-razlika></em>}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <fieldset data-grupa="ostrvo"><legend>{k.ostrvo}</legend>
+          <div class="par" role="radiogroup" aria-label={k.ostrvo} data-ostrvo>
+            <button type="button" role="radio" data-v="da" aria-checked="false">{k.saOstrvom}</button>
+            <button type="button" role="radio" data-v="ne" aria-checked="false">{k.bezOstrva}</button>
+          </div>
+        </fieldset>
+        <fieldset data-grupa="led"><legend>{t.polja.led}</legend>
+          <div class="par" role="radiogroup" aria-label={t.polja.led} data-led>
+            <button type="button" role="radio" data-v="da" aria-checked="false">{k.traka}</button>
+            <button type="button" role="radio" data-v="ne" aria-checked="false">{k.bezSvjetla}</button>
+          </div>
+        </fieldset>
+        <fieldset><legend>{t.polja.ambijent}</legend>
+          <div class="mreza" role="radiogroup" aria-label={t.polja.ambijent} data-ambijent>
+            {AMBIJENTI.map((id) => (
+              <button class="uz" type="button" role="radio" data-v={id} aria-checked="false"><i class="cr" set:html={crtic('ambijent', id)} /><span><b>{t.ambijenti[id]}</b></span></button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset><legend>{k.uredjaji}</legend>
+          <div class="klase" role="radiogroup" aria-label={k.klasa} data-klase>
+            {oprema.klase.map((x) => <button type="button" role="radio" data-v={x.id} aria-checked="false"><b>{x.ime[j]}</b><span data-klasa-cijena></span></button>)}
+          </div>
+          <p class="nap">{k.bezMarke}</p>
+        </fieldset>
+        <details class="sp"><summary>{k.spisak}</summary><div data-spisak></div></details>
+        <button class="dug tel" type="button" data-kopiraj>{k.kopirajte}</button>
+      </div>
+      <div class="racun-okvir">
+        <div id="racun" hidden>
+          <dl data-stavke></dl>
+          <label><input type="checkbox" data-sa-uredjajima><span data-klasa-ime></span><span data-uredjaji></span></label>
+          <h2>{k.sta}</h2>
+          <ul data-razlike></ul>
+          <p>{k.ogledna}</p>
+        </div>
+        <button class="cij" type="button" data-otvori-cijenu aria-expanded="false" aria-controls="racun"><small><span>{k.okvirno}</span><u>{k.stavke}</u></small><b data-cijena>…</b></button>
+        <button class="dug" type="button" data-kopiraj>{k.kopirajte}</button>
+      </div>
+    </section>
+  </main>
+  <div id="javi" role="status"></div>
+  <script>
+    import '../../ekrani/napravite.ts'
+  </script>
+</Stranica>

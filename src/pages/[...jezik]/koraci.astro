@@ -1,0 +1,134 @@
+---
+// Četiri pitanja, pa dva prijedloga po istim mjerama.
+import { firma } from '../../firma/firma.ts'
+import { oprema } from '../../firma/uredjaji.ts'
+import Stranica from '../../izgled/Stranica.astro'
+import '../../izgled/stilovi/koraci.css'
+import { GRANICE, OBLICI, UREDJAJI } from '../../kuhinja/model.ts'
+import { type Jezik, put, putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const prerender = true
+export const getStaticPaths = putanjeJezika
+interface Props {
+  j: Jezik
+}
+const { j } = Astro.props
+const t = tekst(j)
+const k = t.koraci
+const drugi: Jezik = j === 'me' ? 'en' : 'me'
+const zidovi = [0, 1, 2, 3] as const
+const mjere = [
+  ['sirina', k.sirina],
+  ['dubina', k.dubina],
+  ['visina', k.visina],
+] as const
+---
+<Stranica j={j} naslov={k.naslov} opis={k.opis} strana="koraci" klasa="kor" gola>
+  <header class="vrh">
+    <a class="znak" href={put(j)}>{firma.logo ? <img src={firma.logo} alt={firma.ime} height="28"> : firma.ime}</a>
+    <ol class="tok-k" aria-label={k.koraci}>
+      {[k.k1, k.k2, k.k3, k.k4, k.k5].map((ime, i) => (
+        <li><button type="button" data-idi={i + 1}><span>{i < 4 ? i + 1 : ''}</span>{ime}</button></li>
+      ))}
+    </ol>
+    <a class="jezik-k" href={put(drugi, 'koraci')} hreflang={tekst(drugi).jezik.oznaka} data-jezik-veza>{t.jezik.drugi}<span class="skriv" lang={tekst(drugi).jezik.oznaka}>, {t.jezik.prebaci}</span></a>
+    <a class="veza" href={put(j)}>{k.izadjite}</a>
+  </header>
+  <main id="sadrzaj" class="k-list">
+    <h1 class="skriv">{k.h1}</h1>
+    <div class="k-lijevo">
+      <section data-korak="1">
+        <h2 tabindex="-1">{k.p1}</h2>
+        <div class="obl-m" role="radiogroup" aria-label={k.oblik}>
+          {OBLICI.map((o) => (
+            <button type="button" role="radio" class="obl" data-oblik={o} aria-checked="false"><svg aria-hidden="true"></svg><b>{t.oblici[o]}</b><span data-razlog></span></button>
+          ))}
+        </div>
+      </section>
+      <section data-korak="2" hidden>
+        <h2 tabindex="-1">{k.p2}</h2>
+        <form data-mjere novalidate>
+          {mjere.map(([ime, natpis]) => (
+            <label><span>{natpis}</span><input name={ime} inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby={`g-${ime}`} data-od={GRANICE[ime][0]} data-do={GRANICE[ime][1]}><i>cm</i></label>
+            <p class="greska" id={`g-${ime}`} role="status"></p>
+          ))}
+          <button class="skriv" tabindex="-1" aria-hidden="true">{k.dalje}</button>
+        </form>
+        <p class="greska" data-ne-staje role="status"></p>
+        <button type="button" class="veza" data-predji hidden></button>
+        <button type="button" class="veza" data-tipicno>{k.neZnam}</button>
+        <h3>{k.otvori}</h3>
+        <ul class="otv" data-otvori></ul>
+        <p class="greska" data-greska-otvora role="status"></p>
+        <div class="dva-d">
+          <button type="button" class="veza" data-dodaj-o="vrata">{k.dodajVrata}</button>
+          <button type="button" class="veza" data-dodaj-o="prozor">{k.dodajProzor}</button>
+        </div>
+      </section>
+      <section data-korak="3" hidden>
+        <h2 tabindex="-1">{k.p3}</h2>
+        <div class="klase" role="radiogroup" aria-label={t.konf.klasa}>
+          {oprema.klase.map((x) => <button type="button" role="radio" data-klasa={x.id} aria-checked="false"><b>{x.ime[j]}</b><span></span></button>)}
+        </div>
+        <h3 id="vrste-n">{k.vrste}</h3>
+        <div role="group" aria-labelledby="vrste-n">
+          {UREDJAJI.map((id) => <label class="kvac"><input type="checkbox" data-vrsta={id}><span>{oprema.uredjaji.find((u) => u.id === id)?.ime[j]}</span></label>)}
+        </div>
+        <p class="nap">{k.klasaNap}</p>
+      </section>
+      <section data-korak="4" hidden>
+        <h2 tabindex="-1">{k.p4}</h2>
+        <p>{k.uputstvo}</p>
+        <div class="par" role="group" aria-label={k.oznacavate}>
+          <button type="button" data-sta="voda" aria-pressed="true">{k.voda}</button>
+          <button type="button" data-sta="struja" aria-pressed="false">{k.struja}</button>
+        </div>
+        {([['voda', k.vodaZid, k.vodaOd], ['struja', k.strujaZid, k.strujaOd]] as const).map(([sta, naZidu, od]) => (
+          <div class="inst">
+            <label><span>{naZidu}</span><select data-zid={sta}>{zidovi.map((z) => <option value={z}>{t.mjesta[`z${z}`]}</option>)}</select></label>
+            <label class="kl"><span>{od}: <b data-cm={sta}></b></span><input type="range" min="0" step="5" data-vs={sta}></label>
+          </div>
+        ))}
+      </section>
+    </div>
+    <div class="k-crt">
+      <div class="crt-p"><svg id="prostor" role="img" aria-label={k.tlocrt}></svg><button type="button" id="ruc-a" class="ruc-k" role="slider" aria-label={k.rucka} aria-valuemin={GRANICE.sirina[0]} aria-valuemax={GRANICE.sirina[1]}></button></div>
+      <svg id="zid-vs" role="img"></svg>
+    </div>
+    <section data-korak="5" class="k-pred" hidden>
+      <h2 tabindex="-1">{k.p5}</h2>
+      <p class="greska" data-bez-prijedloga role="status"></p>
+      <div class="pred-m">
+        {(['povoljniji', 'ladice'] as const).map((vrsta) => (
+          <article class="pred" data-prijedlog={vrsta}>
+            <div class="pred-sl ceka"><img alt="" width="1280" height="720" hidden></div>
+            <div class="pred-t">
+              <h3>{k[vrsta]}</h3>
+              <p class="pred-c"><b data-cijena></b><small>{k.okvirno}</small></p>
+              <div class="pred-n" data-nacrti></div>
+              <h4>{k.pomjereno}</h4>
+              <ul data-pomjereno></ul>
+              <details><summary>{k.spisak}</summary><ul data-spisak></ul></details>
+              <a class={vrsta === 'povoljniji' ? 'dug' : 'veza'} data-otvori-k href={put(j, 'napravite')}>{k.otvorite}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+  <footer class="k-dno">
+    <button type="button" class="veza" data-nazad>{k.nazad}</button>
+    <dl>
+      <div><dt>{k.k1}</dt><dd data-s="oblik"></dd></div>
+      <div><dt>{k.prostor}</dt><dd data-s="prostor"></dd></div>
+      <div><dt>{k.uredjaji}</dt><dd data-s="uredjaji"></dd></div>
+      <div><dt>{k.instalacije}</dt><dd data-s="voda"></dd></div>
+    </dl>
+    <button type="button" class="dug" data-dalje>{k.dalje}</button>
+  </footer>
+  <div class="iza" aria-hidden="true"></div>
+  <div id="javi" role="status"></div>
+  <script>
+    import '../../ekrani/koraci.ts'
+  </script>
+</Stranica>

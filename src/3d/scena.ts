@@ -169,6 +169,8 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
   let kljucSobe = ''
   let kljucSvjetla = ''
   let pokretni: THREE.Group[] = []
+  /** Izgrađeni nizovi po sadržaju: niz koji se nije promijenio ostaje kakav jeste, i otvorene ladice sa njim. */
+  let gotovi = new Map<string, { n: THREE.Group; pokretni: THREE.Group[] }>()
   let prostor: Prostor = { w: 1, d: 1, kutije: [] }
   let P = pogledi(prva, okviri(prva), 1.6)
   let sada: Pogled = 'cijela'
@@ -266,7 +268,16 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     }
     const g = new THREE.Group()
     pokretni = []
+    const novi: typeof gotovi = new Map()
     for (const [i, okv] of O.entries()) {
+      const kljuc = JSON.stringify([i, okv, k.izbor, k.uredjaji, k.prostor, k.otvori])
+      const ima = gotovi.get(kljuc)
+      if (ima) {
+        novi.set(kljuc, ima)
+        pokretni.push(...ima.pokretni)
+        g.add(ima.n)
+        continue
+      }
       const n = new THREE.Group()
       n.matrixAutoUpdate = false
       n.matrix
@@ -276,8 +287,10 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
       napraviNiz(b)
       spoji(n, i)
       pokretni.push(...b.pokretni)
+      novi.set(kljuc, { n, pokretni: b.pokretni })
       g.add(n)
     }
+    gotovi = novi
     scena.remove(kuh)
     oslobodi(kuh)
     kuh = g
@@ -706,6 +719,15 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     dan: pustiDan,
     slikaj,
     projekcija,
+    /** Samo oznake preko slike; kuhinja se ne gradi iznova. */
+    osvjezi: () => o.prati?.(projekcija),
+    /** Dugmad za hodanje na telefonu. */
+    hodaj(s: Smjer, da: boolean) {
+      if (da) tipke.add(s)
+      else tipke.delete(s)
+    },
+    /** Gdje stoji i kuda gleda kamera, za tlocrt. */
+    oko: () => ({ x: kam.position.x, z: kam.position.z, cx: kon.target.x, cz: kon.target.z }),
     /** Otvori ili zatvori element; bez cilja mijenja stanje. */
     otvori(niz: number, el: number, gore = false, da?: boolean) {
       for (const g of pokretni) {
