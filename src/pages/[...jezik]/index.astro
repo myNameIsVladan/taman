@@ -1,13 +1,196 @@
 ---
+import { firma } from '../../firma/firma.ts'
+import { kuhinje, NIVO_OD } from '../../firma/kuhinje/index.ts'
+import { predlozi, TONOVI, ZA_KOGA } from '../../firma/predlozi.ts'
+import '../../izgled/stilovi/pocetna.css'
 import Stranica from '../../izgled/Stranica.astro'
-import { putanjeJezika, tekst } from '../../tekst/index.ts'
+import { cijena } from '../../kuhinja/cijena.ts'
+import { brojevi } from '../../tekst/brojevi.ts'
+import { put, putanjeJezika, tekst } from '../../tekst/index.ts'
+import { popuni } from '../../tekst/recenice.ts'
+import { crtezi, USPRAVNO } from '../../uvod/crtez.ts'
 
 export const getStaticPaths = putanjeJezika
 const { j } = Astro.props
 const t = tekst(j)
+const T = t.poc
+const b = brojevi(j)
+const od = (evra: number) => popuni(T.od, { cijena: b.evra(evra) })
+
+const zid = (k: (typeof kuhinje)[number]) => k.kuhinja.nizovi[0]?.duzina ?? 0
+const sest = kuhinje.map((k) => ({
+  id: k.id,
+  ime: k.ime[j],
+  zid: zid(k),
+  podaci: `${b.metar(zid(k))}, ${od(cijena(k.kuhinja).od)}`,
+}))
+const orah = sest.find((k) => k.id === 'orah') ?? sest[0]
+const orahOd = od(cijena(kuhinje.find((k) => k.id === 'orah')?.kuhinja ?? kuhinje[0].kuhinja).od)
+
+/** Svih šest odgovora na rečenicu, spremno za skriptu. */
+const odgovori = TONOVI.flatMap((ton) =>
+  ZA_KOGA.map((ko) => {
+    const p = predlozi[ton][ko]
+    const k = sest.find((x) => x.id === p.kuhinja) ?? sest[0]
+    return { ton, ko, id: k.id, ime: k.ime, podaci: k.podaci, zasto: p.zasto[j] }
+  }),
+)
+const prvi = odgovori.find((o) => o.ton === 'topla' && o.ko === 'stan') ?? odgovori[0]
+const uKonfigurator = (id: string) => `${put(j, 'napravite')}?od=${id}`
+
+const recenice = [
+  { od: 0, do: 0.115, s: T.linija },
+  { od: 0.13, do: 0.335, s: T.crtez },
+  { od: 0.37, do: 0.57, s: T.stablo },
+  { od: 0.6, do: 0.71, s: T.zlijeb },
+  { od: 0.755, do: 0.925, s: T.svjetlo },
+]
+const S = crtezi.siroko
+const tacke = (x: readonly (readonly [number, number])[]) => x.map(([a, c]) => `${a * 1600},${c * 900}`).join(' ')
+const koraci = [
+  [T.mjerenje, T.mjerenjeOpis],
+  [T.nacrt, T.nacrtOpis],
+  [T.izrada, T.izradaOpis],
+  [T.montira, T.montiraOpis],
+]
 ---
-<Stranica {j} naslov={t.sajt.naslov}>
+<Stranica {j} naslov={t.sajt.naslov} klasa="poc">
+  <Fragment slot="od">{od(NIVO_OD.osnovna)}</Fragment>
   <main id="sadrzaj">
-    <div class="glava"><h1>{t.sajt.naslov}</h1><p>{t.sajt.opis}</p></div>
+    <h1 class="skriv">{t.dno.puno}</h1>
+
+    <section class="uvod" data-uvod data-mjera={b.metar(orah.zid)} data-kreda={firma.bojaLinije} aria-label={T.uvod}>
+      <div class="kadar">
+        <div class="rijeci">
+          {recenice.map((r) => <p class="t" data-od={r.od} data-do={r.do}><span class="vel">{r.s}</span></p>)}
+          <div class="t" data-od=".95" data-do="1">
+            <p class="vel">{T.taman}</p>
+            <dl><div><dt>{T.duzina}</dt><dd>{b.metar(orah.zid)}</dd></div><div><dt>{T.montaza}</dt><dd>{orahOd}</dd></div></dl>
+          </div>
+          <div class="uvod-dno">
+            <a class="veza" href={put(j, 'napravite')} data-nastavi-veza hidden>{T.nastavite}</a>
+            <a class="veza" href="#krecete" data-preskoci>{T.preskoci}</a>
+          </div>
+        </div>
+        <div class="slika">
+          <picture>
+            <source media={USPRAVNO} srcset="/slike/uvod/telefon-prazno.webp" width="900" height="1800">
+            <img src="/slike/uvod/siroko-prazno.webp" alt={T.platno} width="1920" height="1080" fetchpriority="high" decoding="sync">
+          </picture>
+          <canvas id="platno" aria-hidden="true"></canvas>
+        </div>
+        <div class="metar" aria-hidden="true"><div class="traka"><svg></svg></div><div class="kuka"><b>{b.metar(0)}</b></div></div>
+      </div>
+    </section>
+
+    <section class="mirno" aria-label={T.uvod}>
+      <figure>
+        <figcaption class="vel">{T.linija} {T.crtez}</figcaption>
+        <div class="mirna">
+          <img src="/slike/uvod/siroko-prazno.webp" alt={T.slikaCrtez} width="1920" height="1080" loading="lazy">
+          <svg viewBox="0 0 1600 900" aria-hidden="true">
+            {S.plohe.map((p) => <polygon points={tacke(p.n)} />)}
+            <polyline class="glavna" points={tacke(S.linija)} />
+            <polyline points={tacke(S.kota)} />
+          </svg>
+          <b class="zid-mj" style={`left:${(S.kota[0][0] + S.kota[1][0]) * 50}%;top:${S.kota[0][1] * 100}%`}>{b.metar(orah.zid)}</b>
+        </div>
+      </figure>
+      <figure>
+        <figcaption class="vel">{T.stablo} {T.zlijeb}</figcaption>
+        <img src="/slike/uvod/detalj.webp" alt={T.slikaDetalj} width="1920" height="1080" loading="lazy">
+      </figure>
+      <figure>
+        <figcaption class="vel">{T.svjetlo} {T.taman}</figcaption>
+        <img src="/slike/uvod/siroko-vece.webp" alt={T.slikaVece} width="1920" height="1080" loading="lazy">
+      </figure>
+    </section>
+
+    <section class="ulazi" id="krecete">
+      <h2 tabindex="-1">{T.krecete}</h2>
+      <div class="nastavi" data-nastavi hidden>
+        <span>{T.posljednja} <b data-posljednja></b></span>
+        <a class="veza" href={put(j, 'napravite')}>{T.nastavite}</a>
+        <button type="button">{T.neSada}</button>
+      </div>
+
+      <article class="ulaz">
+        <div class="opis">
+          <h3>{T.znam}</h3>
+          <p>{T.znamOpis}</p>
+          <a class="veza" data-sa-zidom href={put(j, 'napravite')}>{T.saZidom}</a>
+          <a class="veza" data-u-korake href={put(j, 'koraci')}>{T.koraci}</a>
+        </div>
+        <div class="mjere">
+          <div class="zid-okvir" id="zid">
+            <svg role="img" aria-label={T.zid}></svg>
+            <button class="zid-ruc" type="button" role="slider" aria-label={T.rucka} aria-valuemin="240" aria-valuemax="480" aria-valuenow="335"></button>
+            <div class="zid-mj" aria-hidden="true"></div>
+          </div>
+          <dl class="brojke">
+            <div><dt>{T.elemenata}</dt><dd data-elemenata>–</dd></div>
+            <div><dt>{T.popuna}</dt><dd data-popuna>–</dd></div>
+            <div><dt>{T.uLaku}</dt><dd data-cijena>–</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="ulaz" id="kuhinje">
+        <div class="opis sirok"><h3>{T.gotova}</h3><p>{T.gotovaOpis}</p></div>
+        <ul class="sest sirok" aria-label={T.sest}>
+          {sest.map((k) => (
+            <li style={`--m:${k.zid / 100}`}>
+              <a href={uKonfigurator(k.id)}>
+                <img src={`/slike/sest/${k.id}.webp`} alt="" loading="lazy" width={Math.round((k.zid / 100 + 0.15) * 300)} height="820">
+                <b>{k.ime}</b><span>{k.podaci}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="ulaz">
+        <div class="opis"><h3>{T.neZnam}</h3><p>{T.neZnamOpis}</p></div>
+        <div>
+          <p class="recenica">
+            {T.zelim} <select id="ton" aria-label={T.kakva}>{TONOVI.map((x) => <option value={x} selected={x === prvi.ton}>{T.tonovi[x]}</option>)}</select> {T.dovoljna} <select id="ko" aria-label={T.zaKoga}>{ZA_KOGA.map((x) => <option value={x} selected={x === prvi.ko}>{T.ljudi[x]}</option>)}</select>.
+          </p>
+          <div class="predlog" aria-live="polite" data-odgovori={JSON.stringify(odgovori)}>
+            <img src={`/slike/cijela/${prvi.id}.webp`} alt="" width="1600" height="900" loading="lazy">
+            <div>
+              <b data-ime>{prvi.ime}</b>
+              <p data-podaci>{prvi.podaci}</p>
+              <p data-zasto>{prvi.zasto}</p>
+              <a class="veza" href={uKonfigurator(prvi.id)}>{T.krenite}</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="ladica" id="ladica">
+      <figure>
+        <img src="/slike/ladica.webp" width="1600" height="1100" alt={T.ladicaSlika} loading="lazy">
+        <svg viewBox="0 0 1600 1100" preserveAspectRatio="none" aria-hidden="true"><path d="M300 433H1392M300 415V451M1392 415V451" /></svg>
+        <figcaption>90 cm</figcaption>
+      </figure>
+      <div>
+        <h2>{T.ladica}</h2>
+        <dl class="staje">
+          <div><dt>12</dt><dd>{T.tanjira}</dd></div>
+          <div><dt>9</dt><dd>{T.cinija}</dd></div>
+          <div><dt>1</dt><dd>{T.pregrada}</dd></div>
+        </dl>
+        <a class="veza" href={`${uKonfigurator('orah')}&pogled=ladica`}>{T.otvorite}</a>
+      </div>
+    </section>
+
+    <section class="koraci" id="kako">
+      <h2>{T.kako}</h2>
+      <ol>{koraci.map(([ime, opis]) => <li><h3>{ime}</h3><p>{opis}</p></li>)}</ol>
+    </section>
   </main>
+  <script>
+    import '../../ekrani/pocetna.ts'
+  </script>
 </Stranica>

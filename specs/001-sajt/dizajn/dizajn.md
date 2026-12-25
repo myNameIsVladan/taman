@@ -106,7 +106,7 @@ US10 (demo pod imenom firme) nema svoj ekran: mijenja se na jednom mjestu, pa se
 - Uvod: linija, crtež, orah, krupni kadar, veče, jutro. Vezan je za skrol i nikad ne ide sam.
 - Dugmad i uzorci: 160–260 ms, brz početak i mek kraj. Pritisak malo smanji dugme. Tastatura nema animaciju.
 - Promjena velike slike (B, Kuhinje i Kako radimo): pretapanje 400–500 ms, bez pomjeranja.
-- Smanjeno kretanje: uvod odmah prikazuje gotovu kuhinju, ladica je odmah otvorena, prelazi su isključeni.
+- Smanjeno kretanje: umjesto uvoda tri mirne slike sa istim tekstom (FR-005), ladica je odmah otvorena, prelazi su isključeni.
 
 ## 7. Prototip i provjera
 

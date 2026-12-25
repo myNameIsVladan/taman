@@ -28,7 +28,7 @@ export const en: Tekst = {
     uvod: 'How a kitchen comes together',
     platno: 'An empty flat where a walnut and pale stone kitchen is drawn and assembled as you scroll.',
     linija: 'First we snap a line.',
-    crtez: 'Then we draw around your habits.',
+    crtez: 'Then we draw around you.',
     stablo: 'One tree, without a break.',
     zlijeb: 'A groove, not a handle.',
     svjetlo: 'The line stays as light.',

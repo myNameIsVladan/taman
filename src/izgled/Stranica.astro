@@ -3,6 +3,7 @@
 import { kontrast, tamnija } from '../firma/boja.ts'
 import { firma } from '../firma/firma.ts'
 import { type Jezik, put, tekst } from '../tekst/index.ts'
+import { veza } from './strane.ts'
 import './tokeni.css'
 import './stilovi/pismo.css'
 import './stilovi/osnova.css'
@@ -23,11 +24,15 @@ const { j, naslov, opis, strana = '', klasa = '', gola = false } = Astro.props
 const t = tekst(j)
 const drugi: Jezik = j === 'me' ? 'en' : 'me'
 const meni = [
-  ['kuhinje', t.meni.kuhinje],
-  ['materijali', t.meni.materijali],
-  ['kako-radimo', t.meni.kako],
-  ['moja-kuhinja', t.meni.moja],
-] as const
+  { s: 'kuhinje', ime: t.meni.kuhinje },
+  { s: 'materijali', ime: t.meni.materijali },
+  { s: 'kako-radimo', ime: t.meni.kako },
+  { s: 'moja-kuhinja', ime: t.meni.moja },
+].flatMap((m) => {
+  const adresa = veza(j, m.s)
+  return adresa ? [{ ...m, adresa }] : []
+})
+const privatnost = veza(j, 'privatnost')
 const tu = (s: string) => (strana === s || strana.startsWith(`${s}/`) ? 'page' : undefined)
 const puni = `${naslov} | ${firma.ime}`
 const kratki = opis ?? t.sajt.opis
@@ -64,7 +69,7 @@ const naBoji = kontrast(firma.bojaLinije, '#FFFFFF') >= 4.5 ? '#fff' : 'var(--sl
       <header class="vrh">
         <a class="znak" href={put(j)}>{firma.logo ? <img src={firma.logo} alt={firma.ime} height="28"> : firma.ime}</a>
         <nav aria-label={t.meni.glavni}>
-          {meni.map(([s, ime]) => <a href={put(j, s)} aria-current={tu(s)}>{ime}</a>)}
+          {meni.map((m) => <a href={m.adresa} aria-current={tu(m.s)}>{m.ime}</a>)}
         </nav>
         <a class="jezik" href={put(drugi, strana)} hreflang={tekst(drugi).jezik.oznaka} data-jezik-veza>{t.jezik.drugi}<span class="skriv" lang={tekst(drugi).jezik.oznaka}>, {t.jezik.prebaci}</span></a>
         <a class="dug" href={put(j, 'napravite')}>{t.meni.napravite}</a>
@@ -73,7 +78,7 @@ const naBoji = kontrast(firma.bojaLinije, '#FFFFFF') >= 4.5 ? '#fff' : 'var(--sl
       <dialog id="meni" aria-label={t.meni.meni}>
         <div class="men-v"><span class="znak">{firma.ime}</span><button type="button" data-zatvori>{t.meni.zatvorite}</button></div>
         <nav aria-label={t.meni.meni}>
-          {meni.map(([s, ime]) => <a href={put(j, s)} aria-current={tu(s)}>{ime}</a>)}
+          {meni.map((m) => <a href={m.adresa} aria-current={tu(m.s)}>{m.ime}</a>)}
           <a href={put(j, 'koraci')}>{t.meni.koraci}</a>
         </nav>
         <a class="veza" href={put(drugi, strana)} hreflang={tekst(drugi).jezik.oznaka} data-jezik-veza>{t.jezik.drugiPun}</a>
@@ -82,7 +87,7 @@ const naBoji = kontrast(firma.bojaLinije, '#FFFFFF') >= 4.5 ? '#fff' : 'var(--sl
     <slot />
     {!gola && (
       <footer class="sastavnica">
-        <div><small>{t.dno.projekat}</small><b>{t.dno.puno}</b><small>{firma.ogledna && t.dno.ogledno} <a href={put(j, 'privatnost')}>{t.dno.privatnost}</a></small></div>
+        <div><small>{t.dno.projekat}</small><b>{t.dno.puno}</b><small>{firma.ogledna && t.dno.ogledno} {privatnost && <a href={privatnost}>{t.dno.privatnost}</a>}</small></div>
         <div><small>{t.dno.razmjera}</small><b>{t.dno.premaZidu}</b></div>
         <div><small>{t.dno.cijena}</small><b><slot name="od">—</slot></b></div>
         <a class="dug" href={put(j, 'napravite')}>{t.meni.napravite}</a>

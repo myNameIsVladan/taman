@@ -90,11 +90,11 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 ## Faza 4: Početna i uvod (US1)
 **Samostalna provjera:** od otvaranja do konfiguratora kroz sva tri ulaza.
 
-- [ ] T050 [US1] Uvod `src/ponasanje/uvod.ts` iz `proto/web/uvod.js`: pet kadrova, metar, „Preskočite uvod“, smanjeno kretanje sa tri mirne slike
-- [ ] T051 [US1] Početna `src/pages/[...jezik]/index.astro` po `proto/web/a.html`; „Napravite svoju“ stalno dostupno
-- [ ] T052 [US1] Tri ulaza: moje mjere, gotova kuhinja, rečenica koja predlaže jednu od šest kuhinja
-- [ ] T053 [US6] „Nastavite gdje ste stali“ na početnoj
-- [ ] T054 [US1] Tok u `testovi/pocetna.spec.ts`; prva slika do 2,5 s i uvod do 5 MB na simuliranom 4G
+- [X] T050 [US1] Uvod `src/uvod/{uvod,crtez}.ts` iz `proto/web/uvod.js`: pet kadrova, metar, „Preskočite uvod“, smanjeno kretanje sa tri mirne slike
+- [X] T051 [US1] Početna `src/pages/[...jezik]/index.astro` po `proto/web/a.html`; „Napravite svoju“ stalno dostupno
+- [X] T052 [US1] Tri ulaza: moje mjere, gotova kuhinja, rečenica koja predlaže jednu od šest kuhinja
+- [X] T053 [US6] „Nastavite gdje ste stali“ na početnoj
+- [X] T054 [US1] Tok u `testovi/pocetna.spec.ts`; prva slika do 2,5 s i uvod do 5 MB na simuliranom 4G
 
 **Kontrolna tačka (Vladan):** pregled početne.
 
