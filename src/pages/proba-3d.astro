@@ -1,0 +1,110 @@
+---
+// Privremena strana za provjeru 3D-a na telefonu: svih šest kuhinja i pet oblika. Briše se kad konfigurator bude gotov.
+export const prerender = true
+
+import { kuhinje } from '../firma/kuhinje/index.ts'
+
+const imena: Record<string, string> = {
+  bijela: 'Uz jedan zid',
+  maslinasta: 'L kuhinja, ravni frontovi',
+  tamna: 'L kuhinja sa drvetom',
+  plava: 'U kuhinja',
+  hrast: 'Paralelna',
+  orah: 'Sa ostrvom',
+}
+---
+<!doctype html>
+<html lang="sr-Latn-ME">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Proba 3D kuhinja</title>
+    <style is:global>
+      html, body { margin: 0; height: 100%; background: #efede8; font: 500 16px/1.3 system-ui, sans-serif; color: #1c1d1f; overflow: hidden }
+      #platno { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block }
+      #traka { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); display: grid; gap: 8px; background: #fff }
+      #traka div { display: flex; gap: 8px; overflow-x: auto }
+      button { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid #b9b6ae; border-radius: 4px; background: #fff; color: inherit; font: inherit }
+      button:active { transform: scale(.97) }
+      button[aria-pressed='true'] { background: #2b50c8; border-color: #2b50c8; color: #fff }
+      label { display: flex; align-items: center; gap: 10px; min-height: 44px; flex: 1 }
+      input { flex: 1; min-width: 90px; min-height: 44px; accent-color: #2b50c8 }
+      #stanje { position: fixed; top: 0; left: 0; margin: 0; padding: 8px 12px; background: #fff; font-size: 14px }
+    </style>
+  </head>
+  <body>
+    <canvas id="platno" aria-label="3D prikaz kuhinje"></canvas>
+    <p id="stanje" role="status">Pripremam kuhinju</p>
+    <div id="traka">
+      <div role="group" aria-label="Kuhinje">
+        {kuhinje.map((k) => <button type="button" data-k={k.id} aria-pressed="false">{imena[k.id]}</button>)}
+      </div>
+      <div>
+        <button type="button" data-p="cijela">Cijela</button>
+        <button type="button" data-p="izbliza">Izbliza</button>
+        <button type="button" data-otvori>Otvori sve</button>
+        <button type="button" data-setnja aria-pressed="false">Prošetaj</button>
+      </div>
+      <label>Jutro <input id="dan" type="range" min="0" max="1" step="0.01" value="0" aria-label="Doba dana" /> Veče</label>
+    </div>
+    <script>
+      import { ima3d, napraviScenu } from '../3d/scena.ts'
+      import { kuhinje } from '../firma/kuhinje/index.ts'
+      const el = <T extends HTMLElement>(s: string) => document.querySelector<T>(s) as T
+      const stanje = el('#stanje')
+      let radi = true
+      const nema = () => {
+        radi = false
+        stanje.textContent = '3D se ne može prikazati na ovom uređaju.'
+      }
+      const oznaci = (id: string) => {
+        for (const b of document.querySelectorAll<HTMLElement>('[data-k]')) b.setAttribute('aria-pressed', String(b.dataset.k === id))
+      }
+      const id0 = new URLSearchParams(location.search).get('k') ?? 'orah'
+      const nadji = (id?: string) => kuhinje.find((q) => q.id === id)?.kuhinja ?? kuhinje[0].kuhinja
+      if (!ima3d()) nema()
+      else
+        napraviScenu(el<HTMLCanvasElement>('#platno'), nadji(id0), {
+          prekid: nema,
+          rub: () => {
+            const h = el('#traka').offsetHeight
+            return { x: 0, y: h / 2, sx: 1, sy: 1 - h / innerHeight }
+          },
+          setnja: (da) => el('[data-setnja]').setAttribute('aria-pressed', String(da)),
+        })
+          .then((s) => {
+            Object.assign(window, { __s: s, __k: kuhinje })
+            oznaci(id0)
+            setInterval(() => {
+              if (!radi) return
+              const m = s.mjerenje()
+              stanje.textContent = `${m.fps || '…'} slika u sekundi, svjetlo ${m.svjetlo} ms`
+            }, 500)
+            let otvoreno = false
+            let hoda = false
+            for (const b of document.querySelectorAll<HTMLElement>('[data-k]'))
+              b.addEventListener('click', async () => {
+                oznaci(b.dataset.k ?? '')
+                otvoreno = false
+                await s.postavi(nadji(b.dataset.k))
+                s.idi('cijela', 0.6)
+              })
+            for (const b of document.querySelectorAll<HTMLElement>('[data-p]')) b.addEventListener('click', () => s.idi(b.dataset.p as 'cijela'))
+            el('[data-otvori]').addEventListener('click', () => {
+              otvoreno = !otvoreno
+              s.otvoriSve(otvoreno)
+            })
+            el('[data-setnja]').addEventListener('click', () => {
+              hoda = el('[data-setnja]').getAttribute('aria-pressed') === 'true'
+              s.setnja(!hoda)
+            })
+            el<HTMLInputElement>('#dan').addEventListener('input', (e) => s.dan(+(e.target as HTMLInputElement).value))
+          })
+          .catch((e) => {
+            console.error(e)
+            nema()
+          })
+    </script>
+  </body>
+</html>

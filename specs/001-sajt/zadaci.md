@@ -49,20 +49,22 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 **Samostalna provjera:** probna strana prikaže svih pet oblika, ujutru i uveče.
 
 - [ ] T023 [US2] `src/3d/scena.ts` i `dotjerivanje.ts`: 3D iz `proto/alat3d/uzivo.js` odvojen od dugmadi; prima kuhinju, vraća sliku i dodirnuti element → provjera: glavna kuhinja ista kao u prototipu, razlika slike do 2%
-- [ ] T024 [US2] `src/3d/soba.ts`: soba po mjerama sa vratima i prozorima
-- [ ] T025 [US2] `src/3d/svjetlo.ts` u pozadini (Web Worker), za svaku promjenu sobe; slika se za to vrijeme ne zaustavlja
-- [ ] T026 [US2] Sjenke i zaklanjanje za sve nizove i ostrvo u `src/3d/zaklon.ts` (prototip zna samo jedan zid)
-- [ ] T027 [P] [US2] Frontovi u `src/3d/materijali.ts`: ravni, ramovani, rebrasti i staklo sa svjetlom; sve boje, ploče, obloge i podovi iz ponude
-- [ ] T028 [P] [US2] Elementi u `src/3d/elementi/`: donji, viseći, visoki, ugaoni, popuna; ručke i kuhinja bez ručki
-- [ ] T029 [P] [US2] Sudopere, slavine i rasvjeta u `src/3d/oprema/`
-- [ ] T030 [P] [US2] Uređaji bez marke u tri klase u `src/3d/uredjaji/`
-- [ ] T031 [US2] Ploča za kuvanje i napa na zidu, ne samo na ostrvu
-- [ ] T032 [US5] Otvaranje svih vrata i ladica u `src/3d/otvaranje.ts`, sa usporenjem na kraju; sadržaj u ladicama i broj predmeta
-- [ ] T033 [US5] Šetnja u `src/3d/setnja.ts`: dodir i tastatura, bez prolaska kroz zid i elemente, za sve oblike
-- [ ] T034 [US5] Dan od jutra do večeri u `src/3d/dan.ts` za svaku sobu; LED uveče
-- [ ] T035 [US2] Tri ambijenta prostora (jutarnje, sjeverno i gradsko svjetlo) kroz isto računanje svjetla
+  - Stanje 2026-12-25: scena je gotova, ali mjera nije postignuta: razlika je 3,4% ujutru i 2,8% uveče. Čeka Vladanovu ocjenu na telefonu.
+- [X] T024 [US2] `src/3d/soba.ts`: soba po mjerama sa vratima i prozorima
+- [X] T025 [US2] `src/3d/svjetlo.ts` u pozadini (Web Worker), za svaku promjenu sobe; slika se za to vrijeme ne zaustavlja
+- [X] T026 [US2] Sjenke i zaklanjanje za sve nizove i ostrvo u `src/3d/mape.ts` (prototip zna samo jedan zid)
+- [X] T027 [P] [US2] Frontovi u `src/3d/materijali.ts`: ravni, ramovani, rebrasti i staklo sa svjetlom; sve boje, ploče, obloge i podovi iz ponude
+- [X] T028 [P] [US2] Elementi u `src/3d/elementi.ts`: donji, viseći, visoki, ugaoni, popuna; ručke i kuhinja bez ručki
+- [X] T029 [P] [US2] Sudopere, slavine i rasvjeta u `src/3d/oprema.ts`
+- [X] T030 [P] [US2] Uređaji bez marke u tri klase u `src/3d/uredjaji.ts`
+- [X] T031 [US2] Ploča za kuvanje i napa na zidu, ne samo na ostrvu
+- [X] T032 [US5] Otvaranje svih vrata i ladica u `src/3d/otvaranje.ts`, sa usporenjem na kraju; sadržaj u ladicama i broj predmeta
+- [X] T033 [US5] Šetnja u `src/3d/setnja.ts`: dodir i tastatura, bez prolaska kroz zid i elemente, za sve oblike
+- [X] T034 [US5] Dan od jutra do večeri u `src/3d/dan.ts` za svaku sobu; LED uveče
+- [X] T035 [US2] Tri ambijenta prostora (jutarnje, sjeverno i gradsko svjetlo) kroz isto računanje svjetla
 - [ ] T036 [US2] Bez 3D-a: slike, nacrt, spisak i cijena rade kad WebGL ne postoji ili se prekine
-- [ ] T037 [US2] Mjerenje boja uživo prema renderu u `testovi/boje/` za L, U i paralelnu kuhinju → provjera: tabela u `istrazivanje.md`
+  - Stanje 2026-12-25: scena javlja da 3D ne radi i probna strana to kaže riječima. Nacrt, spisak i cijena uz to se provjeravaju kad konfigurator nastane (faza 3).
+- [X] T037 [US2] Mjerenje boja uživo prema renderu u `testovi/boje/` za L, U i paralelnu kuhinju → provjera: tabela u `istrazivanje.md`
 
 **Kontrolna tačka (Vladan):** svih pet oblika na telefonu. Pitanje: da li i dalje izgleda stvarno?
 

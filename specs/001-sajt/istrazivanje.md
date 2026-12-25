@@ -87,6 +87,20 @@ Ulazni dio slike je procjena i mjeri se na prvim pravim pozivima. Potrošnja se 
 **Cilj dužine:** do 300 znakova, da QR kod ostane čitljiv.
 **Posljedica:** slika koja se vidi kad se link pošalje u poruci je opšta slika sajta, ne kupčeva kuhinja.
 
+## R9. Boje uživo prema renderu (T037)
+**Kako.** `testovi/boje/`: ista geometrija, materijali, soba, sunce i kamera odu u Blender (192 uzorka), a slike se porede u 576 polja. Pogled kroz prozor i dijelovi van sobe se ne porede. Razlika boje (ΔE) od oko 2 jedva se vidi, a preko 10 se vidi odmah.
+
+| Kuhinja | ΔE medijana | ΔE sredina | 90% polja ispod | Svjetlina |
+|---|---|---|---|---|
+| L (tamna) | 2,8 | 3,7 | 6,6 | +0,3 |
+| U (plava) | 6,8 | 9,8 | 21,8 | −6,0 |
+| Paralelna (hrast) | 7,9 | 8,8 | 14,6 | −0,5 |
+
+**Glavna kuhinja prema prototipu** (srednja razlika po tačkama): 3,4% ujutru, 2,8% uveče; cilj od 2% nije postignut.
+
+**Šta to znači.** L kuhinja je gotovo ista kao render. U kuhinja je uživo tamnija oko prozora, a kod paralelne se vidi razlika u svjetlu na podu i plafonu; nijanse boja (a, b) su kod sve tri unutar 2.
+**Mjereno na računaru:** 57–72 slike u sekundi, račun svjetla 0,3–2,4 s u pozadini. Na telefonu još nije mjereno.
+
 ## Izvori
 - [OpenAI: kontrola podataka](https://developers.openai.com/api/docs/guides/your-data)
 - [OpenAI: slike](https://developers.openai.com/api/docs/guides/image-generation)

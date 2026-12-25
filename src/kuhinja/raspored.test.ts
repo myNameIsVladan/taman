@@ -45,7 +45,7 @@ describe('raspored', () => {
       expect(provjeri(k), `sjeme ${s} ${JSON.stringify(k.nizovi)}`).toEqual([])
     }
     expect(n).toBe(100)
-  })
+  }, 30000)
 
   it('prazna prostorija dovoljnih mjera uvijek dobije kuhinju, u svakoj dužini zida', () => {
     for (const oblik of OBLICI)

@@ -44,13 +44,25 @@ function prolazi(o: Otvor, a: number, y: number): boolean {
 const uOtvoru = (o: Otvor, a: number, y: number) =>
   a > o.od && a < o.od + o.sirina && y > o.parapet && y < o.parapet + o.visina
 
+/** Koliko svjetla stigne iz pravca v sa daljine r u tačku p: 1 kad ništa ne stoji na putu. */
+export type Zaklon = (px: number, py: number, pz: number, vx: number, vy: number, vz: number, r: number) => number
+
 export type Polje = { c: Vektor; n: Vektor; p: number; boja: Vektor }
 
 /**
  * Izračuna svjetlo i vrati funkciju koja daje jačinu u tački p na površini okrenutoj ka n.
  * Glavno sunce ulazi samo preko odbijanja: direktno sunce sa sjenkom crta 3D uživo.
  */
-export function izracunajSvjetlo(soba: Soba, nebo: Nebo, sunce: Sunce, gustina = 0.42) {
+export function izracunajSvjetlo(
+  soba: Soba,
+  nebo: Nebo,
+  sunce: Sunce,
+  gustina = 0.42,
+  /** Boja onoga što stoji uz zid ili na podu na tom mjestu; null gdje je površina slobodna. */
+  pokriveno: ((c: Vektor) => Vektor | null) | null = null,
+  /** Šta stoji između površine sobe i prozora; bez toga zidovi iza ormara dobijaju svjetlo kojeg nema. */
+  zaklonSobe: Zaklon | undefined = undefined,
+) {
   const { w, d, h } = soba
   const R = ramovi(soba)
   const otvori = soba.otvori.map((o) => ({ o, r: R[o.zid] }))
@@ -169,7 +181,7 @@ export function izracunajSvjetlo(soba: Soba, nebo: Nebo, sunce: Sunce, gustina =
   }
 
   /** Direktno nebo u tački p na površini n, dodaje se na izlaz. */
-  const saNeba = (p: Vektor, n: Vektor, izlaz: Float64Array) => {
+  const saNeba = (p: Vektor, n: Vektor, izlaz: Float64Array, zaklon?: Zaklon) => {
     for (const q of izvori) {
       const dx = q.x - p[0]
       const dy = q.y - p[1]
@@ -186,7 +198,7 @@ export function izracunajSvjetlo(soba: Soba, nebo: Nebo, sunce: Sunce, gustina =
       const cz = -(vx * m[0] + vz * m[2])
       if (cz <= 0) continue
       const pov = povrsina[q.k] as number
-      const g = (c * cz * pov) / (r2 + pov / Math.PI)
+      const g = ((c * cz * pov) / (r2 + pov / Math.PI)) * (zaklon ? zaklon(p[0], p[1], p[2], vx, vy, vz, r) : 1)
       if (kroz(p[0], p[1], p[2], vx, vy, vz, q.k)) {
         for (let b = 0; b < 3; b++)
           izlaz[b] = (izlaz[b] as number) + g * iznebo(vx, vy, vz, b) * (PROPUSTA[b] as number)
@@ -231,16 +243,23 @@ export function izracunajSvjetlo(soba: Soba, nebo: Nebo, sunce: Sunce, gustina =
           o[2] + a[2] * u + b[2] * v,
         ]
         // sunce ima oštru ivicu, pa se uzima prosjek više tačaka u polju
+        // polje pod ormarom stoji umjesto njegovog fronta, pa ga ormar ne zaklanja
+        const sredina = tacka((i + 0.5) / na, (j + 0.5) / nb)
+        const zak = pokriveno?.(sredina) ? undefined : zaklonSobe
         for (let k = 0; k < K * K; k++) {
           const u = (i + ((k % K) + 0.5) / K) / na
           const v = (j + (Math.floor(k / K) + 0.5) / K) / nb
           if (rupe.some((x) => uOtvoru(x, u * da, v * db))) continue
           puno++
           const t = tacka(u, v)
-          saSunca(t, n, sunce, e, 1 / (K * K))
-          saSunca(t, n, nebo.sunce, e, 1 / (K * K))
+          for (const x of [sunce, nebo.sunce]) {
+            const s = new Float64Array(3)
+            saSunca(t, n, x, s, 1 / (K * K))
+            if (!s[0] || (zak && zak(t[0], t[1], t[2], x.ka[0], x.ka[1], x.ka[2], 1e3) < 1)) continue
+            for (let b = 0; b < 3; b++) e[b] = (e[b] as number) + (s[b] as number)
+          }
         }
-        const c = tacka((i + 0.5) / na, (j + 0.5) / nb)
+        const c = sredina
         const g = new Float64Array(3)
         for (const [u, v] of [
           [0.25, 0.25],
@@ -248,9 +267,10 @@ export function izracunajSvjetlo(soba: Soba, nebo: Nebo, sunce: Sunce, gustina =
           [0.25, 0.75],
           [0.75, 0.75],
         ] as const)
-          saNeba(tacka((i + u) / na, (j + v) / nb), n, g)
+          saNeba(tacka((i + u) / na, (j + v) / nb), n, g, zak)
         const udio = puno / (K * K)
-        P.push({ c, n, p: (da * db) / na / nb, boja: [boja[0] * udio, boja[1] * udio, boja[2] * udio] })
+        const b0 = pokriveno?.(c) ?? boja
+        P.push({ c, n, p: (da * db) / na / nb, boja: [b0[0] * udio, b0[1] * udio, b0[2] * udio] })
         // sunce je već uprosječeno preko cijelog polja, a boja nosi udio punog zida
         for (let q = 0; q < 3; q++) E.push((g[q] as number) / 4 + (udio ? (e[q] as number) / udio : 0))
       }
@@ -303,10 +323,11 @@ export function izracunajSvjetlo(soba: Soba, nebo: Nebo, sunce: Sunce, gustina =
   }) as [Float32Array, Float32Array, Float32Array]
 
   /** Jačina svjetla (E) u tački; bez direktnog glavnog sunca. */
-  const jacina = (p: Vektor, n: Vektor, izlaz = new Float64Array(3)) => {
+  const jacina = (p: Vektor, n: Vektor, izlaz = new Float64Array(3), zaklon?: Zaklon) => {
     izlaz.fill(0)
-    saNeba(p, n, izlaz)
-    saSunca(p, n, nebo.sunce, izlaz)
+    saNeba(p, n, izlaz, zaklon)
+    const [sx, sy, sz] = nebo.sunce.ka
+    saSunca(p, n, nebo.sunce, izlaz, zaklon ? zaklon(p[0], p[1], p[2], sx, sy, sz, 20) : 1)
     for (let j = 0; j < N; j++) {
       const b = P[j] as Polje
       const x = b.c[0] - p[0]
@@ -316,7 +337,11 @@ export function izracunajSvjetlo(soba: Soba, nebo: Nebo, sunce: Sunce, gustina =
       const cb = -(x * b.n[0] + y * b.n[1] + z * b.n[2])
       if (ca <= 0 || cb <= 0) continue
       const r2 = x * x + y * y + z * z
-      const g = ((ca * cb) / r2 / (Math.PI * r2 + b.p)) * b.p
+      let g = ((ca * cb) / r2 / (Math.PI * r2 + b.p)) * b.p
+      if (zaklon) {
+        const r = Math.sqrt(r2)
+        g *= zaklon(p[0], p[1], p[2], x / r, y / r, z / r, r)
+      }
       for (let q = 0; q < 3; q++) izlaz[q] = (izlaz[q] as number) + g * ((B[q] as Float32Array)[j] as number)
     }
     return izlaz
