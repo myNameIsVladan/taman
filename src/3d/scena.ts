@@ -6,7 +6,7 @@ import { KROZ_STAKLO, svjetloDana, uDanu } from './dan.ts'
 import { halton, napraviIzlaz } from './dotjerivanje.ts'
 import { gradnjaZa, napraviNiz } from './elementi.ts'
 import { spoji } from './geometrija.ts'
-import { BEZ_RUBA, type Pogled, pogledi, type Rub } from './kamera.ts'
+import { BEZ_RUBA, type Mjesto, type Pogled, pogledi, type Rub, uzElement } from './kamera.ts'
 import type { Mape, ZahtjevMapa } from './mape.ts'
 import {
   ALBEDO,
@@ -53,6 +53,8 @@ export type Slika = {
   otvoreno?: boolean
   /** Sunce pune jačine i u tamnoj sobi, za poređenje sa renderom. */
   vjerno?: boolean
+  /** Umjesto pogleda: odakle i kuda, i ugao snimanja. Mjere su u metrima. */
+  kamera?: { iz: [number, number, number]; u: [number, number, number]; fov: number }
 }
 export type Scena = Awaited<ReturnType<typeof napraviScenu>>
 
@@ -365,15 +367,24 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     c: THREE.Vector3
   } | null = null
   let rub: Rub = BEZ_RUBA
+  /** Element koji se uređuje na telefonu; dok je izabran, „cijela“ znači kadar oko njega. */
+  let uz: { niz: number; el: number } | null = null
+  const kadar = (n: Pogled): Mjesto => {
+    const okv = uz && n === 'cijela' ? O[uz.niz] : undefined
+    const a = (platno.clientWidth || 16) / (platno.clientHeight || 9)
+    return (okv && uz && uzElement(P.cijela, okv, uz.el, a, rub, vrhKuhinje(k.prostor.visina))) || P[n]
+  }
   const ogranici = () => {
     const s = sada === 'cijela' ? P.siri : 1.3
-    kon.minAzimuthAngle = P.ugao - s
-    kon.maxAzimuthAngle = P.ugao + s
+    const m = kadar(sada)
+    const ugao = uz ? Math.atan2(m.p.x - m.c.x, m.p.z - m.c.z) : P.ugao
+    kon.minAzimuthAngle = ugao - s
+    kon.maxAzimuthAngle = ugao + s
   }
   const idi = (n: Pogled, trajanje = 1.5) => {
     if (hod) setnja(false)
     sada = n
-    const m = P[n]
+    const m = kadar(n)
     kon.minAzimuthAngle = Number.NEGATIVE_INFINITY
     kon.maxAzimuthAngle = Number.POSITIVE_INFINITY
     let_ = {
@@ -404,7 +415,7 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     komp.setSize(w, h)
     kam.aspect = w / h
     izmjeri()
-    if (!hod) kam.fov = P[sada].fov
+    if (!hod && !let_) kam.fov = kadar(sada).fov
     kam.setViewOffset(w, h, rub.x, rub.y, w, h)
     prekini = 0
   }
@@ -657,6 +668,7 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     prazno = false,
     otvoreno = false,
     vjerno = false,
+    kamera,
   }: Slika = {}) {
     const staro = { d: danas, p: kam.position.clone(), c: kon.target.clone(), f: kam.fov, r: rub }
     const stanja = pokretni.map((g) => stanjeOd(g).t)
@@ -672,9 +684,16 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     rub = BEZ_RUBA
     kam.aspect = w / h
     const m = pogledi(k, O, w / h)[pogled]
-    kam.position.copy(m.p)
-    kam.fov = m.fov
-    kam.lookAt(m.c)
+    if (kamera) {
+      kam.position.set(...kamera.iz)
+      kam.fov = kamera.fov
+      kam.lookAt(...kamera.u)
+      kam.updateProjectionMatrix()
+    } else {
+      kam.position.copy(m.p)
+      kam.fov = m.fov
+      kam.lookAt(m.c)
+    }
     kam.updateMatrixWorld()
     for (let i = 0; i < n; i++) crtaj(i, w, h, 0.016)
     const u = platno.toDataURL(tip, kvalitet)
@@ -708,13 +727,25 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
   await postavi(prva)
   velicina()
   stani('cijela')
-  const gleda = new ResizeObserver(velicina)
+  const gleda = new ResizeObserver(() => {
+    velicina()
+    // promjena veličine briše sliku; nova se crta odmah, da ne bljesne prazno
+    if (!prekinuto) crtaj(0, platno.clientWidth || 16, platno.clientHeight || 9, 0)
+    o.prati?.(projekcija)
+  })
   gleda.observe(platno)
   petlja()
 
   return {
     postavi,
     idi,
+    /** Približi element niza koji se uređuje, ili se vrati na cijelu kuhinju. */
+    uz(g: { niz: number; el: number } | null) {
+      if (hod || (!g && !uz) || (g && uz && g.niz === uz.niz && g.el === uz.el && !let_)) return
+      uz = g
+      izmjeri()
+      idi('cijela', 0.6)
+    },
     setnja,
     dan: pustiDan,
     slikaj,

@@ -58,7 +58,8 @@ const izLinka = (): { k: Kuhinja; poruka: string } | { poruka: string } | null =
 }
 const spremiste = ostava()
 const link = izLinka()
-const odabrana = polazna(new URLSearchParams(location.search).get('od'))
+const upit = new URLSearchParams(location.search)
+const odabrana = polazna(upit.get('od'))
 const sacuvana = link || odabrana ? null : Istorija.sacuvana(spremiste)
 const orah = polazna('orah') as Kuhinja
 const I = new Istorija((link && 'k' in link ? link.k : null) ?? odabrana ?? sacuvana ?? orah, spremiste)
@@ -122,6 +123,7 @@ function uSliku(kadar: boolean) {
       trebaKadar = false
       if (!hoda()) S?.idi(pogled, 0.7)
     }
+    priblizi()
     S?.osvjezi()
   })
 }
@@ -355,6 +357,18 @@ function izaberi(g: Gdje | null) {
   traka()
   crtezi()
   S?.osvjezi()
+  priblizi()
+}
+/** Na telefonu je dok se element uređuje slika viša, a pogled bliži. */
+const telefon = matchMedia('(max-width: 860px), (max-width: 960px) and (max-height: 480px)')
+function priblizi() {
+  if (!S || hoda()) return
+  const niz = iz ? okviri(k()).findIndex((o) => o.niz.mjesto === iz?.mjesto) : -1
+  if (iz && telefon.matches && niz >= 0) {
+    pogled = 'cijela'
+    oznaciPogled()
+    S.uz({ niz, el: iz.i })
+  } else S.uz(null)
 }
 /** Koji indeks u nizu je lijevo na slici; bez slike važi pogled sprijeda. */
 function lijevoJe(g: Gdje): -1 | 1 {
@@ -869,6 +883,7 @@ function dodir(d: Dodir | null) {
   const n = k().nizovi[d.niz]
   if (!n) return
   if (d.dio === 'ploca' || d.dio === 'obloga') {
+    if (iz && telefon.matches) izaberi(null)
     nadji(`[data-grupa=${d.dio}]`).scrollIntoView({ block: 'start', behavior: smanjeno() ? 'instant' : 'smooth' })
     return
   }
@@ -935,7 +950,6 @@ const pustiDan = () => {
   const sati = 7 + v * 14
   const s = `${Math.floor(sati)}:${sati % 1 >= 0.5 ? '30' : '00'}`
   dan.setAttribute('aria-valuetext', s)
-  dan.style.setProperty('--v', String(v))
   nadji('[data-sat]').textContent = s
   S?.dan(v)
 }
@@ -944,7 +958,7 @@ dan.addEventListener('input', pustiDan)
 /** Dugmad preko slike zauzimaju ivice; kuhinja se kadrira u ono što ostaje. */
 const rub = () => {
   const h = scenaEl.clientHeight || 1
-  const dolje = nadji('.traka-d').offsetHeight
+  const dolje = Math.max(nadji('.traka-d').offsetHeight, telefon.matches ? alat.offsetHeight : 0)
   const gore = 40
   return { x: 0, y: (dolje - gore) / 2, sx: 0.98, sy: 1 - (dolje + gore) / h }
 }
@@ -977,6 +991,8 @@ import('../3d/scena.ts')
     traka()
     // kuhinja je možda promijenjena dok se 3D učitavao
     uSliku(true)
+    // sa početne: „Otvorite ladicu u kuhinji“
+    if (upit.get('pogled') === 'ladica') nadji('[data-pogled=ladica]').click()
   })
   .catch(prekini)
 Object.assign(window, { __konf: { kuhinja: k, scena: () => S } })

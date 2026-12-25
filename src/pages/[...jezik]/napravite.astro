@@ -92,7 +92,6 @@ const imeOd = (p: Polje, id: string) =>
           <button type="button" data-pogled="ladica" aria-pressed="false">{k.ladica}</button>
           <button type="button" data-setnja>{k.prosetajte}</button>
         </div>
-        <label class="dan-kl"><span class="dan-im">{k.dan}</span><input type="range" min="0" max="100" value="0" data-dan aria-label={k.doba}><b data-sat>7:00</b></label>
       </div>
     </section>
     <section class="crtez" aria-label={k.nacrt}>
@@ -141,6 +140,9 @@ const imeOd = (p: Polje, id: string) =>
               <button class="uz" type="button" role="radio" data-v={id} aria-checked="false"><i class="cr" set:html={crtic('ambijent', id)} /><span><b>{t.ambijenti[id]}</b></span></button>
             ))}
           </div>
+        </fieldset>
+        <fieldset class="doba"><legend>{k.doba}</legend>
+          <div class="dan-kl"><input type="range" min="0" max="100" value="0" data-dan aria-label={k.doba}><b data-sat aria-hidden="true">7:00</b></div>
         </fieldset>
         <fieldset><legend>{k.uredjaji}</legend>
           <div class="klase" role="radiogroup" aria-label={k.klasa} data-klase>

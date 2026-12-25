@@ -241,3 +241,45 @@ test('@3d kad se 3D prekine usred rada, kuhinja ostaje na nacrtu', async ({ page
   await page.click('[data-polje=boja] [data-v=kreda]')
   expect((await kuhinja(page)).izbor.boja).toBe('kreda')
 })
+
+test('@3d doba dana stoji među izborima, a ne preko slike', async ({ page }) => {
+  await page.goto('/napravite')
+  await spremno(page)
+  await expect(page.locator('#scena [data-dan]')).toHaveCount(0)
+  const dan = page.locator('.lista [data-dan]')
+  await dan.scrollIntoViewIfNeeded()
+  await expect(page.locator('#platno')).toBeInViewport({ ratio: 0.9 })
+  const prije = await page.locator('#platno').screenshot()
+  await dan.focus()
+  await page.keyboard.press('End')
+  await expect(page.locator('[data-sat]')).toHaveText('21:00')
+  await page.waitForTimeout(800)
+  expect((await page.locator('#platno').screenshot()).equals(prije)).toBe(false)
+})
+
+test('@3d dok se element uređuje na telefonu, dugmad su ispod slike i ne pokrivaju kuhinju', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile)
+  await page.goto('/napravite')
+  await spremno(page)
+  const visina = async () => (await page.locator('#platno').boundingBox())?.height ?? 0
+  const prije = await visina()
+  await page.locator('[data-mijenjaj]').click()
+  const [s, a] = [await page.locator('#platno').boundingBox(), await page.locator('#alat').boundingBox()]
+  if (!s || !a) throw new Error('nema slike ili trake')
+  expect(await visina()).toBeGreaterThan(prije * 1.3)
+  // čista slika iznad dugmadi zauzima bar polovinu ekrana, a dugmad stoje na njenom dnu
+  expect(a.y - s.y).toBeGreaterThan((page.viewportSize()?.height ?? 0) * 0.5)
+  expect(Math.abs(a.y + a.height - (s.y + s.height))).toBeLessThan(2)
+  // izabrani element je cio u kadru iznad dugmadi
+  await page.waitForTimeout(1200)
+  const o = await page.locator('#obris').boundingBox()
+  if (!o) throw new Error('nema okvira')
+  expect(o.x).toBeGreaterThanOrEqual(0)
+  expect(o.x + o.width).toBeLessThanOrEqual(s.width)
+  expect(o.y + o.height).toBeLessThanOrEqual(a.y)
+  await page.click('[data-radi=gotovo]')
+  expect(Math.abs((await visina()) - prije)).toBeLessThan(2)
+})

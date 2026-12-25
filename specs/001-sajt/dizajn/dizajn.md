@@ -71,7 +71,7 @@ Tamni režim ne postoji: veče je dio sadržaja, ne podešavanje.
 | Dugme | mirno, hover, pritisnuto, fokus, isključeno | puno plavo | tamno, uveče svijetlo |
 | Uzorak | mirno, hover, izabrano, razlika u cijeni | mreža sa imenom i cijenom | komad koji se izvuče preko slike |
 | Polje za mjeru | mirno, fokus, greška sa razlogom | red u tabeli | broj unutar rečenice |
-| Klizač dana | miš, dodir, tastatura | metar sa podjelom | tanka linija |
+| Klizač dana (u konfiguratoru među izborima, ispod „Kuda gleda prozor“; preko slike je smetao, Vladan 2026-12-25) | miš, dodir, tastatura | metar sa podjelom | tanka linija |
 | Prije/poslije | miš, dodir, tastatura | u okviru | preko cijele širine |
 | Nacrt zida i tlocrt | mjere, izabran element | stalno vidljiv | otvara se dodirom na tlocrt |
 | Traka elementa | lijevo, desno, zamijeni, podijeli, gotovo | ravna traka | zaobljena traka |

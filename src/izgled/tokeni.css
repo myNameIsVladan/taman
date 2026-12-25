@@ -32,7 +32,7 @@
   --brzo: 0.16s;
   --mirno: 0.26s;
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-width: 960px) and (max-height: 480px) {
   :root {
     --rub: 16px;
     --t2: 18px;

@@ -11,6 +11,31 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 export type Rub = { x: number; y: number; sx: number; sy: number }
 export const BEZ_RUBA: Rub = { x: 0, y: 0, sx: 1, sy: 1 }
 
+/** Isto mjesto kao za cijelu kuhinju, ali bliže: izabrani element i oko tri metra niza oko njega. */
+export function uzElement(cijela: Mjesto, o: Okvir, el: number, aspekt: number, rub: Rub, vrh: number): Mjesto | null {
+  const e = o.donji.find((x) => x.i === el)
+  if (!e) return null
+  const pola = Math.min(3, o.duzina) / 2
+  const u = Math.min(o.duzina - pola, Math.max(pola, (e.a + e.b) / 2))
+  const c = V(...uSobu(o, u, o.ostrvo ? 0.7 : vrh / 2 + 0.05, 0.4))
+  const K = new THREE.PerspectiveCamera(14, aspekt, 0.05, 60)
+  K.position.copy(cijela.p)
+  K.lookAt(c)
+  K.updateMatrixWorld()
+  const tacke = [u - pola, u + pola].flatMap((x) =>
+    [0.05, o.ostrvo ? 0.95 : vrh].map((y) => V(...uSobu(o, x, y, 0.62))),
+  )
+  for (; K.fov < cijela.fov; K.fov += 0.5) {
+    K.updateProjectionMatrix()
+    const staje = tacke.every((t) => {
+      const q = t.clone().project(K)
+      return Math.abs(q.x) < 0.97 * rub.sx && Math.abs(q.y) < 0.95 * rub.sy
+    })
+    if (staje) break
+  }
+  return { p: cijela.p, c, fov: K.fov }
+}
+
 export function pogledi(
   k: Kuhinja,
   O: Okvir[],

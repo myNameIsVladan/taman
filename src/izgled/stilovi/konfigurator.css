@@ -15,6 +15,7 @@
     background: var(--list);
   }
   .bez3d .traka-d,
+  .bez3d .doba,
   .bez3d .hod,
   .bez3d #tacka {
     display: none;
@@ -205,6 +206,9 @@
   .lista .klase b {
     font-weight: 600;
   }
+  .doba .dan-kl {
+    grid-template-columns: minmax(0, 1fr) 60px;
+  }
   .nap {
     color: var(--tiho);
     font-size: 16px;
@@ -249,7 +253,7 @@
     text-align: right;
   }
 
-  @media (min-width: 861px) {
+  @media (min-width: 961px), (min-width: 861px) and (min-height: 481px) {
     /* poruka stoji na slici, da ne pokrije podatke uz nacrt */
     .radni #javi {
       left: calc(50vw - 182px);
@@ -259,7 +263,7 @@
   .crtez .dodir:focus:not(:focus-visible) {
     outline: none;
   }
-  @media (max-width: 860px) {
+  @media (max-width: 860px), (max-width: 960px) and (max-height: 480px) {
     .radni .vrh nav a[data-koraci-veza] {
       display: inline-flex;
       align-items: center;
@@ -284,29 +288,64 @@
     .podaci button {
       padding: 0 4px;
     }
+    /* dok se element uređuje: slika raste preko izbora, a dugmad stoje ispod nje */
+    .mijenja .sto {
+      grid-template: minmax(0, 1fr) 124px 0 / minmax(0, 1fr);
+    }
+    .mijenja .lista {
+      visibility: hidden;
+    }
+    .mijenja .traka-d,
+    .mijenja .crtez .podaci,
+    .mijenja .mj:not(svg, #tacka),
+    .mijenja #kota {
+      display: none;
+    }
+    .mijenja .crtez {
+      grid-template-columns: minmax(0, 1fr) 84px;
+      border-top: 1px solid var(--crta);
+    }
     #alat {
+      inset: auto 0 0;
       width: auto;
-      display: block;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    #alat[hidden] {
+      display: none;
     }
     .alat-ime {
+      grid-area: 2 / 1 / 3 / 5;
       flex-wrap: wrap;
+      align-content: center;
       gap: 0 12px;
+      padding: 4px 14px;
+      line-height: 1.2;
     }
     #alat .alat-ime b {
       width: auto;
     }
     .alat-red {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    #alat [data-radi="gotovo"] {
-      margin: 0;
+      display: contents;
     }
     #alat .alat-red button {
+      grid-row: 3;
+      padding: 0 4px;
       border-top: 1px solid var(--crta);
     }
+    #alat .alat-red [data-radi="gotovo"] {
+      grid-area: 2 / 5;
+      margin: 0;
+      border: 0;
+    }
     #alat-izbor {
+      grid-area: 1 / 1 / 2 / -1;
       max-width: none;
+      border-top: 0;
+      border-bottom: 1px solid var(--crta);
+    }
+    .mijenja #javi {
+      bottom: 224px;
     }
     #upozorenje {
       width: 100%;
@@ -320,12 +359,16 @@
       grid-column: 1 / -1;
     }
     .mijenja #upozorenje {
-      bottom: 0;
+      bottom: auto;
+      top: 44px;
     }
     #veliki {
       inset: 48px 12px 44px;
       width: calc(100% - 24px);
       height: calc(100% - 92px);
+    }
+    .mijenja #veliki {
+      height: calc(100% - 160px);
     }
     .bez3d #stanje {
       padding: 6px 12px;
@@ -340,31 +383,23 @@
       padding: 0;
       gap: 0;
     }
+    .mijenja .sto {
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr) 270px;
+    }
+    .mijenja .lista {
+      visibility: visible;
+    }
     .crtez {
       display: none;
     }
-    .traka-d {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-    .traka-d .dan-kl {
-      order: 0;
-      width: auto;
-      margin: 0;
+    .mijenja #javi {
+      bottom: 104px;
     }
     .mreza.dvije {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .dan-im {
-      display: none;
-    }
     .pogledi button {
       padding: 0 10px;
-    }
-    .alat-red {
-      grid-template-columns: repeat(6, auto);
-    }
-    #alat .alat-red button {
-      padding: 0 8px;
     }
     .izbor {
       grid-row: 1;

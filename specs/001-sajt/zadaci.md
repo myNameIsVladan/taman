@@ -16,7 +16,7 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 - [X] T005 Podešavanje firme sa ponudom i cjenovnikom iz prototipa: `src/firma/{firma,materijali,uredjaji,cjenovnik}.ts` i `provjera.ts` → provjera: obrisana cijena prekida build i ispisuje šta nedostaje
 - [X] T006 **Proba svjetla:** dvije nove sobe (300 × 300 sa jednim prozorom, 600 × 500 sa dva) u `izrada/proba-svjetla/`, iste u Blenderu i u `src/3d/svjetlo.ts`; nebo iz same slike neba → prolazi: do 8% na zidovima i frontovima, do 15% na podu i ploči; inače rezerva iz R1
 - [ ] T007 [P] **Proba PDF-a:** jedan list sa slikom, crtežom i slovima č, ć, š, ž, đ u `src/nacrt/pdf.ts` → prolazi: tekst se može označiti, crtež je oštar, otvara se na računaru i telefonu. *Računar prolazi; čeka se telefon (`/proba-pdf`)*
-- [ ] T008 [P] **Proba brzine:** ispis broja slika u sekundi u konfiguratoru, dostupan na kućnoj mreži → Vladan pošalje broj sa svog telefona; cilj najmanje 30. *Mjerač je spreman: `proto/web/brzina.html`; čeka se broj*
+- [X] T008 [P] **Proba brzine:** ispis broja slika u sekundi u konfiguratoru, dostupan na kućnoj mreži → Vladan pošalje broj sa svog telefona; cilj najmanje 30. *Izmjereno 2026-12-25 na prototipu (`proto/web/brzina.html`), redom puna oštrina / najsporiji trenuci / manja oštrina: Vladanov iPhone (Safari, 402 px, oštrina 3) 60 / 56 / 60; računar (GTX 1650) 74 / 74 / 74*
 
 **Kontrolna tačka:** rezultati tri probe upisani u `istrazivanje.md`. Ako je neka pala, uvodi se njena rezerva iz plana prije nastavka.
 
