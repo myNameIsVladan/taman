@@ -1,0 +1,14 @@
+/* Verzija A, „Radni list“: jedini izvor boja, slova, razmaka i pokreta. */
+:root{
+/* boje; kontrast na papiru: slovo 14,9 / tiho 5,9 / kreda-t 7,2 / greška 6,2 */
+--papir:#E9EDEB;--list:#F7F9F8;--slovo:#15181B;--tiho:#525A5F;--crta:#BCC4C1;--kreda:#2B50C8;--kreda-t:#2243AD;--greska:#A3281C;
+/* slova */
+--t1:16px;--t2:19px;--t3:26px;--t4:clamp(28px,2.4vw,36px);--t5:clamp(40px,4.6vw,68px);--t6:clamp(44px,5.6vw,88px);
+/* razmaci */
+--rub:28px;--r1:8px;--r2:14px;--r3:28px;--r4:56px;--r5:112px;
+/* linije: bez sjenki i bez zaobljenih uglova */
+--l1:1px;--l2:1.5px;--l3:3px;
+/* pokret */
+--izlaz:cubic-bezier(.23,1,.32,1);--brzo:.16s;--mirno:.26s;
+}
+@media(max-width:860px){:root{--rub:16px;--t2:18px;--r4:40px;--r5:72px}}

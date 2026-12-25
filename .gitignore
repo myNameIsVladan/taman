@@ -1,0 +1,22 @@
+node_modules/
+.next/
+dist/
+build/
+.vercel/
+.expo/
+__pycache__/
+.venv/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# Renderi i preuzeti CC0 izvori mogu ponovo da se naprave (vidi izvor/README.md)
+**/prototip/renderi/
+izvor/polyhaven/
+.astro/
+test-results/
+playwright-report/
+podaci/
+# Blender keš tekstura
+**/blender_tx/

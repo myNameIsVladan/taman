@@ -1,0 +1,2813 @@
+/* Verzija A: svi ekrani osim uvoda. */
+[hidden] {
+  display: none !important;
+}
+.skriv,
+.na-sadrzaj:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.na-sadrzaj:focus {
+  position: fixed;
+  left: var(--rub);
+  top: 10px;
+  z-index: 20;
+  background: var(--slovo);
+  color: #fff;
+  padding: 12px 16px;
+}
+.iza {
+  position: fixed;
+  left: -3000px;
+  top: 0;
+  width: 320px;
+  height: 180px;
+  overflow: hidden;
+}
+.iza canvas {
+  width: 100%;
+  height: 100%;
+}
+.vrh nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--kreda);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 9px;
+}
+.jezik,
+.men,
+.vrh nav button {
+  border: 0;
+  background: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.men {
+  display: none;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .jezik:hover,
+  .vrh nav button:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+#meni {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: var(--papir);
+  color: inherit;
+  padding: 0 var(--rub) var(--rub);
+}
+.men-v {
+  height: 58px;
+  display: flex;
+  align-items: center;
+}
+.men-v button {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  font-weight: 600;
+}
+#meni nav {
+  border-top: var(--l2) solid var(--slovo);
+  margin: 6px 0 20px;
+}
+#meni nav a {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  border-bottom: 1px solid var(--crta);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-decoration: none;
+}
+#meni .veza {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+#javi {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 30;
+  translate: -50% 0;
+  max-width: min(560px, calc(100vw - 32px));
+  width: max-content;
+  background: var(--slovo);
+  color: #fff;
+  padding: 12px 18px;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.26s var(--izlaz);
+}
+#javi.da {
+  opacity: 1;
+  transform: none;
+}
+.greska {
+  color: var(--greska);
+  font-weight: 600;
+}
+.greska:empty {
+  display: none;
+}
+.nap {
+  font-size: var(--t1);
+  color: var(--tiho);
+  max-width: 58ch;
+}
+.dug:disabled {
+  background: var(--crta);
+  color: #3d4448;
+  cursor: default;
+}
+.dug:disabled:active {
+  transform: none;
+}
+button.veza {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.f-fokus {
+  outline: 3px solid var(--kreda);
+  outline-offset: 3px;
+}
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+[aria-invalid="true"] {
+  border-color: var(--greska) !important;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+summary::before {
+  content: "+";
+  width: 1.1em;
+  color: var(--kreda-t);
+  font-weight: 700;
+}
+details[open] > summary::before {
+  content: "–";
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--tiho);
+}
+th,
+td {
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--crta);
+  vertical-align: top;
+}
+thead th {
+  border-top: 0;
+}
+.red > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--crta);
+  padding: 8px 0;
+}
+.red dt {
+  color: var(--tiho);
+}
+.red dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.ceka {
+  background: linear-gradient(100deg, #d9dedb 40%, #e8ecea 50%, #d9dedb 60%) 0 / 300% 100%;
+  animation: ceka 1.4s linear infinite;
+}
+.ceka img {
+  opacity: 0;
+}
+@keyframes ceka {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+figure {
+  margin: 0;
+}
+
+.str > main {
+  padding: 68px var(--rub) var(--r5);
+}
+.glava {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 14px var(--rub);
+  align-items: end;
+  padding: 44px 0 26px;
+}
+.glava h1 {
+  font-size: var(--t6);
+}
+.glava p {
+  color: var(--tiho);
+  max-width: 46ch;
+}
+.jezik {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.jezik + .dug {
+  margin-left: -8px;
+}
+
+/* prije/poslije i dan */
+.pp {
+  position: relative;
+  overflow: hidden;
+  background: #cfccc6;
+}
+.pp img {
+  width: 100%;
+  height: auto;
+}
+.pp-a {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - (26px + (100% - 52px) * var(--p))) 0 0);
+}
+.pp-a img {
+  height: 100%;
+  object-fit: cover;
+}
+.pp-l {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  left: calc(26px + (100% - 52px) * var(--p));
+  background: var(--kreda);
+  pointer-events: none;
+}
+.pp-l::after {
+  content: "";
+  position: absolute;
+  left: -10.5px;
+  top: calc(50% - 12px);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--kreda);
+  box-shadow: 0 0 0 3px var(--papir);
+}
+.pp input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.pp:focus-within {
+  outline: 3px solid var(--kreda);
+  outline-offset: 3px;
+}
+.pp input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 52px;
+  height: 600px;
+}
+.pp-t {
+  position: absolute;
+  bottom: 0;
+  background: var(--papir);
+  padding: 5px 12px;
+  pointer-events: none;
+}
+.pp-t.l {
+  left: 0;
+}
+.pp-t.d {
+  right: 0;
+}
+input[type="range"] {
+  accent-color: var(--kreda);
+}
+.dan-sl {
+  position: relative;
+  background: #cfccc6;
+}
+.dan-sl img {
+  width: 100%;
+  height: auto;
+}
+.dan-sl .vece {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: var(--vece, 0);
+}
+.dan-kl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 56px;
+  gap: 16px;
+  align-items: center;
+  min-height: 48px;
+}
+.dan-kl b {
+  background: var(--kreda);
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+  padding: 2px 0;
+}
+.dan-kl input,
+.kl input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  cursor: ew-resize;
+  background:
+    repeating-linear-gradient(90deg, var(--slovo) 0 1px, #0000 1px calc((100% - 1px) / 14)) 0 100% / 100% 12px no-repeat,
+    linear-gradient(var(--slovo), var(--slovo)) 0 100% / 100% 1px no-repeat;
+  touch-action: pan-y;
+}
+.dan-kl input::-webkit-slider-thumb,
+.kl input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--kreda);
+  box-shadow: 0 0 0 3px var(--papir);
+}
+.dan-kl input::-moz-range-thumb,
+.kl input::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kreda);
+}
+
+/* kuhinje */
+.filteri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 40px;
+  border-top: var(--l2) solid var(--slovo);
+  padding: 6px 0;
+}
+.filteri > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+}
+.filteri span {
+  color: var(--tiho);
+}
+.filteri button {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  padding: 0;
+  min-width: 32px;
+}
+.filteri button[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--kreda-t);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+}
+@media (hover: hover) {
+  .filteri button:hover {
+    color: var(--kreda-t);
+  }
+}
+.osa {
+  --mm: min(218px, calc((100vw - 2 * var(--rub) - 330px) / 4.5));
+  position: relative;
+  background:
+    repeating-linear-gradient(90deg, var(--crta) 0 1px, #0000 1px var(--mm)) 0 0 / calc(4.5 * var(--mm)) 100% no-repeat;
+}
+.osa-l {
+  position: sticky;
+  top: 68px;
+  z-index: 3;
+  height: 62px;
+  background: var(--papir);
+}
+.len {
+  width: calc(4.5 * var(--mm));
+  height: 20px;
+  display: block;
+  border-top: var(--l3) solid var(--slovo);
+  overflow: visible;
+}
+.len path {
+  stroke: var(--slovo);
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+.osa-l span {
+  position: absolute;
+  top: 22px;
+  left: calc(var(--n) * var(--mm) + 6px);
+  font-weight: 600;
+  font-size: var(--t1);
+}
+.osa-l input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  left: calc(2.7 * var(--mm) - 14px);
+  top: -21px;
+  width: calc(1.5 * var(--mm) + 28px);
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.osa-l input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--kreda);
+  box-shadow: 0 0 0 3px var(--papir);
+}
+.osa-l input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kreda);
+}
+.osa-b {
+  position: sticky;
+  top: 68px;
+  z-index: 4;
+  margin: -62px 0 0 calc(4.5 * var(--mm) + 24px);
+  height: 62px;
+  display: block;
+  color: var(--tiho);
+}
+.osa-b b {
+  color: var(--slovo);
+  font-weight: 600;
+}
+.osa ul {
+  list-style: none;
+  padding: 0;
+}
+.osa li a {
+  display: grid;
+  grid-template-columns: calc(4.5 * var(--mm)) minmax(0, 1fr);
+  gap: 0 24px;
+  align-items: end;
+  text-decoration: none;
+  padding: 26px 0 0;
+}
+.osa li img {
+  width: calc((var(--m) + 0.15) * var(--mm));
+  margin-left: calc(-0.075 * var(--mm));
+  height: auto;
+  border-bottom: var(--l3) solid var(--slovo);
+}
+.osa li h2 {
+  font-size: var(--t4);
+}
+.osa li p {
+  color: var(--tiho);
+  margin: 6px 0 10px;
+}
+.osa dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--crta);
+  padding: 4px 0;
+}
+.osa dt {
+  color: var(--tiho);
+}
+.osa dd {
+  margin: 0;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .osa li a:hover h2 {
+    text-decoration: underline;
+    text-decoration-color: var(--kreda);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+  .osa li a:hover img {
+    border-color: var(--kreda);
+  }
+}
+.osa + .nap {
+  margin-top: 36px;
+}
+.prazno {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 56px 0;
+  background: var(--papir);
+}
+.prazno h2 {
+  font-size: var(--t4);
+}
+
+/* jedna kuhinja */
+.j-vrh {
+  display: grid;
+  grid-template-columns: minmax(270px, 23vw) minmax(0, 1fr);
+  gap: var(--rub);
+  align-items: end;
+  padding-top: 14px;
+}
+.j-t {
+  border-top: var(--l2) solid var(--slovo);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+}
+.j-t h1 {
+  font-size: clamp(40px, 4.4vw, 68px);
+}
+.j-t .red {
+  margin-top: auto;
+}
+.j-t > p {
+  color: var(--tiho);
+}
+.pec {
+  align-self: flex-start;
+  border: var(--l2) solid var(--tiho);
+  padding: 1px 9px;
+  font-size: var(--t1);
+  font-weight: 600;
+}
+.velika-c small {
+  display: block;
+  font-size: var(--t1);
+}
+.velika-c b {
+  color: var(--slovo);
+  font-size: 38px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.list-m {
+  background: var(--list);
+  margin: var(--r4) calc(-1 * var(--rub)) 0;
+  padding: 34px var(--rub) 28px;
+}
+.m-dva {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr);
+  gap: var(--r4);
+  margin-top: 26px;
+  align-items: end;
+}
+.m-dva svg {
+  width: 100%;
+  height: clamp(230px, 26vw, 400px);
+  overflow: visible;
+}
+.m-dva div svg {
+  height: clamp(190px, 19vw, 290px);
+}
+.m-dva .nap {
+  margin-top: 12px;
+}
+.j-pp {
+  margin-top: var(--r5);
+}
+.j-pp h2 {
+  margin-bottom: 24px;
+}
+.j-dva {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: var(--rub);
+  margin-top: var(--r5);
+  align-items: end;
+}
+.j-dva img {
+  width: 100%;
+  height: auto;
+}
+.j-dva h2 {
+  margin-bottom: 18px;
+  font-size: var(--t5);
+}
+.j-dalje {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  border-top: var(--l3) solid var(--kreda);
+  margin-top: var(--r5);
+  padding-top: 14px;
+  text-decoration: none;
+}
+.j-dalje span {
+  color: var(--tiho);
+}
+.j-dalje b {
+  font-size: var(--t5);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+@media (hover: hover) {
+  .j-dalje:hover b {
+    color: var(--kreda-t);
+  }
+}
+
+/* materijali */
+.mat .glava {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 260px;
+}
+.par button[aria-pressed="true"] {
+  background: var(--slovo);
+  color: #fff;
+}
+.prostor {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--rub);
+}
+.prostor figure {
+  grid-column: span 3;
+}
+.prostor figure:nth-child(n + 7) {
+  grid-column: span 2;
+}
+.prostor figure {
+  position: relative;
+}
+.prostor img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 16 / 11;
+}
+.ozn {
+  position: absolute;
+  border: 0;
+  background: none;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+}
+.ozn i {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--kreda);
+  box-shadow: 0 0 0 3px #fff;
+}
+.ozn::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  bottom: 22px;
+  width: 2px;
+  height: 44px;
+  background: var(--kreda);
+}
+.ozn span {
+  position: absolute;
+  left: 21px;
+  bottom: 66px;
+  background: var(--papir);
+  padding: 4px 11px;
+  white-space: nowrap;
+  font-weight: 600;
+  border-left: 2px solid var(--kreda);
+  transition:
+    background-color var(--brzo),
+    color var(--brzo);
+}
+@media (hover: hover) {
+  .ozn:hover span {
+    background: var(--kreda);
+    color: #fff;
+  }
+}
+.legenda ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 26px 14px;
+  padding-top: 14px;
+}
+.legenda li button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.legenda li img {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1.12;
+  object-fit: cover;
+  border-bottom: var(--l3) solid var(--slovo);
+  transition: border-color var(--brzo);
+}
+.legenda li b {
+  display: block;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.legenda li span span {
+  color: var(--tiho);
+}
+@media (hover: hover) {
+  .legenda li button:hover img {
+    border-color: var(--kreda);
+  }
+}
+#uzorak {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: var(--papir);
+  width: min(1180px, calc(100vw - 48px));
+  max-width: none;
+  height: min(760px, calc(100svh - 48px));
+  max-height: none;
+  margin: auto;
+}
+#uzorak[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+}
+#uzorak::backdrop,
+#meni::backdrop {
+  background: #15181bb0;
+}
+.uz-sl {
+  position: relative;
+  background: #cfccc6;
+  min-height: 0;
+}
+.uz-sl img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.uz-sl img.da {
+  opacity: 1;
+}
+.uz-sl [data-kadar="ruka"] {
+  object-position: 50% 38%;
+}
+.kako {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  background: var(--papir);
+}
+.kako button {
+  border: 0;
+  background: none;
+  min-height: 46px;
+  padding: 0 16px;
+}
+.kako button[aria-pressed="true"] {
+  background: var(--slovo);
+  color: #fff;
+}
+.uz-t {
+  padding: 12px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.uz-t [data-zatvori] {
+  align-self: flex-end;
+}
+.uz-t h2 {
+  font-size: clamp(40px, 4vw, 60px);
+  margin-top: auto;
+}
+.uz-t .dug {
+  margin-top: 12px;
+}
+
+/* kako radimo */
+.posao {
+  list-style: none;
+  padding: 0;
+}
+.posao li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--rub);
+  border-top: 1px solid var(--crta);
+  padding: 20px 0 34px;
+  position: relative;
+}
+.posao .zg {
+  padding: 0 0 10px;
+  border: 0;
+}
+.posao .zg b {
+  font-size: var(--t3);
+  font-weight: 600;
+}
+.posao li:not(.zg) {
+  padding-left: 26px;
+  border-left: var(--l3) solid var(--kreda);
+}
+.posao li:not(.zg)::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: -2px;
+  width: 20px;
+  height: 3px;
+  background: var(--kreda);
+}
+.posao .zg {
+  padding-left: 29px;
+}
+.posao h2 {
+  font-size: var(--t5);
+}
+.posao li div span {
+  color: var(--tiho);
+  display: block;
+  margin-top: 6px;
+}
+.posao li > p {
+  font-size: 22px;
+  line-height: 1.32;
+  max-width: 30ch;
+  padding-top: 6px;
+}
+.skriv-d {
+  display: none;
+}
+.pit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 2fr);
+  gap: var(--rub);
+  margin-top: var(--r5);
+}
+.pit > div {
+  padding-left: 0;
+  margin-left: 10px;
+}
+.pit details {
+  border-top: 1px solid var(--crta);
+}
+.pit summary {
+  font-size: 24px;
+  min-height: 62px;
+}
+.pit details p {
+  padding: 0 0 22px 1.35em;
+  max-width: 56ch;
+  color: var(--tiho);
+}
+
+/* četiri koraka */
+.kor {
+  height: 100svh;
+  display: grid;
+  grid-template-rows: 68px minmax(0, 1fr) auto;
+}
+.kor .vrh {
+  position: static;
+}
+.tok-k {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 6px 26px;
+  margin-right: auto;
+  margin-left: calc(23vw - 60px);
+}
+.tok-k button {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  color: var(--tiho);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+}
+.tok-k span {
+  font-weight: 600;
+}
+.tok-k [aria-current="step"] {
+  color: var(--slovo);
+  font-weight: 600;
+  box-shadow: inset 0 -3px var(--kreda);
+}
+.tok-k .proslo {
+  color: var(--slovo);
+}
+.kor .znak {
+  margin: 0;
+}
+.str.kor > main {
+  padding: 0 var(--rub);
+  display: grid;
+  grid-template-columns: minmax(330px, 27vw) minmax(0, 1fr);
+  gap: var(--rub);
+  min-height: 0;
+  overflow: hidden;
+}
+.k-lijevo {
+  overflow: auto;
+  padding: 16px 8px 24px 4px;
+  margin-left: -4px;
+  border-top: var(--l2) solid var(--slovo);
+}
+.k-lijevo h2 {
+  font-size: clamp(36px, 3.4vw, 52px);
+  margin-bottom: 20px;
+}
+.k-lijevo h3 {
+  font-size: 24px;
+  margin: 18px 0 4px;
+}
+h2:focus {
+  outline: 0;
+}
+.k-lijevo section > p:not(.greska) {
+  color: var(--tiho);
+  margin-bottom: 12px;
+}
+.k-crt {
+  position: relative;
+  background: var(--list);
+  min-height: 0;
+  border-top: var(--l2) solid var(--slovo);
+}
+.crt-p {
+  position: absolute;
+  inset: 26px 34px 22px 26px;
+}
+.crt-p svg,
+#zid-vs {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#zid-vs {
+  position: absolute;
+  inset: 40px 34px;
+  width: calc(100% - 68px);
+  height: calc(100% - 80px);
+  cursor: crosshair;
+  display: none;
+}
+[data-n="4"] #zid-vs {
+  display: block;
+}
+[data-n="4"] .crt-p,
+[data-n="5"] .k-crt,
+[data-n="5"] .k-lijevo {
+  display: none;
+}
+.ruc-k {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  background: none;
+  cursor: ew-resize;
+  touch-action: none;
+  padding: 0;
+}
+.ruc-k::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: var(--kreda);
+  box-shadow: 0 0 0 3px var(--list);
+  transition: transform var(--brzo) var(--izlaz);
+}
+.ruc-k:active::before {
+  transform: scale(1.18);
+}
+.kor .zid {
+  fill: none;
+  stroke: var(--slovo);
+  stroke-width: 4;
+}
+.kor .zid.puni {
+  fill: var(--papir);
+  stroke-width: 2;
+}
+.kor .el {
+  fill: #d5dcd9;
+  stroke: var(--slovo);
+  stroke-width: 1.2;
+}
+.rupa {
+  stroke: var(--list);
+  stroke-width: 7;
+}
+.krilo {
+  fill: none;
+  stroke: var(--tiho);
+  stroke-width: 1;
+}
+.kor .prozor {
+  stroke: var(--list);
+  stroke-width: 3;
+}
+.kota {
+  fill: none;
+}
+.mjt {
+  font-size: 17px;
+  font-weight: 600;
+  fill: var(--kreda-t);
+}
+.radna {
+  stroke: var(--slovo);
+  stroke-dasharray: 6 5;
+}
+.nit {
+  stroke: var(--kreda);
+  stroke-width: 1.5;
+}
+.znak-voda {
+  fill: var(--kreda);
+}
+.znak-struja {
+  fill: var(--list);
+  stroke: var(--kreda);
+  stroke-width: 3;
+}
+.obl-m {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.obl {
+  border: var(--l2) solid var(--crta);
+  background: none;
+  padding: 12px;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  transition:
+    border-color var(--brzo),
+    transform var(--brzo) var(--izlaz);
+}
+.obl:active {
+  transform: scale(0.98);
+}
+.obl svg {
+  width: 100%;
+  height: 74px;
+}
+.obl b {
+  font-weight: 600;
+}
+.obl[aria-checked="true"] {
+  border-color: var(--kreda);
+  box-shadow: inset 0 0 0 1.5px var(--kreda);
+  background: var(--list);
+}
+.obl[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.obl[aria-disabled="true"] svg {
+  opacity: 0.35;
+}
+.obl[aria-disabled="true"] b {
+  color: var(--tiho);
+}
+.obl span {
+  font-size: var(--t1);
+  color: var(--greska);
+  line-height: 1.2;
+}
+.obl span:empty {
+  display: none;
+}
+.kor .obl .el {
+  stroke: none;
+  fill: var(--slovo);
+}
+.kor .obl .zid {
+  stroke-width: 1.5;
+  stroke: var(--tiho);
+}
+.kor .obl[aria-checked="true"] .el {
+  fill: var(--kreda);
+}
+[data-mjere] label,
+.polje {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 28px;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--crta);
+  min-height: 58px;
+}
+[data-mjere] input,
+.polje input,
+.f-w input,
+.otv input {
+  border: var(--l2) solid var(--slovo);
+  background: var(--list);
+  height: 44px;
+  padding: 0 10px;
+  text-align: right;
+  border-radius: 0;
+  width: 100%;
+  font-weight: 600;
+}
+[data-mjere] input,
+.polje input {
+  font-size: 24px;
+}
+[data-mjere] i,
+.polje i,
+.f-w i {
+  font-style: normal;
+  color: var(--tiho);
+}
+.k-lijevo section > .veza {
+  display: flex;
+}
+.otv {
+  list-style: none;
+  padding: 0;
+}
+.otv li {
+  border-top: 1px solid var(--crta);
+  padding: 8px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+}
+.otv li b {
+  flex: 0 0 58px;
+  font-weight: 600;
+}
+.otv select {
+  height: 44px;
+  border: var(--l2) solid var(--slovo);
+  background: var(--list);
+  border-radius: 0;
+  padding: 0 8px;
+}
+.otv label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tiho);
+}
+.otv input {
+  width: 62px;
+}
+.dva-d {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  align-items: center;
+}
+.klase {
+  border-bottom: 1px solid var(--crta);
+}
+.klase button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-top: 1px solid var(--crta);
+  background: none;
+  padding: 0 10px;
+  text-align: left;
+}
+.klase b {
+  font-weight: 600;
+}
+.klase [aria-checked="true"] {
+  background: var(--slovo);
+  color: #fff;
+}
+.k-lijevo .klase button {
+  min-height: 62px;
+  font-size: 22px;
+}
+.kvac {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  cursor: pointer;
+}
+.kvac input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--kreda);
+}
+.kvac b {
+  margin-left: auto;
+}
+.kl {
+  display: block;
+  margin-top: 22px;
+  color: var(--tiho);
+}
+.k-dno {
+  display: grid;
+  grid-template-columns: minmax(0, 120px) minmax(0, 1fr) auto;
+  gap: var(--rub);
+  align-items: center;
+  margin: 14px var(--rub) 18px;
+  border: var(--l2) solid var(--slovo);
+  background: var(--list);
+}
+.k-dno > .veza {
+  padding-left: 18px;
+}
+.k-dno dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.k-dno dl div {
+  padding: 8px 14px;
+  border-left: 1px solid var(--slovo);
+}
+.k-dno dt {
+  font-size: 15px;
+  color: var(--tiho);
+}
+.k-dno dd {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.k-dno .dug {
+  min-height: 64px;
+  padding: 0 44px;
+  font-size: 22px;
+}
+.k-pred {
+  grid-column: 1 / -1;
+  overflow: auto;
+  padding: 14px 0 28px;
+}
+.k-pred h2 {
+  font-size: clamp(36px, 3.8vw, 56px);
+}
+.pred-m {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--rub);
+  margin-top: 20px;
+}
+.pred-sl {
+  aspect-ratio: 16 / 9;
+}
+.pred-sl img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pred h3 {
+  font-size: var(--t4);
+}
+.pred-t {
+  padding-top: 14px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.pred-t > svg {
+  width: 100%;
+  height: 210px;
+  overflow: visible;
+}
+.pred-c b {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-right: 10px;
+}
+.pred-c small {
+  color: var(--tiho);
+  font-size: var(--t1);
+}
+.pred h4 {
+  font-weight: 600;
+  font-size: inherit;
+}
+.pred ul {
+  padding-left: 20px;
+  margin-top: -8px;
+}
+.pred details {
+  width: 100%;
+}
+
+.recenica select {
+  min-height: 44px;
+}
+/* konfigurator: dopune */
+.str > main.sto {
+  padding: 0 var(--rub) var(--rub);
+}
+.vrh nav button {
+  min-width: 0;
+}
+.radni .vrh nav {
+  margin-right: auto;
+  margin-left: 40px;
+}
+.radni .vrh .znak {
+  margin-right: 0;
+}
+#obris {
+  fill: none;
+  stroke: var(--kreda);
+  stroke-width: 3;
+}
+.gore-l {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  background: var(--papir);
+}
+.gore-l button,
+.hod button,
+#alat button {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-right: 1px solid var(--crta);
+}
+.gore-l button:disabled,
+#alat button:disabled {
+  color: #8b9396;
+  cursor: default;
+}
+.traka-d {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 20px;
+}
+.traka-d .pogledi {
+  position: static;
+}
+.traka-d .dan-kl {
+  background: var(--papir);
+  padding: 0 0 0 14px;
+  width: min(330px, 34vw);
+  min-height: 46px;
+  gap: 12px;
+}
+#tacka {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+#tacka span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 7px;
+  border-radius: 50%;
+  background: var(--greska);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 0 0 3px #fff;
+}
+#upozorenje {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: min(360px, 100%);
+  background: var(--list);
+  border-left: 4px solid var(--greska);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+#alat {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  background: var(--list);
+  white-space: nowrap;
+}
+#alat b {
+  padding: 0 16px;
+  font-weight: 600;
+}
+#alat [data-radi="zatvori"] {
+  background: var(--slovo);
+  color: #fff;
+}
+.hod {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  background: var(--papir);
+}
+.hoda .hod {
+  display: flex;
+}
+.hoda .traka-d .pogledi {
+  visibility: hidden;
+}
+.hoda .mj {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.hod .dosta {
+  background: var(--slovo);
+  color: #fff;
+}
+.crtez .izabran {
+  fill: var(--kreda);
+  opacity: 0.16;
+  stroke: none;
+}
+.crtez .dodir {
+  fill: #0000;
+  stroke: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .crtez .dodir:hover {
+    fill: var(--kreda);
+    opacity: 0.1;
+  }
+}
+.podaci button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--kreda-t);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+}
+.crtez .podaci div:last-child {
+  align-items: center;
+  padding: 0;
+}
+.f-w label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.f-w input {
+  width: 96px;
+  font-size: 24px;
+}
+.uz i.cr {
+  overflow: hidden;
+}
+.uz i.cr svg {
+  width: 100%;
+  height: 100%;
+}
+.uz i {
+  background-size: cover;
+  background-position: 50%;
+}
+.lista .klase button {
+  padding: 0 10px;
+}
+#savjet {
+  position: fixed;
+  z-index: 8;
+  left: var(--rub);
+  top: 78px;
+  bottom: var(--rub);
+  width: min(400px, calc(100vw - 2 * var(--rub)));
+  background: var(--list);
+  border: var(--l2) solid var(--slovo);
+  display: flex;
+  flex-direction: column;
+}
+.s-vrh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--crta);
+}
+.s-vrh h2 {
+  font-size: 26px;
+}
+.s-vrh button {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--kreda-t);
+}
+.poruke {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mp {
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--slovo);
+  color: #fff;
+  padding: 8px 13px;
+}
+.odg {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: 94%;
+}
+.odg b {
+  font-weight: 600;
+}
+.odg .c {
+  color: var(--tiho);
+}
+.primjeri {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.primjeri button {
+  border: var(--l2) solid var(--crta);
+  background: none;
+  min-height: 44px;
+  padding: 4px 14px;
+  text-align: left;
+}
+@media (hover: hover) {
+  .primjeri button:hover {
+    border-color: var(--kreda);
+  }
+}
+#savjet form {
+  border-top: 1px solid var(--crta);
+  padding: 12px 16px 14px;
+  display: grid;
+  gap: 6px;
+}
+#savjet form div {
+  display: flex;
+}
+#savjet input {
+  flex: 1;
+  min-width: 0;
+  border: var(--l2) solid var(--slovo);
+  background: #fff;
+  border-radius: 0;
+  min-height: 48px;
+  padding: 0 12px;
+}
+#savjet small {
+  color: var(--tiho);
+  font-size: 15px;
+}
+
+/* moja kuhinja */
+main.moja {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--r4) var(--rub);
+  padding-top: 90px;
+  align-items: start;
+}
+.mo-list {
+  background: var(--list);
+  border: var(--l2) solid var(--slovo);
+  padding: 22px 26px 26px;
+}
+.mo-gl {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.mo-gl h1 {
+  font-size: clamp(38px, 4.2vw, 64px);
+}
+.mo-gl b {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.mo-gl small {
+  color: var(--tiho);
+  font-size: var(--t1);
+}
+.mo-sl {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+  margin: 18px 0 26px;
+}
+.mo-sl figure {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.mo-sl figure + figure {
+  aspect-ratio: auto;
+}
+.mo-sl img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+}
+.mo-n {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  gap: 20px var(--r4);
+}
+.mo-n svg {
+  width: 100%;
+  height: clamp(230px, 25vw, 360px);
+  overflow: visible;
+}
+.mo-n .zid {
+  stroke-width: 3;
+}
+.mo-n svg + svg {
+  height: clamp(180px, 17vw, 250px);
+  align-self: end;
+  margin-bottom: 24px;
+}
+.mo-tab {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: var(--r4);
+  margin-top: 26px;
+}
+.mo-tab h2 {
+  font-size: 30px;
+  margin: 0 0 8px;
+}
+.mo-tab table + h2 {
+  margin-top: 26px;
+}
+.mo-r {
+  position: sticky;
+  top: 90px;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.mo-r .dug {
+  width: 100%;
+  min-height: 58px;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.link {
+  border-top: var(--l2) solid var(--slovo);
+  margin-top: 18px;
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.link label {
+  font-weight: 600;
+}
+.link-r {
+  display: flex;
+}
+.link-r input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: var(--l2) solid var(--slovo);
+  background: var(--list);
+  border-radius: 0;
+  padding: 0 10px;
+  font-size: 16px;
+}
+.link-r button {
+  border: 0;
+  background: var(--slovo);
+  color: #fff;
+  padding: 0 14px;
+}
+.qr-r {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 14px;
+  align-items: center;
+  font-size: var(--t1);
+  line-height: 1.3;
+  color: var(--tiho);
+}
+#qr svg {
+  background: #fff;
+  width: 116px;
+  height: 116px;
+}
+.mo-u {
+  grid-column: 1 / -1;
+  border-top: var(--l2) solid var(--slovo);
+  padding-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(250px, 23vw) minmax(0, 1fr);
+  gap: var(--rub);
+}
+.mo-u > h2 {
+  font-size: clamp(36px, 3.4vw, 52px);
+}
+.upit {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  justify-items: start;
+}
+.upit h3 {
+  font-size: 26px;
+  margin-top: 10px;
+}
+.demo {
+  background: var(--kreda);
+  color: #fff;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+.termini {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  border: var(--l2) solid var(--slovo);
+}
+.termini button {
+  border: 0;
+  border-left: 1px solid var(--slovo);
+  background: none;
+  min-height: 66px;
+  padding: 8px 12px;
+  text-align: left;
+}
+.termini button:first-child {
+  border-left: 0;
+}
+.termini b,
+.termini span {
+  display: block;
+  line-height: 1.2;
+}
+.termini b {
+  font-weight: 600;
+}
+.termini [aria-checked="true"] {
+  background: var(--slovo);
+  color: #fff;
+}
+.pismo {
+  background: var(--list);
+  border: 1px solid var(--crta);
+  padding: 16px 18px;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+.pismo > p:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pismo > p:first-child span,
+.pismo dt {
+  color: var(--tiho);
+}
+.pismo dl div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  padding: 3px 0;
+}
+.pismo dd {
+  margin: 0;
+  font-weight: 600;
+}
+.poslato {
+  border-left: 4px solid var(--kreda);
+  padding-left: 14px;
+}
+
+/* poređenje */
+.up-m {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--rub);
+}
+.up-m figure {
+  aspect-ratio: 16 / 9;
+}
+.up-m img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.up-m h2 {
+  font-size: var(--t4);
+  margin-top: 12px;
+}
+.up-m p {
+  font-size: var(--t3);
+  font-weight: 600;
+  color: var(--tiho);
+}
+.razl {
+  margin-top: 36px;
+  table-layout: fixed;
+  font-size: 22px;
+}
+.razl th:first-child {
+  width: 24%;
+}
+.razl td {
+  font-weight: 600;
+}
+.razl tbody tr:first-child > * {
+  border-top: var(--l2) solid var(--slovo);
+}
+.up-f {
+  margin-top: var(--r4);
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+}
+.up-f label {
+  font-weight: 600;
+  font-size: 24px;
+}
+.up-f div {
+  display: flex;
+}
+.up-f input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border: var(--l2) solid var(--slovo);
+  background: var(--list);
+  border-radius: 0;
+  padding: 0 14px;
+}
+
+/* fotografija */
+.fo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  gap: var(--rub);
+  align-items: end;
+}
+.fo:not(:has(.fo-sl)):not(.siroka) {
+  grid-template-columns: minmax(0, 640px);
+}
+.fo-sl {
+  background: #cfccc6;
+  min-height: 200px;
+}
+.fo-sl img {
+  width: 100%;
+  height: auto;
+}
+.fo-t {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.fo-t h2 {
+  font-size: var(--t5);
+}
+.siroka {
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+}
+.fajl {
+  display: block;
+  width: 100%;
+  border: var(--l2) dashed var(--slovo);
+  background: var(--list);
+  position: relative;
+  min-height: 64px;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fajl input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.fajl:focus-within {
+  outline: 3px solid var(--kreda);
+  outline-offset: 3px;
+}
+.sagl {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.34;
+  cursor: pointer;
+}
+.sagl input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--kreda);
+  margin: 2px 0 0;
+}
+.sit {
+  font-size: var(--t1);
+  color: var(--tiho);
+}
+.ai {
+  background: var(--kreda);
+  color: #fff;
+  padding: 1px 8px;
+  font-weight: 600;
+}
+.radi {
+  position: relative;
+  overflow: hidden;
+}
+.radi::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--kreda);
+  animation: radi 2.4s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate;
+  left: 0;
+}
+@keyframes radi {
+  to {
+    left: calc(100% - 3px);
+  }
+}
+textarea {
+  width: 100%;
+  border: var(--l2) solid var(--slovo);
+  background: var(--list);
+  border-radius: 0;
+  padding: 12px;
+  line-height: 1.35;
+  resize: vertical;
+}
+
+/* privatnost, sistem */
+.priv dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 6px var(--rub);
+  border-top: 1px solid var(--crta);
+  padding: 20px 0;
+}
+.priv dt {
+  font-size: var(--t4);
+  font-weight: 600;
+  line-height: 1.05;
+}
+.priv dd {
+  margin: 0;
+  max-width: 58ch;
+}
+.sis > h2 {
+  border-top: var(--l2) solid var(--slovo);
+  padding-top: 12px;
+  margin: var(--r4) 0 20px;
+  font-size: var(--t4);
+}
+.sis h3 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.sis-b {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 12px;
+}
+.sis-b i {
+  display: block;
+  height: 92px;
+  border: 1px solid var(--crta);
+  margin-bottom: 8px;
+}
+.sis-b b,
+.sis-b span {
+  display: block;
+  line-height: 1.25;
+}
+.sis-b span {
+  color: var(--tiho);
+  font-size: var(--t1);
+}
+.sis-s {
+  display: grid;
+  gap: 16px;
+}
+.sis-k {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px var(--rub);
+}
+.sis-g {
+  list-style: none;
+  padding: 0;
+}
+.sis-g li {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 4px var(--rub);
+  border-top: 1px solid var(--crta);
+  padding: 12px 0;
+}
+.sis-g a {
+  color: var(--kreda-t);
+}
+
+/* nastavite gdje ste stali */
+.nastavi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  align-items: center;
+  background: var(--list);
+  border: var(--l2) solid var(--slovo);
+  padding: 8px 18px;
+  margin-top: 36px;
+}
+.nastavi button {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  color: var(--tiho);
+  margin-left: auto;
+  padding: 0;
+}
+
+/* nacrt A4 */
+.nac {
+  background: #c9d0cd;
+}
+.alatna {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--papir);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px var(--rub);
+}
+.alatna p {
+  margin-left: auto;
+  color: var(--tiho);
+}
+.str.nac > main {
+  padding: 28px 0 60px;
+  display: grid;
+  gap: 28px;
+  justify-content: center;
+}
+.a4 {
+  width: 297mm;
+  height: 209mm;
+  background: #fff;
+  padding: 11mm 12mm;
+  display: flex;
+  flex-direction: column;
+  gap: 5mm;
+  font-size: 12pt;
+  overflow: hidden;
+}
+.a4 header {
+  display: flex;
+  gap: 10mm;
+  align-items: baseline;
+  border-bottom: 1.5px solid var(--slovo);
+  padding-bottom: 2.5mm;
+}
+.a4 header .znak {
+  font-size: 17pt;
+}
+.a4 header span:last-child {
+  margin-left: auto;
+  color: var(--tiho);
+}
+.a4 h1 {
+  font-size: 25pt;
+}
+.a4 h2 {
+  font-size: 15pt;
+}
+.n-slika {
+  position: relative;
+  overflow: hidden;
+}
+.a4:first-child .n-slika {
+  flex: 1;
+  min-height: 0;
+}
+.n-slika img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.n-dno {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+.n-dno p {
+  color: var(--tiho);
+}
+.n-cij {
+  font-size: 25pt;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.a4:first-child .n-slika img {
+  position: absolute;
+  inset: 0;
+}
+.n-dva {
+  display: grid;
+  grid-template-columns: 112mm 1fr;
+  gap: 9mm;
+}
+.a4:last-child .n-dva {
+  grid-template-columns: 1fr 1fr;
+}
+.n-dva .n-slika {
+  aspect-ratio: 16 / 9;
+}
+.n-dva > div > svg[data-tlocrt] {
+  width: 100%;
+  height: 50mm;
+  margin-top: 4mm;
+  overflow: visible;
+}
+#mjere-3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#mjere-3d .kota {
+  stroke-width: 7;
+}
+#mjere-3d .mjt {
+  font-size: 52px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 12;
+  stroke-linejoin: round;
+}
+.n-zid {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
+}
+.n-nap {
+  font-size: 10pt;
+  color: var(--tiho);
+}
+.a4 th,
+.a4 td,
+.a4 dl div {
+  padding: 1.1mm 2mm 1.1mm 0;
+}
+.a4 dl div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--crta);
+}
+.a4 dd {
+  margin: 0;
+  font-weight: 600;
+}
+.a4 dl {
+  margin: 2mm 0 4mm;
+}
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  .alatna,
+  #javi,
+  .iza,
+  dialog,
+  .na-sadrzaj {
+    display: none !important;
+  }
+  html,
+  body {
+    height: auto !important;
+  }
+  .nac {
+    background: #fff;
+  }
+  .str.nac > main {
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0;
+    display: block !important;
+  }
+  .a4 {
+    break-after: page;
+    break-inside: avoid;
+    height: 209mm;
+  }
+  .a4:last-child {
+    break-after: auto;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@media (max-width: 1100px) {
+  .vrh nav {
+    gap: 18px;
+  }
+  .legenda ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .sis-b {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .tok-k {
+    margin-left: 20px;
+    gap: 6px 16px;
+  }
+}
+@media (max-width: 860px) {
+  .jezik {
+    display: none;
+  }
+  .men {
+    display: block;
+  }
+  .vrh .dug {
+    margin-left: auto;
+  }
+  .vrh .znak {
+    margin-right: 0;
+  }
+  .str > main {
+    padding-top: 58px;
+  }
+  .glava,
+  .mat .glava {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 0 18px;
+  }
+  .glava h1 {
+    font-size: clamp(42px, 12.6vw, 60px);
+  }
+  .filteri {
+    gap: 0;
+    overflow: hidden;
+  }
+  .filteri > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 calc(-1 * var(--rub));
+    padding: 0 var(--rub);
+    width: 100vw;
+  }
+  .filteri button {
+    white-space: nowrap;
+    flex: none;
+  }
+  .osa {
+    --mm: calc((100vw - 2 * var(--rub)) / 4.5);
+    background-size: calc(4.5 * var(--mm)) 100%;
+  }
+  .osa-l {
+    top: 58px;
+    height: 92px;
+    padding-top: 14px;
+  }
+  .osa-l span {
+    top: 36px;
+  }
+  .osa-l input {
+    top: -7px;
+  }
+  .osa-b {
+    top: 58px;
+    margin: -34px 0 0;
+    height: 34px;
+  }
+  .osa li a {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 34px;
+  }
+  .osa li a > div {
+    background: var(--papir);
+    padding-top: 12px;
+    position: relative;
+  }
+  .j-vrh {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .j-vrh .dan-ok {
+    grid-row: 1;
+    margin: 0 calc(-1 * var(--rub));
+  }
+  .j-vrh .dan-kl {
+    padding: 0 var(--rub);
+  }
+  .j-t h1 {
+    font-size: 46px;
+  }
+  .m-dva,
+  .j-dva,
+  .pit,
+  .mo-u,
+  .mo-tab,
+  .fo,
+  .fo.siroka {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-dva svg {
+    height: 230px;
+  }
+  .sir {
+    font-size: 12px;
+  }
+  .j-pp .pp,
+  .j-dva img,
+  .fo-sl,
+  .fo .pp {
+    margin-left: calc(-1 * var(--rub));
+    margin-right: calc(-1 * var(--rub));
+    max-width: none;
+  }
+  .j-dva img {
+    width: 100vw;
+  }
+  .j-dalje {
+    display: grid;
+  }
+  .pp img {
+    aspect-ratio: 4 / 3.4;
+    object-fit: cover;
+    object-position: 68% 50%;
+  }
+  .pp-a img {
+    aspect-ratio: auto;
+  }
+  .prostor figure:nth-child(n) {
+    grid-column: 1;
+  }
+  .prostor {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 calc(-1 * var(--rub));
+    gap: 10px;
+  }
+  .legenda ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #uzorak {
+    width: 100vw;
+    height: 100svh;
+    margin: 0;
+  }
+  #uzorak[open] {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+  .uz-t {
+    padding: 10px var(--rub) 20px;
+    gap: 10px;
+  }
+  .uz-t [data-zatvori] {
+    position: absolute;
+    right: var(--rub);
+    top: 10px;
+    background: var(--papir);
+    padding: 0 14px;
+  }
+  .uz-t h2 {
+    margin: 0;
+    font-size: 42px;
+  }
+  .kako button {
+    padding: 0 13px;
+  }
+  .posao li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-bottom: 26px;
+  }
+  .posao .zg {
+    display: none;
+  }
+  .skriv-d {
+    display: inline;
+  }
+  .posao li > p {
+    font-size: 19px;
+    max-width: none;
+    padding: 0;
+  }
+  .posao li h2 {
+    font-size: 42px;
+  }
+  .pit > div {
+    margin: 0;
+  }
+  .pit summary {
+    font-size: 21px;
+  }
+  .kor {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .kor .vrh {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding-top: 4px;
+  }
+  .kor .vrh .znak {
+    margin-right: auto;
+  }
+  .tok-k {
+    order: 3;
+    width: 100vw;
+    margin: 0 calc(-1 * var(--rub));
+    padding: 0 var(--rub) 4px;
+    overflow-x: auto;
+    gap: 18px;
+  }
+  .str.kor > main {
+    padding: 0;
+    grid-template: 30svh minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0;
+  }
+  .k-crt {
+    grid-row: 1;
+  }
+  .crt-p {
+    inset: 12px 22px 8px 12px;
+  }
+  #zid-vs {
+    inset: 14px 16px;
+    width: calc(100% - 32px);
+    height: calc(100% - 28px);
+  }
+  .k-lijevo {
+    grid-row: 2;
+    padding: 14px var(--rub) 24px;
+    margin: 0;
+  }
+  .k-lijevo h2 {
+    font-size: 36px;
+    margin-bottom: 12px;
+  }
+  .k-pred {
+    padding: 14px var(--rub) 28px;
+    grid-row: 1 / 3;
+  }
+  .pred-m {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+  .pred-t > svg {
+    height: 170px;
+  }
+  [data-n="1"] .k-crt {
+    display: none;
+  }
+  [data-n="1"] .k-lijevo {
+    grid-row: 1 / 3;
+  }
+  .k-dno {
+    margin: 0;
+    border-width: 1.5px 0 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .k-dno dl {
+    display: none;
+  }
+  .k-dno .dug {
+    min-height: 58px;
+  }
+  .mjt {
+    font-size: 14px;
+  }
+  .radni .vrh nav {
+    display: block;
+    margin: 0 0 0 8px;
+  }
+  .radni .vrh nav a {
+    display: none;
+  }
+  .radni .vrh nav button {
+    font-size: 0;
+    color: var(--kreda-t);
+    font-weight: 600;
+  }
+  .radni .vrh nav button::after {
+    content: "Savjetnik";
+    font-size: 17px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .str > main.sto {
+    padding: 0;
+  }
+  .traka-d {
+    display: grid;
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .traka-d .dan-kl {
+    width: auto;
+    order: -1;
+    min-height: 44px;
+    grid-template-columns: auto minmax(0, 1fr) 52px;
+    padding: 0 0 0 12px;
+    margin-left: auto;
+    width: 62%;
+  }
+  .traka-d .pogledi {
+    overflow-x: auto;
+  }
+  .pogledi button {
+    white-space: nowrap;
+  }
+  .crtez {
+    grid-template-columns: minmax(0, 1fr) auto 84px;
+  }
+  .crtez .podaci {
+    display: block;
+  }
+  .crtez .podaci div {
+    border: 0;
+  }
+  .crtez .podaci div:not(:last-child),
+  .crtez .podaci dt {
+    display: none;
+  }
+  #alat {
+    left: 0;
+    right: 0;
+    translate: 0 0;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  #alat b {
+    width: 100%;
+    padding: 8px 14px 2px;
+  }
+  #alat button {
+    padding: 0 12px;
+    flex: 1;
+    white-space: nowrap;
+  }
+  .mijenja .gore-l {
+    display: none;
+  }
+  .hod {
+    right: 0;
+  }
+  .hod button {
+    flex: 1;
+    padding: 0 4px;
+  }
+  #upozorenje {
+    top: 44px;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  #savjet {
+    inset: 58px 0 0;
+    width: auto;
+    border-width: 1.5px 0 0;
+  }
+  main.moja {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 70px;
+  }
+  .mo-list {
+    margin: 0 calc(-1 * var(--rub));
+    border-width: 1.5px 0;
+    padding: 18px var(--rub);
+  }
+  .mo-sl {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 16px calc(-1 * var(--rub));
+  }
+  .mo-sl figure + figure {
+    aspect-ratio: 16 / 9;
+  }
+  .mo-gl small,
+  .pred-c small {
+    display: block;
+  }
+  .mo-n {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mo-n svg {
+    height: 220px;
+  }
+  .mo-r {
+    position: static;
+  }
+  .termini {
+    grid-template-columns: 1fr 1fr;
+  }
+  .termini button:nth-child(odd) {
+    border-left: 0;
+  }
+  .termini button:nth-child(n + 3) {
+    border-top: 1px solid var(--slovo);
+  }
+  .up-m {
+    gap: 10px;
+  }
+  .up-m h2 {
+    font-size: 22px;
+  }
+  .up-m p {
+    font-size: 18px;
+  }
+  .up-m figure {
+    aspect-ratio: 4 / 3.6;
+  }
+  .up-m img {
+    object-position: 66% 50%;
+  }
+  .razl {
+    font-size: 18px;
+  }
+  .up-f div {
+    display: grid;
+    gap: 8px;
+  }
+  .priv dl > div,
+  .sis-g li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sis-k {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sis-b {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .alatna {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .alatna p {
+    order: 3;
+    margin: 0;
+    width: 100%;
+    font-size: 16px;
+  }
+  .alatna .dug {
+    margin-left: auto;
+  }
+  .str.nac > main {
+    justify-content: start;
+    overflow-x: auto;
+    zoom: 0.34;
+    padding: 40px;
+    gap: 40px;
+  }
+}
+@media print {
+  .str.nac > main {
+    zoom: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ceka,
+  .radi::after {
+    animation: none;
+  }
+}

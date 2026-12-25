@@ -1,0 +1,224 @@
+# Zadaci: Taman, sajt za kuhinje po mjeri
+
+> Cjelina: 001-sajt | Kreirano: 2026-12-25 | Status: Potvrđen 2026-12-25, u gradnji
+> Ulaz: `plan.md`, `spec.md`, `dizajn/dizajn.md` (samo izgled A), `model-podataka.md`, `ugovori/`, `istrazivanje.md`
+
+Faze prate etape iz odobrenog plana, pa se jedna priča ponekad gradi u dva koraka (prvo račun, pa ekran).
+`[P]` = može uporedo sa susjednim zadacima. `[USn]` = korisnička priča. Prototip (`proto/`) znači `specs/001-sajt/dizajn/prototip/`.
+Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa lokalni commit.
+
+## Faza 0: Postavljanje i tri probe
+
+- [X] T001 Astro projekat po planu: `package.json`, `astro.config.mjs`, `tsconfig.json`, folderi iz plana, zaključane verzije → provjera: `pnpm build` prolazi
+- [X] T002 [P] Biome, `astro check`, Vitest, Playwright i zajednička komanda `pnpm provjeri`; `.env.example`, `.gitignore` → provjera: prazan test prolazi
+- [X] T003 [P] Tokeni i stilovi izgleda A iz `proto/web/a-tokeni.css`, `a.css`, `a-ekrani.css` u `src/izgled/tokeni.css` i `src/izgled/stilovi/`; fontovi u `public/fontovi/` → provjera: tokeni jednaki prototipu
+- [X] T004 Okvir stranice `src/izgled/Stranica.astro`: zaglavlje, meni, podnožje, jezik, `noindex`, slika za dijeljenje; `src/tekst/me.ts` i `en.ts` sa istim ključevima → provjera: test da oba fajla imaju iste ključeve
+- [X] T005 Podešavanje firme sa ponudom i cjenovnikom iz prototipa: `src/firma/{firma,materijali,uredjaji,cjenovnik}.ts` i `provjera.ts` → provjera: obrisana cijena prekida build i ispisuje šta nedostaje
+- [X] T006 **Proba svjetla:** dvije nove sobe (300 × 300 sa jednim prozorom, 600 × 500 sa dva) u `izrada/proba-svjetla/`, iste u Blenderu i u `src/3d/svjetlo.ts`; nebo iz same slike neba → prolazi: do 8% na zidovima i frontovima, do 15% na podu i ploči; inače rezerva iz R1
+- [ ] T007 [P] **Proba PDF-a:** jedan list sa slikom, crtežom i slovima č, ć, š, ž, đ u `src/nacrt/pdf.ts` → prolazi: tekst se može označiti, crtež je oštar, otvara se na računaru i telefonu. *Računar prolazi; čeka se telefon (`/proba-pdf`)*
+- [ ] T008 [P] **Proba brzine:** ispis broja slika u sekundi u konfiguratoru, dostupan na kućnoj mreži → Vladan pošalje broj sa svog telefona; cilj najmanje 30. *Mjerač je spreman: `proto/web/brzina.html`; čeka se broj*
+
+**Kontrolna tačka:** rezultati tri probe upisani u `istrazivanje.md`. Ako je neka pala, uvodi se njena rezerva iz plana prije nastavka.
+
+## Faza 1: Kuhinja bez slike (US2, US3, US4)
+**Cilj:** iz mjera i izbora dobiti ispravan raspored, cijenu i link za svih pet oblika.
+**Samostalna provjera:** 100 nasumičnih kuhinja prolazi sve testove, bez ijednog ekrana.
+
+### Testovi, pišu se prvi
+- [ ] T009 [P] [US2] `src/kuhinja/raspored.test.ts`: 100 nasumičnih kuhinja, zbir širina i popune jednak dužini zida; prozor, vrata i kratak zid
+- [ ] T010 [P] [US4] `src/kuhinja/pravila.test.ts`: za svako od šest pravila jedan ispravan i jedan pogrešan raspored
+- [ ] T011 [P] [US2] `src/kuhinja/cijena.test.ts`: stavke, uređaji posebno, raspon ±10% na 50 €, tri najveće razlike
+- [ ] T012 [P] [US6] `src/kuhinja/link.test.ts`: svaka kuhinja jednaka poslije zapisa i čitanja, do 300 znakova; oštećen, stariji i nepoznat zapis; materijal van ponude
+
+### Izrada
+- [ ] T013 [US2] Oblik podataka u `src/kuhinja/model.ts` po `model-podataka.md`
+- [ ] T014 [US2] Slaganje jednog niza u `src/kuhinja/raspored/niz.ts` (mašina uz sudoperu, dozvoljene širine, popuna)
+- [ ] T015 [US3] Oblici u `src/kuhinja/raspored/oblici.ts`: jedan zid, L, U, paralelna, ostrvo; uglovi, prozori i vrata; razlog kad oblik ne staje
+- [ ] T016 [US4] Pravila i upozorenja u `src/kuhinja/pravila.ts`, sa zonama otvaranja vrata i ladica
+- [ ] T017 [US4] „Ispravi“ u `src/kuhinja/ispravke.ts`: prihvata se samo bez novog upozorenja; inače uputstvo → provjera: nasumične greške, nijedna ispravka ne pravi novu
+- [ ] T018 [US2] Cijena i spisak elemenata u `src/kuhinja/cijena.ts` i `spisak.ts`
+- [ ] T019 [US6] Zapis kuhinje u link u `src/kuhinja/link.ts`
+- [ ] T020 [US2] Stanje, „Vrati“ i „Ponovi“, i čuvanje u uređaju u `src/kuhinja/istorija.ts`; kad je čuvanje isključeno, sajt radi
+- [ ] T021 [US3] Dva prijedloga u `src/kuhinja/prijedlozi.ts` (povoljniji i sa više ladica), sa spiskom šta je pomjereno, koliko i zašto
+- [ ] T022 [P] [US7] Podaci šest kuhinja u `src/firma/kuhinje/` → provjera: nijedna ne daje upozorenje u osnovnoj mjeri, a „od“ cijena nije ispod klase iz speca
+
+**Kontrolna tačka:** SC-004 (bez PDF-a) i SC-005 prolaze.
+
+## Faza 2: 3D za sve oblike (US2, US5)
+**Cilj:** svaka kuhinja iz faze 1 izgleda stvarno u svojoj sobi.
+**Samostalna provjera:** probna strana prikaže svih pet oblika, ujutru i uveče.
+
+- [ ] T023 [US2] `src/3d/scena.ts` i `dotjerivanje.ts`: 3D iz `proto/alat3d/uzivo.js` odvojen od dugmadi; prima kuhinju, vraća sliku i dodirnuti element → provjera: glavna kuhinja ista kao u prototipu, razlika slike do 2%
+- [ ] T024 [US2] `src/3d/soba.ts`: soba po mjerama sa vratima i prozorima
+- [ ] T025 [US2] `src/3d/svjetlo.ts` u pozadini (Web Worker), za svaku promjenu sobe; slika se za to vrijeme ne zaustavlja
+- [ ] T026 [US2] Sjenke i zaklanjanje za sve nizove i ostrvo u `src/3d/zaklon.ts` (prototip zna samo jedan zid)
+- [ ] T027 [P] [US2] Frontovi u `src/3d/materijali.ts`: ravni, ramovani, rebrasti i staklo sa svjetlom; sve boje, ploče, obloge i podovi iz ponude
+- [ ] T028 [P] [US2] Elementi u `src/3d/elementi/`: donji, viseći, visoki, ugaoni, popuna; ručke i kuhinja bez ručki
+- [ ] T029 [P] [US2] Sudopere, slavine i rasvjeta u `src/3d/oprema/`
+- [ ] T030 [P] [US2] Uređaji bez marke u tri klase u `src/3d/uredjaji/`
+- [ ] T031 [US2] Ploča za kuvanje i napa na zidu, ne samo na ostrvu
+- [ ] T032 [US5] Otvaranje svih vrata i ladica u `src/3d/otvaranje.ts`, sa usporenjem na kraju; sadržaj u ladicama i broj predmeta
+- [ ] T033 [US5] Šetnja u `src/3d/setnja.ts`: dodir i tastatura, bez prolaska kroz zid i elemente, za sve oblike
+- [ ] T034 [US5] Dan od jutra do večeri u `src/3d/dan.ts` za svaku sobu; LED uveče
+- [ ] T035 [US2] Tri ambijenta prostora (jutarnje, sjeverno i gradsko svjetlo) kroz isto računanje svjetla
+- [ ] T036 [US2] Bez 3D-a: slike, nacrt, spisak i cijena rade kad WebGL ne postoji ili se prekine
+- [ ] T037 [US2] Mjerenje boja uživo prema renderu u `testovi/boje/` za L, U i paralelnu kuhinju → provjera: tabela u `istrazivanje.md`
+
+**Kontrolna tačka (Vladan):** svih pet oblika na telefonu. Pitanje: da li i dalje izgleda stvarno?
+
+## Faza 3: Konfigurator i četiri koraka (US2, US3, US4) 🎯 MVP
+**Cilj:** kupac od svojih mjera dođe do svoje kuhinje i cijene.
+**Samostalna provjera:** od praznog početka do prijedloga i izmjene, na 390 i 1440 px.
+
+- [ ] T038 [P] [US2] Zajedničko ponašanje u `src/ponasanje/`: klizač, povlačenje, panel, tastatura, smanjeno kretanje
+- [ ] T039 [US2] Konfigurator `src/pages/[...jezik]/napravite.astro` po `proto/web/a-kuhinja.html`: 3D, svi izbori, razlika u cijeni, nacrt zida i tlocrt
+- [ ] T040 [US2] Povlačenje i upis dužine za svaki zid; korak 5 cm povlačenjem, 1 cm upisom
+- [ ] T041 [US2] Cijena stalno vidljiva, stavke, isključivanje uređaja, tri izbora sa razlikom
+- [ ] T042 [US3] Koraci 1 i 2 `src/pages/[...jezik]/koraci.astro` po `proto/web/a-koraci.html`: oblik i zidovi, vrata, prozori, „Ne znam svoje mjere“
+- [ ] T043 [US3] Koraci 3 i 4: oprema, voda i struja; povratak čuva odgovore
+- [ ] T044 [US3] Dva prijedloga sa slikom, cijenom, spiskom i objašnjenjem šta je pomjereno
+- [ ] T045 [US4] Prevlačenje elementa na računaru, u 3D-u i na nacrtu zida
+- [ ] T046 [US4] Traka elementa za telefon i tastaturu: lijevo, desno, zamijeni, dodaj, ukloni
+- [ ] T047 [US4] Upozorenje na samom mjestu, dugme „Ispravi“ i poruka šta je promijenjeno
+- [ ] T048 [US2] Tekstualni spisak elemenata i mjera uz 3D, za čitač ekrana
+- [ ] T049 [US3] Tokovi u `testovi/konfigurator.spec.ts` i `testovi/koraci.spec.ts`, mišem, dodirom i tastaturom; okretanje telefona i prekid veze
+
+**Kontrolna tačka (Vladan):** pregled na telefonu i računaru.
+
+## Faza 4: Početna i uvod (US1)
+**Samostalna provjera:** od otvaranja do konfiguratora kroz sva tri ulaza.
+
+- [ ] T050 [US1] Uvod `src/ponasanje/uvod.ts` iz `proto/web/uvod.js`: pet kadrova, metar, „Preskočite uvod“, smanjeno kretanje sa tri mirne slike
+- [ ] T051 [US1] Početna `src/pages/[...jezik]/index.astro` po `proto/web/a.html`; „Napravite svoju“ stalno dostupno
+- [ ] T052 [US1] Tri ulaza: moje mjere, gotova kuhinja, rečenica koja predlaže jednu od šest kuhinja
+- [ ] T053 [US6] „Nastavite gdje ste stali“ na početnoj
+- [ ] T054 [US1] Tok u `testovi/pocetna.spec.ts`; prva slika do 2,5 s i uvod do 5 MB na simuliranom 4G
+
+**Kontrolna tačka (Vladan):** pregled početne.
+
+## Faza 5: Moja kuhinja (US6)
+**Samostalna provjera:** ista kuhinja na ekranu, u PDF-u i na drugom uređaju.
+
+- [ ] T055 [P] [US6] Nacrti u `src/nacrt/tlocrt.ts` i `zid.ts` za sve oblike i svaki zid
+- [ ] T056 [US6] Cijeli PDF u `src/nacrt/pdf.ts` po `proto/web/a-nacrt.html`; broj strana raste sa brojem zidova; napomena da nije za izradu
+- [ ] T057 [US6] Test da su mjere, spisak i cijena u PDF-u jednaki ekranu, na 100 kuhinja (SC-004)
+- [ ] T058 [US6] `src/pages/[...jezik]/moja-kuhinja.astro` i `nacrt.astro`: link, QR, preuzimanje
+- [ ] T059 [US6] Primjer upita i termina, sa oznakom da se u demu ništa ne šalje
+- [ ] T060 [US6] Poređenje `src/pages/[...jezik]/uporedi.astro`: samo razlike i cijena
+- [ ] T061 [US6] Tok u `testovi/moja-kuhinja.spec.ts`: link na drugom uređaju, oštećen link, povratak
+
+**Kontrolna tačka (Vladan):** odobrenje glavne kuhinje. Ostalih pet ne počinje prije toga.
+
+## Faza 6: Kuhinje, materijali, kako radimo (US7)
+**Samostalna provjera:** kupac bez konfiguratora nađe kuhinju, materijal i odgovor kako se radi.
+
+- [ ] T062 [US7] Renderi i svjetlo za bijelu sa hrastom, u `izrada/`, pa Vladanovo odobrenje
+- [ ] T063 [US7] Isto za maslinastu (mali L)
+- [ ] T064 [US7] Isto za tamnu sa drvetom i LED-om (L)
+- [ ] T065 [US7] Isto za plavu ramovanu (U)
+- [ ] T066 [US7] Isto za svijetli hrast i travertin (paralelna)
+- [ ] T067 [P] [US7] `src/pages/[...jezik]/kuhinje/index.astro`: ista razmjera, filteri po nivou, obliku i dužini, oznaka „ogledni projekat“
+- [ ] T068 [P] [US7] `src/pages/[...jezik]/kuhinje/[id].astro`: kadrovi, jutro i veče, prije i poslije, mjere, cijena, „Krenite od ove“
+- [ ] T069 [P] [US7] `src/pages/[...jezik]/materijali.astro`: Prostor i Mreža; izbliza, na kuhinji, u ruci, dodavanje u kuhinju
+- [ ] T070 [P] [US7] `src/pages/[...jezik]/kako-radimo.astro`
+- [ ] T071 [US7] Tok u `testovi/sadrzaj.spec.ts`
+
+**Kontrolna tačka (Vladan):** svaka kuhinja posebno.
+
+## Faza 7: AI (US8, US9)
+**Prije početka (Vladan):** API ključ i mjesečni limit na OpenAI nalogu. Sve do pravih poziva radi se sa lažnim odgovorima, bez troška.
+
+- [ ] T072 [P] [US8] Test limita `src/server/limit.test.ts`: istovremeni pozivi, pun limit, novi dan, novi mjesec, neuspio poziv
+- [ ] T073 [US8] Limit u `src/server/limit.ts` i `src/pages/api/stanje.ts` po `ugovori/ai.md`
+- [ ] T074 [P] [US8] Priprema fotografije u pregledaču `src/ponasanje/fotografija.ts`: smanjenje, bez lokacije, jasna poruka za format koji ne ide
+- [ ] T075 [US8] `src/pages/api/slika.ts` i `src/server/{openai,zahtjev}.ts`
+- [ ] T076 [US8] `src/pages/[...jezik]/fotografija.astro` po `proto/web/a-fotografija.html`: saglasnost, čekanje, prije i poslije, greška, limit sa gotovim tekstom zahtjeva
+- [ ] T077 [P] [US8] `src/pages/[...jezik]/privatnost.astro`: kome fotografija ide i do 30 dana čuvanja kod OpenAI-ja
+- [ ] T078 [P] [US9] Test savjetnika `src/server/savjetnik.test.ts`: samo stavke iz kataloga, prolazi pravila, cijena iz cjenovnika, van teme, struja i gas
+- [ ] T079 [US9] `src/pages/api/savjetnik.ts` i `src/server/savjetnik.ts`
+- [ ] T080 [US9] Panel savjetnika u konfiguratoru: razgovor, „Primijenite“, limit, put kroz četiri koraka
+- [ ] T081 [US8] Probni pozivi sa pravim ključem **uz Vladanovo „da“ i navedenu najveću cijenu**: 5 fotografija i 20 poruka; stvarna cijena i kvalitet u `istrazivanje.md`
+
+**Kontrolna tačka (Vladan):** kvalitet AI slike; bez dobrog rezultata AI slika ostaje isključena.
+
+## Faza 8: Engleski, podešavanje firme, kvalitet (US10)
+- [ ] T082 [US1] Engleski tekst u `src/tekst/en.ts`, uključujući PDF, upozorenja i savjetnika; promjena jezika čuva kuhinju i mjesto na strani
+- [ ] T083 [US10] Proba sa drugom, izmišljenom firmom: ime, logo, boja, cjenovnik → provjera: nigdje ne ostaje „Taman“; mjeri se vrijeme (SC-008)
+- [ ] T084 [P] axe na svim stranicama, cijeli tok tastaturom, kontrast i preko slika
+- [ ] T085 [P] Brzina i veličina: NFR-002, NFR-003 i SC-003; Lighthouse
+- [ ] T086 Safari i Firefox: cijeli tok u Playwrightu (WebKit i Firefox), pa Vladanov telefon
+- [ ] T087 [P] Stranica 404 i poruke o greškama običnim riječima (NFR-008)
+- [ ] T088 [P] `README.md`: pokretanje, okruženja, tajne, nova firma korak po korak
+- [ ] T089 Svi scenariji prihvatanja iz speca, jedan po jedan, sa rezultatom u `provjera.md`
+
+**Kontrolna tačka (Vladan):** pregled prevoda i cijelog sajta; proba sa 5 ljudi (SC-001).
+
+## Faza 9: Objava
+- [ ] T090 `objava/Dockerfile`, `docker-compose.yml`, provjera rada; kontejner prvo lokalno, do 256 MB → provjera: AI brojač preživi ponovno pokretanje
+- [ ] T091 `objava/caddy-blok.txt` i `objavi.sh`, sa kopijom starog fajla i povratkom
+- [ ] T092 Objava na `taman.vladandjurovic.com`, **tek na Vladanovo „da“** za DNS, Caddy i kontejner; odmah poslije provjera ostalih sajtova na serveru
+
+---
+## Zavisnosti i redoslijed
+- Faza 0 → 1 → 2 → 3 → (4 i 5 mogu uporedo) → 6 → 8 → 9.
+- Faza 7 zavisi samo od faze 3 i Vladanovog ključa; može i poslije faze 6.
+- Renderi (T062–T066) idu jedan po jedan, zbog memorije računara.
+
+## Strategija
+MVP je kraj faze 3: kupac unese mjere, dobije kuhinju, mijenja je i vidi cijenu. Najrizičnije je 3D za sve oblike, pa se zato provjerava u fazama 0 i 2, prije većine ekrana.
+
+## Pokrivenost
+| Zahtjev | Zadaci |
+|---|---|
+| FR-001, FR-002, FR-003, FR-004, FR-005 | T050, T051, T054 |
+| FR-006, FR-007 | T052 |
+| FR-008 | T004, T082 |
+| FR-010 | T022, T039, T068 |
+| FR-011 | T040 |
+| FR-012 | T009, T014 |
+| FR-013 | T027, T028, T039 |
+| FR-014 | T027, T035, T039 |
+| FR-015 | T029, T030, T039 |
+| FR-016 | T020, T039 |
+| FR-020, FR-021, FR-022, FR-023 | T011, T018, T041 |
+| FR-030 | T042, T043 |
+| FR-031 | T015, T042 |
+| FR-032, FR-033 | T042 |
+| FR-034 | T043 |
+| FR-035, FR-036 | T021, T044 |
+| FR-037 | T043 |
+| FR-040 | T045, T046 |
+| FR-041 | T045 |
+| FR-042 | T046 |
+| FR-043 | T010, T016, T047 |
+| FR-044 | T017, T047 |
+| FR-050, FR-051 | T032 |
+| FR-052 | T033 |
+| FR-053 | T034 |
+| FR-054 | T023 |
+| FR-060, FR-061 | T055, T056, T057 |
+| FR-062 | T012, T019, T058, T061 |
+| FR-063 | T060 |
+| FR-064 | T020, T053 |
+| FR-065, FR-066 | T059 |
+| FR-070, FR-071, FR-073 | T067 |
+| FR-072 | T068 |
+| FR-074, FR-075 | T069 |
+| FR-076 | T070 |
+| FR-080 | T076, T077 |
+| FR-081 | T074, T075 |
+| FR-082 | T076 |
+| FR-083 | T072, T073 |
+| FR-084 | T076 |
+| FR-085 | T072, T075 |
+| FR-090, FR-091, FR-092, FR-093 | T078, T079 |
+| FR-094 | T079, T080 |
+| FR-100, FR-102 | T005 |
+| FR-101 | T005, T083 |
+| NFR-001 | T037, T062–T066 |
+| NFR-002, NFR-003 | T008, T054, T085 |
+| NFR-004 | T049, T086 |
+| NFR-005 | T048, T084 |
+| NFR-006 | T073, T074, T077 |
+| NFR-007 | T004 |
+| NFR-008 | T087 |

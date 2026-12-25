@@ -1,0 +1,95 @@
+---
+// Okvir svake stranice: zaglavlje, meni, podnožje, jezik i podaci za dijeljenje.
+import { kontrast, tamnija } from '../firma/boja.ts'
+import { firma } from '../firma/firma.ts'
+import { type Jezik, put, tekst } from '../tekst/index.ts'
+import './tokeni.css'
+import './stilovi/pismo.css'
+import './stilovi/osnova.css'
+import './stilovi/ekrani.css'
+
+interface Props {
+  j: Jezik
+  naslov: string
+  opis?: string
+  /** Putanja bez jezika, npr. „kuhinje“; prazno za početnu. */
+  strana?: string
+  /** Klasa na body, kao u prototipu. */
+  klasa?: string
+  /** Bez zaglavlja i podnožja: konfigurator, koraci, nacrt. */
+  gola?: boolean
+}
+const { j, naslov, opis, strana = '', klasa = '', gola = false } = Astro.props
+const t = tekst(j)
+const drugi: Jezik = j === 'me' ? 'en' : 'me'
+const meni = [
+  ['kuhinje', t.meni.kuhinje],
+  ['materijali', t.meni.materijali],
+  ['kako-radimo', t.meni.kako],
+  ['moja-kuhinja', t.meni.moja],
+] as const
+const tu = (s: string) => (strana === s || strana.startsWith(`${s}/`) ? 'page' : undefined)
+const puni = `${naslov} | ${firma.ime}`
+const kratki = opis ?? t.sajt.opis
+const apsolutno = (p: string) => new URL(p, Astro.site).href
+const ikona = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#f7f9f8" d="M0 0h32v32H0z"/><path d="M4 16h24" stroke="${firma.bojaLinije}" stroke-width="3"/></svg>`)}`
+const naBoji = kontrast(firma.bojaLinije, '#FFFFFF') >= 4.5 ? '#fff' : 'var(--slovo)'
+---
+<!doctype html>
+<html lang={t.jezik.oznaka} style={`--kreda:${firma.bojaLinije};--kreda-t:${tamnija(firma.bojaLinije)};--na-kredi:${naBoji}`}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>{puni}</title>
+    <meta name="description" content={kratki}>
+    <link rel="icon" href={ikona}>
+    <link rel="alternate" hreflang={tekst('me').jezik.oznaka} href={apsolutno(put('me', strana))}>
+    <link rel="alternate" hreflang="en" href={apsolutno(put('en', strana))}>
+    <meta property="og:title" content={puni}>
+    <meta property="og:description" content={kratki}>
+    <meta property="og:type" content="website">
+    <meta property="og:url" content={apsolutno(put(j, strana))}>
+    <meta property="og:image" content={apsolutno('/slike/podijeli.jpg')}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="/fontovi/sofia-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fontovi/sofia-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+    <slot name="glava" />
+  </head>
+  <body class:list={['str', klasa]} data-jezik={j}>
+    <a class="na-sadrzaj" href="#sadrzaj">{t.meni.naSadrzaj}</a>
+    {!gola && (
+      <header class="vrh">
+        <a class="znak" href={put(j)}>{firma.logo ? <img src={firma.logo} alt={firma.ime} height="28"> : firma.ime}</a>
+        <nav aria-label={t.meni.glavni}>
+          {meni.map(([s, ime]) => <a href={put(j, s)} aria-current={tu(s)}>{ime}</a>)}
+        </nav>
+        <a class="jezik" href={put(drugi, strana)} hreflang={tekst(drugi).jezik.oznaka} data-jezik-veza>{t.jezik.drugi}<span class="skriv" lang={tekst(drugi).jezik.oznaka}>, {t.jezik.prebaci}</span></a>
+        <a class="dug" href={put(j, 'napravite')}>{t.meni.napravite}</a>
+        <button class="men" type="button" data-meni aria-haspopup="dialog">{t.meni.meni}</button>
+      </header>
+      <dialog id="meni" aria-label={t.meni.meni}>
+        <div class="men-v"><span class="znak">{firma.ime}</span><button type="button" data-zatvori>{t.meni.zatvorite}</button></div>
+        <nav aria-label={t.meni.meni}>
+          {meni.map(([s, ime]) => <a href={put(j, s)} aria-current={tu(s)}>{ime}</a>)}
+          <a href={put(j, 'koraci')}>{t.meni.koraci}</a>
+        </nav>
+        <a class="veza" href={put(drugi, strana)} hreflang={tekst(drugi).jezik.oznaka} data-jezik-veza>{t.jezik.drugiPun}</a>
+      </dialog>
+    )}
+    <slot />
+    {!gola && (
+      <footer class="sastavnica">
+        <div><small>{t.dno.projekat}</small><b>{t.dno.puno}</b><small>{firma.ogledna && t.dno.ogledno} <a href={put(j, 'privatnost')}>{t.dno.privatnost}</a></small></div>
+        <div><small>{t.dno.razmjera}</small><b>{t.dno.premaZidu}</b></div>
+        <div><small>{t.dno.cijena}</small><b><slot name="od">—</slot></b></div>
+        <a class="dug" href={put(j, 'napravite')}>{t.meni.napravite}</a>
+      </footer>
+    )}
+    <script>
+      import '../ponasanje/okvir.ts'
+    </script>
+  </body>
+</html>

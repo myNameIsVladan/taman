@@ -1,0 +1,10 @@
+Use the imagegen skill with the built-in image_gen tool. Make material textures for a photorealistic 3D kitchen and copy the results into the current folder. Generate at the largest size the tool offers, LANDSCAPE orientation (about 16:9).
+
+Two images of slabs from the same block of natural stone: kamen-1.png and kamen-2.png.
+- Subject: light natural quartzite slab, about 3.2 metres wide and 1.8 metres tall, seen exactly from the front, like a flatbed scan. The stone fills the whole picture edge to edge.
+- Colour: warm ivory and cream base with soft cloudy translucent areas, a few long flowing veins in warm sand, honey beige and pale taupe, running diagonally at a low angle from lower left to upper right. Veins vary in width, fade in and out, and branch rarely. Calm and quiet, large empty areas between veins.
+- Not white marble with grey veins, no gold glitter, no strong contrast, no black lines, no repeating pattern.
+- Honed surface with fine crystalline grain. Perfectly even flat light: no reflections, no shadows, no vignette.
+- No slab edges, no joints, no text, no watermark.
+kamen-2.png must look like the next slab from the same block: same colours, scale and vein direction, different pattern. Use kamen-1.png as the visual reference.
+Look at each once. Repeat at most once, only if there are strong grey or black veins or visible reflections. Print the pixel sizes at the end.

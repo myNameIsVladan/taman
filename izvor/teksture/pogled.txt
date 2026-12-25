@@ -1,0 +1,12 @@
+Use the imagegen skill with the built-in image_gen tool. Make two backdrop photographs that will be placed outside the window of a photorealistic 3D kitchen, and copy them into the current folder as pogled-jutro.png and pogled-vece.png. Largest size the tool offers, LANDSCAPE orientation (about 16:9).
+
+pogled-jutro.png
+- The view from the fifth floor of an apartment building at the quiet edge of a small town in the mountains of Montenegro: below, tree tops and a few low roofs; in the middle, green and grey karst slopes with pine woods; behind, a long limestone mountain ridge in light haze.
+- Only the outdoor view. No window, no frame, no balcony, no railing, no interior, no glass reflections.
+- Horizon level, at about 42 percent of the image height measured from the bottom. Straight verticals. Lens about 35 mm.
+- Early morning, clear sky with thin high cloud, low sun from outside the right edge of the picture, soft warm light on the ridge, cool shadows below.
+- Natural documentary photograph, moderate contrast, no strong saturation, no people, no text, no flags, no watermark, not a 3D render, not a postcard.
+
+pogled-vece.png
+- Edit of the same picture, exactly the same view, mountains, trees and buildings in the same places. About 35 minutes after sunset: deep blue sky with a thin pale band above the ridge, dark blue slopes, a few small warm lights in the windows and one street lamp below.
+Look at each once. Repeat at most once, only if a frame or interior is visible or the evening picture has moved mountains. Print the pixel sizes at the end.

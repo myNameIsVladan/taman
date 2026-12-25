@@ -1,0 +1,16 @@
+Use the imagegen skill with the built-in image_gen tool in EDIT mode. In the current folder there is a 3D render of an open kitchen drawer seen from above: ladica.png. Make ONE edited version that looks like an unretouched professional interior photograph and copy it into the current folder as ladica-b.png. Use the largest size and highest quality the tool offers, landscape. Look at the input first and pass it to the tool as the image to edit.
+
+What to improve, and nothing else:
+- plates and bowls: real glazed stoneware (light one warm white, dark one matte charcoal) with thin rims, soft reflections and tiny glaze variation;
+- the light bars in the right compartment are cutlery: turn those SEVEN bars into seven real pieces of brushed steel cutlery (forks, knives, spoons) lying in the same place, same direction, same length;
+- drawer: matte anthracite metal sides, light oak bottom with real grain, oak divider in the same place;
+- countertop: honed natural stone; fronts and floor: real walnut veneer and oak;
+- light: natural falloff, soft contact shadows, very light film grain, no HDR look.
+
+What must stay EXACTLY as it is:
+- camera, framing, perspective and crop; every drawer edge, the countertop edge, the divider;
+- the plates: two stacks side by side in front (light left, dark right), six plates in each stack; the bowls: three stacks of three in a row behind them (light, dark, light); same positions and same diameters;
+- the direction and shape of the sunlight and shadows.
+Do not add or remove any object. No people, no text, no logos.
+
+When finished, print the final file name and its size in pixels. Do not change any other file.

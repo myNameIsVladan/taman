@@ -1,0 +1,13 @@
+{
+  "mala": {
+    "w": 3.0, "d": 3.0, "h": 2.6,
+    "otvori": [{ "zid": "lijevi", "od": 1.0, "sirina": 1.2, "parapet": 0.9, "visina": 1.3, "polja": 2 }]
+  },
+  "velika": {
+    "w": 6.0, "d": 5.0, "h": 2.7,
+    "otvori": [
+      { "zid": "lijevi", "od": 1.4, "sirina": 1.8, "parapet": 0.85, "visina": 1.45, "polja": 2 },
+      { "zid": "naspram", "od": 3.2, "sirina": 2.0, "parapet": 0.0, "visina": 2.2, "polja": 2 }
+    ]
+  }
+}

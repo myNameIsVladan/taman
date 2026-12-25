@@ -1,0 +1,44 @@
+{
+  "name": "taman",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "astro dev --port 4670",
+    "build": "astro build",
+    "preview": "astro preview --port 4671",
+    "tipovi": "astro check",
+    "stil": "biome check .",
+    "sredi": "biome check --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "provjeri": "biome check . && astro check && vitest run && astro build"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.2.2",
+    "astro": "7.5.3",
+    "gsap": "3.15.1",
+    "jspdf": "4.2.1",
+    "n8ao": "2.1.2",
+    "postprocessing": "6.39.6",
+    "qrcode-generator": "2.0.4",
+    "svg2pdf.js": "2.10.0",
+    "three": "0.187.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@fontsource/sofia-sans-semi-condensed": "5.3.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/three": "0.187.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

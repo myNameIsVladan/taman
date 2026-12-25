@@ -1,0 +1,7 @@
+Use the imagegen skill with the built-in image_gen tool in EDIT mode. In the current folder there is a photograph of an open kitchen drawer seen from above: ladica-c.png. Look at it first and pass it to the tool as the image to edit. Make ONE edited version and copy it into the current folder as ladica-d.png. Use the largest size and highest quality the tool offers, landscape.
+
+The only change: each of the two PLATE stacks (light left, dark right) must clearly be a stack of exactly SIX thin plates. Along the lower front edge of each stack show six separate thin rims, one under the other, evenly spaced, each rim a thin crescent, so that a person can count six. The top plate keeps its position, diameter and sunlight. The stack simply becomes a little taller downwards; it must still fit inside the drawer.
+
+Everything else must stay EXACTLY as it is: camera, framing, perspective, crop, countertop, lemons, three stacks of three bowls, divider, the seven pieces of cutlery, drawer sides, wood, light and shadows. Do not add or remove any object. No people, no text, no logos.
+
+When finished, count the visible rims in each plate stack in the result, print the counts, the final file name and its size in pixels. If either count is not six, try once more. Do not change any other file.

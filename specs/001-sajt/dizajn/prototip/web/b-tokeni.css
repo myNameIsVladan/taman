@@ -1,0 +1,16 @@
+/* Verzija B, „Dan kod kuće“: jedini izvor boja, slova, razmaka i pokreta. */
+:root{
+/* boje; kontrast na jutru: slovo 14,0 / tiho 5,6 / kreda-t 6,9 / greška 5,9; na večeri: vece-slovo 14,9 / vece-tiho 6,9 */
+--jutro:#E6E7E5;--polica:#F3F3F1;--slovo:#1B1A18;--tiho:#5B5955;--mirno:#605E5A;--vece:#1A1512;--vece-slovo:#EFE8DE;--vece-tiho:#A89F94;--kreda:#2B50C8;--kreda-t:#2243AD;--greska:#A3281C;
+/* slova */
+--t1:15px;--t2:17px;--t3:22px;--t4:clamp(26px,2.3vw,36px);--t5:clamp(38px,4.7vw,76px);--t6:clamp(44px,6.2vw,104px);
+/* razmaci */
+--rub:40px;--r1:8px;--r2:16px;--r3:32px;--r4:64px;--r5:128px;
+/* uglovi: slika do ivice ekrana nema ugao */
+--ug:14px;--ug-m:10px;
+/* sjenka je samo ispod komada koji leže na polici */
+--sjenka:0 1px 1px #0003,0 6px 10px -5px #0006;--sjenka-v:0 24px 60px -18px #0007;
+/* pokret */
+--izlaz:cubic-bezier(.23,1,.32,1);--brzo:.16s;--sporo:.35s;
+}
+@media(max-width:860px){:root{--rub:20px;--r4:44px;--r5:84px}}

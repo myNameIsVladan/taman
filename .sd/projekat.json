@@ -1,0 +1,43 @@
+{
+  "ime": "kuhinje-po-mjeri",
+  "klijent": "Demo za više firmi (izmišljen brend)",
+  "moduli": [
+    "sajt",
+    "web-app"
+  ],
+  "imaInterfejs": true,
+  "krugoviDizajna": 2,
+  "kreiran": "2026-12-24",
+  "brief": {
+    "krug": 2,
+    "odobren": "2026-12-24"
+  },
+  "aktivnaCjelina": "001-sajt",
+  "cjeline": {
+    "001-sajt": {
+      "faza": "gradnja",
+      "odobrenja": {
+        "spec": "2026-12-25",
+        "dizajn": "2026-12-25",
+        "dizajnKlijent": null,
+        "plan": "2026-12-25",
+        "zadaci": "2026-12-25"
+      }
+    }
+  },
+  "stack": {
+    "sajt": "Astro 7 + @astrojs/node, TypeScript 6, CSS sa tokenima",
+    "3d": "three 0.187 (zaključano), n8ao, GSAP samo za uvod",
+    "podaci": "bez baze; kuhinja u linku, AI brojač u fajlu",
+    "ai": "OpenAI: gpt-image-2.6-flare, gpt-6-luna",
+    "testovi": "Vitest, Playwright, axe, Biome",
+    "hosting": "Vladanov server, Docker iza Caddy-ja"
+  },
+  "napomene": [
+    "Ime demo brenda: Taman (izabrano 2026-12-24).",
+    "Koncept „Plava linija“ je u specs/koncept.md, odobren 2026-12-24. Proba realizma potvrđena 2026-12-25 („Izgleda stvarno“).",
+    "Realan izgled ispred broja funkcija.",
+    "Gradi se samo izgled A „Radni list“; B „Dan kod kuće“ ostaje kao prototip (odluka 2026-12-25).",
+    "AI preko API ključa, limit 10 $ mjesečno; svaka potrošnja traži Vladanovu dozvolu."
+  ]
+}

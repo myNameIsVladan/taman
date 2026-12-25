@@ -1,0 +1,11 @@
+---
+import Stranica from '../izgled/Stranica.astro'
+import { put, tekst } from '../tekst/index.ts'
+
+const t = tekst('me')
+---
+<Stranica j="me" naslov={t.greska.naslov}>
+  <main id="sadrzaj">
+    <div class="glava"><h1>{t.greska.naslov}</h1><p>{t.greska.opis} <a class="veza" href={put('me')}>{t.greska.pocetna}</a></p></div>
+  </main>
+</Stranica>

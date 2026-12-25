@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="sr-Latn-ME">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4f4f2'/%3E%3Cpath d='M4 16h24' stroke='%232B50C8' stroke-width='3'/%3E%3C/svg%3E">
+<title>Taman: kuhinja uživo (proba)</title>
+<style>
+:root{--kreda:#2B50C8;--papir:#f4f5f3;--slovo:#1d1f22;--tiho:#5b6065;--crta:#d9dcd9}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#cfccc6;color:var(--slovo);font:400 15px/1.4 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#scena{position:fixed;inset:0 320px 0 0}
+#platno{width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .5s cubic-bezier(.23,1,.32,1)}
+.spremno #platno{opacity:1}
+#stanje{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--slovo);pointer-events:none}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#kota{fill:none;stroke:var(--kreda);stroke-width:2.5;stroke-linecap:round}
+.mj{opacity:0;transition:opacity .3s}.spremno .mj{opacity:1}
+#mjera{position:absolute;left:0;top:0;white-space:nowrap;color:#fff;background:var(--kreda);padding:3px 9px;border-radius:4px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
+#rucka{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border:0;background:none;cursor:ew-resize;touch-action:none;padding:0}
+#rucka::before{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--kreda);box-shadow:0 0 0 3px #fff;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+#rucka:active::before{transform:scale(1.15)}
+#rucka:focus-visible{outline:3px solid var(--kreda);outline-offset:-4px;border-radius:50%}
+aside{position:fixed;inset:0 0 0 auto;width:320px;background:var(--papir);padding:28px 24px;display:flex;flex-direction:column;gap:28px;overflow:auto}
+h1{font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--tiho)}
+p{color:var(--tiho);text-wrap:pretty}
+#opis{color:var(--slovo);font-variant-numeric:tabular-nums}
+.red{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.dug{border:1px solid var(--crta);background:#fff;border-radius:6px;padding:10px 14px;min-height:44px;transition:transform .16s cubic-bezier(.23,1,.32,1),border-color .16s}
+.dug:active,.uz:active{transform:scale(.97)}
+.dug[aria-pressed=true]{border-color:var(--kreda);color:var(--kreda);font-weight:600}
+.uz{border:0;background:none;padding:0;text-align:left;width:80px;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.uz i{display:block;height:80px;border-radius:6px;margin-bottom:6px;background-size:cover;box-shadow:inset 0 0 0 1px #0001}
+.uz[aria-checked=true] i{outline:2.5px solid var(--kreda);outline-offset:3px}
+.dug:focus-visible,.uz:focus-visible{outline:3px solid var(--kreda);outline-offset:3px;border-radius:6px}
+@media(hover:hover){.dug:hover{border-color:#aab}}
+@media(max-width:800px){#scena{inset:0 0 46svh 0}aside{inset:54svh 0 0 0;width:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));gap:18px}h1{font-size:21px}.skr{display:none}.uz{width:72px}.uz i{height:56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div id="scena">
+  <canvas id="platno" aria-label="Kuhinja u 3D prikazu. Povucite da je okrenete, dodirnite ladicu da je otvorite."></canvas>
+  <svg class="mj" aria-hidden="true"><path id="kota"/></svg>
+  <div id="mjera" class="mj"></div>
+  <button id="rucka" class="mj" role="slider" aria-label="Dužina zida u centimetrima" aria-valuemin="270" aria-valuemax="420" aria-valuenow="420"></button>
+  <div id="stanje" role="status">Učitavam kuhinju</div>
+</div>
+<aside>
+  <div><h1>Povucite plavu liniju</h1><p style="margin-top:8px">Kuhinja se sama složi prema dužini zida. Dodirnite ladicu da je otvorite.</p></div>
+  <div><h2>Pogled</h2><div class="red"><button class="dug" data-pogled="cijela" aria-pressed="true">Cijela</button><button class="dug" data-pogled="izbliza" aria-pressed="false">Izbliza</button><button class="dug" data-pogled="ladica" aria-pressed="false">U ladici</button></div></div>
+  <div role="radiogroup" aria-label="Frontovi"><h2>Frontovi</h2><div class="red" style="gap:14px">
+    <button class="uz" role="radio" data-boja="orah" aria-checked="true"><i style="background-image:url(uzivo/orah.webp);background-size:520%"></i>Orah</button>
+    <button class="uz" role="radio" data-boja="maslina" aria-checked="false"><i style="background:#646a52"></i>Maslinasta</button>
+    <button class="uz" role="radio" data-boja="kreda" aria-checked="false"><i style="background:#dcd8cf"></i>Kreda</button></div></div>
+  <div><h2>Raspored donjih elemenata</h2><p id="opis"></p></div>
+  <p class="skr" style="margin-top:auto;font-size:13px">Proba realizma. Izgled ekrana se tek bira.</p>
+</aside>
+<script type="module" src="uzivo.js"></script>
+<script>
+// uzivo.html?brzina : mali ispis brzine za probu na telefonu
+if (new URLSearchParams(location.search).has('brzina')) { const b = document.createElement('div'); let naj = 999
+  b.style.cssText = 'position:fixed;left:8px;top:8px;z-index:9;padding:5px 9px;border-radius:6px;background:#17181ccc;color:#fff;font-size:13px;pointer-events:none'; b.textContent = 'Okrećite kuhinju prstom'; document.body.append(b)
+  addEventListener('error', e => b.textContent = 'Greška: ' + e.message); addEventListener('unhandledrejection', e => b.textContent = 'Greška: ' + (e.reason && e.reason.message || e.reason))
+  setInterval(() => { const f = window.__fps; if (f) { naj = Math.min(naj, f); b.textContent = `${f} sličica u sekundi, najmanje ${naj}` } }, 500) }
+</script>
+</html>

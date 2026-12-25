@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="sr-Latn-ME">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Taman: kuhinje po mjeri</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f9f8'/%3E%3Cpath d='M4 16h24' stroke='%232B50C8' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="a-tokeni.css"><link rel="stylesheet" href="a.css"><link rel="stylesheet" href="a-ekrani.css">
+<body data-v="a" data-nacin="b" data-okvir>
+<header class="vrh"><a class="znak" href="a.html">Taman</a><nav aria-label="Glavni meni"><a href="a-kuhinje.html">Kuhinje</a><a href="a-materijali.html">Materijali</a><a href="a-kako.html">Kako radimo</a><a href="a-moja.html">Moja kuhinja</a></nav><button class="jezik" type="button" data-en lang="en" aria-label="Switch to English">EN</button><a class="dug" href="a-kuhinja.html">Napravite svoju</a><button class="men" type="button" data-meni>Meni</button></header>
+<dialog id="meni" aria-label="Meni"><div class="men-v"><span class="znak">Taman</span><button type="button" data-zatvori>Zatvorite</button></div><nav aria-label="Meni"><a href="a-kuhinje.html">Kuhinje</a><a href="a-materijali.html">Materijali</a><a href="a-kako.html">Kako radimo</a><a href="a-moja.html">Moja kuhinja</a><a href="a-koraci.html">Četiri koraka</a></nav><button type="button" data-en lang="en" class="veza">English</button></dialog>
+
+<section class="uvod" data-uvod aria-label="Kako nastaje kuhinja">
+  <div class="kadar">
+    <div class="rijeci">
+      <p class="t" data-od="0" data-do=".115"><span class="vel">Prvo povučemo liniju.</span></p>
+      <p class="t" data-od=".13" data-do=".335"><span class="vel">Onda crtamo oko vaših navika.</span></p>
+      <p class="t" data-od=".37" data-do=".57"><span class="vel">Jedno stablo, bez prekida.</span></p>
+      <p class="t" data-od=".60" data-do=".71"><span class="vel">Umjesto ručke, žlijeb.</span></p>
+      <p class="t" data-od=".755" data-do=".925"><span class="vel">Linija ostaje kao svjetlo.</span></p>
+      <div class="t" data-od=".95" data-do="1"><h1 class="vel">Taman za vaš zid.</h1><dl><div><dt>dužina zida</dt><dd>4,20 m</dd></div><div><dt>sa montažom</dt><dd>od 9.000 €</dd></div></dl></div>
+      <a class="veza preskoci" href="#krecete">Preskočite uvod</a>
+    </div>
+    <canvas id="platno" role="img" aria-label="Prazan stan u kome se na skrol crta i sastavlja kuhinja od oraha i svijetlog kamena"></canvas>
+    <div class="metar" aria-hidden="true"><div class="traka"><svg></svg></div><div class="kuka"><b>0,00 m</b></div></div>
+  </div>
+</section>
+
+<main>
+<section class="ulazi" id="krecete">
+  <h2>Odakle krećete?</h2>
+  <div class="nastavi" data-nastavi hidden><span>Vaša posljednja kuhinja: <b data-s="nastavi"></b></span><a class="veza" href="a-kuhinja.html">Nastavite gdje ste stali</a><button type="button">Ne sada</button></div>
+
+  <article class="ulaz">
+    <div class="opis"><h3>Znam svoje mjere</h3><p>Povucite liniju do dužine svog zida. Elementi se sami slože.</p><a class="veza" id="saZidom" href="a-kuhinja.html?boja=maslina&zid=335&ostrvo=0">Nastavite sa ovim zidom</a><a class="veza" href="a-koraci.html">Složite je u četiri koraka</a></div>
+    <div class="mjere"><div class="zid-okvir" id="zid"><svg role="img" aria-label="Crtež kuhinje na zidu"></svg><button class="zid-ruc" role="slider" aria-label="Dužina zida u centimetrima" aria-valuemin="270" aria-valuemax="420" aria-valuenow="335"></button><div class="zid-mj">3,35 m</div></div><dl class="brojke"><div><dt>elemenata u donjem redu</dt><dd id="brEl"></dd></div><div><dt>popuna uz zid</dt><dd id="brPo"></dd></div><div><dt>u maslinastom laku, sa montažom</dt><dd id="brCi"></dd></div></dl></div>
+  </article>
+
+  <article class="ulaz">
+    <div class="opis sirok"><h3>Hoću gotovu kuhinju</h3><p style="max-width:52ch">Šest kuhinja, snimljenih u istoj razmjeri. Svaka se prilagođava vašem zidu.</p></div>
+    <ul class="sest sirok" aria-label="Šest kuhinja"></ul>
+  </article>
+
+  <article class="ulaz">
+    <div class="opis"><h3>Ne znam šta želim</h3><p>Dopunite rečenicu, mi predlažemo.</p></div>
+    <div>
+      <p class="recenica">Želim kuhinju koja je <select id="ton" aria-label="Kakva je kuhinja"><option>svijetla</option><option selected>topla</option><option>tamna</option></select> i dovoljna za <select id="prostor" aria-label="Za koga"><option>mali stan</option><option>porodicu</option></select>.</p>
+      <div class="predlog" aria-live="polite"><img alt="" width="1600" height="900" loading="lazy"><div><b></b><p class="podaci"></p><p class="zasto"></p><a class="veza" href="a-kuhinja.html">Krenite od ove</a></div></div>
+    </div>
+  </article>
+</section>
+
+<section class="ladica" id="ladica">
+  <figure><img src="slike/ladica.webp" width="1600" height="1100" alt="Otvorena ladica odozgo: tanjiri, činije i pribor" loading="lazy"><svg viewBox="0 0 1600 1100" preserveAspectRatio="none" aria-hidden="true"><path d="M300 433H1392M300 415V451M1392 415V451"/></svg><figcaption>90 cm</figcaption></figure>
+  <div><h2>Šta staje u jednu ladicu</h2><dl class="staje"><div><dt>12</dt><dd>tanjira, u dva reda</dd></div><div><dt>9</dt><dd>činija, složenih po tri</dd></div><div><dt>1</dt><dd>pregrada za pribor</dd></div></dl><a class="veza" href="a-kuhinja.html?pogled=ladica">Otvorite je u kuhinji</a></div>
+</section>
+
+<section class="koraci" id="kako">
+  <h2>Od mjere do montaže</h2>
+  <ol><li><h3>Mjerenje</h3><p>Dođemo kod vas i izmjerimo zid, vodu i struju.</p></li><li><h3>Nacrt</h3><p>Dobijate crtež sa mjerama i tačnu cijenu.</p></li><li><h3>Izrada</h3><p>Ploče se kroje po vašem nacrtu, ne po katalogu.</p></li><li><h3>Montaža</h3><p>Sklapamo, niveliramo i odnosimo otpad.</p></li></ol>
+</section>
+</main>
+
+<footer class="sastavnica"><div><small>Projekat</small><b>Taman, kuhinje po mjeri</b><small>Ogledni sajt. Kuhinje i cijene su primjeri. <a href="a-privatnost.html">Privatnost</a></small></div><div><small>Razmjera</small><b>prema vašem zidu</b></div><div><small>Cijena</small><b>od 1.800 €</b></div><a class="dug" href="a-kuhinja.html">Napravite svoju</a></footer>
+
+<script type="module" src="uvod.js"></script>
+<script type="module" src="stranice.js"></script>
+<script type="module">
+import { izgledZida, raspored, metar, raspon, cijena, puna, adresa, odCijene, SEST, PREDLOZI } from './kuhinja.js'
+const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg'
+
+// metar ispod slike: skrol ga izvlači od 0 do 4,20 m
+const traka = $('.traka'), kuka = $('.kuka'), broj = $('.kuka b'), ts = $('.traka svg'); let p = 0
+const podjela = () => { ts.textContent = ''; const w = ts.clientWidth, k = w / 420, korak = k < 1.4 ? 100 : 50; for (let c = 0; c <= 420; c += k < 1.4 ? 10 : 5) { const l = document.createElementNS(NS, 'line'), x = Math.round(c * k); l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', 0); l.setAttribute('y2', c % 50 ? c % 10 ? 6 : 10 : 18); ts.append(l); if (c && c % korak === 0 && c < 420) { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x + 4); t.setAttribute('y', 30); t.textContent = c; ts.append(t) } } izvuci(p) }
+const izvuci = v => { p = v; const w = ts.clientWidth, x = Math.max(74, w * v); traka.style.clipPath = `inset(0 ${w - x}px 0 0)`; kuka.style.transform = `translateX(${x}px)`; broj.textContent = metar(4.2 * v) }
+document.addEventListener('uvod', e => izvuci(e.detail)); new ResizeObserver(podjela).observe(ts)
+
+// „Znam svoje mjere“: isti raspored kao u 3D-u
+const zid = $('#zid'), zs = zid.querySelector('svg'), ruc = zid.querySelector('.zid-ruc'), mj = zid.querySelector('.zid-mj'); let W = 3.35, G
+const crtaj = () => { const k = puna({ W, boja: 'maslina', ploca: 'kamen', ostrvo: false }); zs.dataset.poravnaj = 'lijevo'; G = izgledZida(zs, k, { vrh: 8 }); const y = 26 + G.Y - 2.43 * G.m - 10, x = G.X + W * G.m
+  ruc.style.transform = `translate(${x}px,${y - 22}px)`; mj.style.transform = `translate(${G.X + W * G.m / 2}px,${y}px) translate(-50%,-50%)`; mj.textContent = metar(W); ruc.setAttribute('aria-valuenow', Math.round(W * 100)); ruc.setAttribute('aria-valuetext', metar(W))
+  $('#brEl').textContent = k.niz.length + 2; $('#brPo').textContent = k.popuna > .004 ? Math.round(k.popuna * 100) + ' cm' : 'nije potrebna'; $('#brCi').textContent = raspon(cijena(k)); $('#saZidom').href = 'a-kuhinja.html?' + adresa(k) }
+const stavi = v => { W = Math.round(Math.min(4.2, Math.max(2.7, v)) * 20) / 20; crtaj() }; let vuce = false
+ruc.onpointerdown = e => { vuce = true; ruc.setPointerCapture(e.pointerId); e.preventDefault(); ruc.focus() }; ruc.onpointermove = e => { if (vuce) stavi((e.clientX - zs.getBoundingClientRect().left - G.X) / G.m) }; ruc.onpointerup = ruc.onpointercancel = () => { vuce = false }
+ruc.onkeydown = e => { const d = { ArrowRight: .05, ArrowUp: .05, ArrowLeft: -.05, ArrowDown: -.05 }[e.key]; if (d) { e.preventDefault(); stavi(W + d) } }
+new ResizeObserver(crtaj).observe(zs)
+
+// šest kuhinja u istoj razmjeri: širina slike prati dužinu zida
+for (const k of SEST) { const li = document.createElement('li'); li.style.setProperty('--m', k.W); li.innerHTML = `<a href="a-stranica.html?k=${k.id}"><img src="slike/sest-${k.id}.webp" alt="" loading="lazy" width="${Math.round((k.W + .15) * 300)}" height="820"><b>${k.ime}</b><span>${metar(k.W)}, ${odCijene(k)}</span></a>`; $('.sest').append(li) }
+
+// rečenica
+const ton = $('#ton'), pro = $('#prostor'), pr = $('.predlog'), nadji = () => { const x = PREDLOZI.find(x => x.ton === ton.value && x.prostor === pro.value), im = pr.querySelector('img'); im.src = `slike/cijela-${x.slika}.webp`; im.alt = x.ime; pr.querySelector('b').textContent = x.ime; pr.querySelector('.podaci').textContent = `${metar(x.W)}, ${odCijene(x)}`; pr.querySelector('.zasto').textContent = x.zasto; pr.querySelector('a').href = 'a-kuhinja.html?' + adresa(x) }; ton.onchange = pro.onchange = nadji; nadji()
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+---
+// Privremena stranica za T007; briše se kad PDF dobije pravi sadržaj (US6).
+import { firma } from '../firma/firma.ts'
+import Stranica from '../izgled/Stranica.astro'
+
+const el = [
+  ['ladice', 60],
+  ['mašina', 60],
+  ['sudopera', 90],
+  ['ploča', 90],
+  ['rerna', 60],
+  ['frižider', 60],
+] as const
+let x = 0
+const niz = el.map(([ime, s]) => {
+  const r = { ime, s, x }
+  x += s
+  return r
+})
+---
+<Stranica j="me" naslov="Proba PDF-a">
+  <main id="sadrzaj" data-ime={firma.ime} data-boja={firma.bojaLinije}>
+    <div class="glava"><h1>Proba PDF-a</h1><p>Slova: č ć š ž đ Č Ć Š Ž Đ</p></div>
+    <p><button class="dug" type="button" id="napravi">Preuzmite PDF</button> <span id="stanje" role="status"></span></p>
+    <img id="slika" src="/proba-kuhinja.webp" alt="Kuhinja od oraha" width="1600" height="900" style="width:100%;height:auto;max-width:900px">
+    <svg id="zid" viewBox="-10 -10 440 280" style="width:100%;max-width:900px" role="img" aria-label="Izgled zida">
+      {niz.map((e) => (
+        <g>
+          <rect class="el" x={e.x} y={243 - 86} width={e.s} height="77" />
+          <rect class={e.ime === 'rerna' ? 'el rerna' : 'el'} x={e.x} y="0" width={e.s} height="98" />
+          <text class="sir" x={e.x + e.s / 2} y="262" text-anchor="middle">{e.s}</text>
+        </g>
+      ))}
+      <rect class="ploca" x="0" y="151" width="300" height="3" />
+      <line class="kota" x1="0" y1="98" x2="420" y2="98" />
+      <text class="sir" x="4" y="94">Šolja, čaša, đon, žlijeb, ćup</text>
+    </svg>
+  </main>
+  <script>
+    import { crtez, LIST, noviPdf, slika, tekst } from '../nacrt/pdf.ts'
+
+    const d = <T extends Element>(s: string) => document.querySelector(s) as T
+    d<HTMLButtonElement>('#napravi').onclick = async () => {
+      const t0 = performance.now()
+      const { ime = '', boja = '' } = d<HTMLElement>('main').dataset
+      d('#stanje').textContent = 'Pravim PDF…'
+      const p = await noviPdf('Nacrt kuhinje', ime)
+      const { rub, w } = LIST
+      tekst(p, ime, rub, 17, { velicina: 17, jako: true })
+      tekst(p, 'Nacrt kuhinje: šest elemenata, žlijeb, đačka visina, ćošak', 50, 17)
+      p.setDrawColor(boja).setLineWidth(0.6).line(rub, 21, w - rub, 21)
+      const i = d<HTMLImageElement>('#slika')
+      await i.decode()
+      slika(p, i, rub, 26, 130, 73)
+      await crtez(p, d<SVGSVGElement>('#zid'), 150, 26, 135, 86)
+      tekst(p, 'Č Ć Š Ž Đ č ć š ž đ  8.300–10.150 €  4,20 m × 2,43 m', rub, 125, { velicina: 22, jako: true })
+      tekst(p, 'Nacrt nije za izradu bez mjerenja na licu mjesta.', w - rub, 200, { velicina: 10, boja: '#525A5F', desno: true })
+      p.save('taman-proba.pdf')
+      d('#stanje').textContent = `Gotovo za ${((performance.now() - t0) / 1000).toFixed(1).replace('.', ',')} s`
+    }
+  </script>
+</Stranica>

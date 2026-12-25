@@ -1,0 +1,11 @@
+Use the imagegen skill with the built-in image_gen tool. Make material textures for a photorealistic 3D kitchen and copy the results into the current folder. Generate at the largest size the tool offers, PORTRAIT orientation (about 9:16).
+
+Four images of one and the same real wood: orah-1.png, orah-2.png, orah-3.png, orah-4.png.
+- Subject: natural European walnut veneer panel, about 1.2 metres wide and 2.1 metres tall, seen exactly from the front, like a flatbed scan of a finished furniture panel. The wood fills the whole picture edge to edge.
+- Grain runs strictly VERTICAL and continues unbroken from the bottom edge to the top edge. The panel is made of six or seven neighbouring veneer leaves from the same log, each 16 to 20 cm wide, slip matched, with tight and barely visible joints: some leaves show tall slender cathedral arches, others straight quarter grain.
+- Colour: medium warm brown with a slightly grey undertone, fine darker lines, a little pale variation. Matt oiled finish. Not red, not orange, not glossy, not very dark.
+- Detail: fine short pores and thin growth lines at real scale. No big knots, at most one tiny pin knot per image.
+- Perfectly even flat light: no shadows, no reflections, no vignette, no gradient from left to right or from top to bottom.
+- No panel edges, no gaps, no doors, no handles, no text, no watermark, no background.
+Images 2, 3 and 4 must look like the next panels from the same log: use image 1 as the visual reference so that colour, contrast, scale and line density are the same, but the pattern is different. None may be a mirrored copy.
+Look at each once. Repeat one image at most once, and only if the grain is not vertical, there are visible gaps, or the colour clearly differs. Print the pixel sizes at the end.

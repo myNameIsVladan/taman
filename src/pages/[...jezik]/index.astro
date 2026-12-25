@@ -1,0 +1,13 @@
+---
+import Stranica from '../../izgled/Stranica.astro'
+import { putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const getStaticPaths = putanjeJezika
+const { j } = Astro.props
+const t = tekst(j)
+---
+<Stranica {j} naslov={t.sajt.naslov}>
+  <main id="sadrzaj">
+    <div class="glava"><h1>{t.sajt.naslov}</h1><p>{t.sajt.opis}</p></div>
+  </main>
+</Stranica>

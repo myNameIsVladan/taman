@@ -1,0 +1,19 @@
+Use the imagegen skill with the built-in image_gen tool in EDIT mode. In the current folder there are clean 3D renders of one kitchen. For each input picture make ONE edited version that looks like an unretouched professional interior photograph, and copy it into the current folder under the name given below. Use the largest size and highest quality the tool offers, in the same orientation as the input. Look at each input first and pass it to the tool as the image to edit.
+
+- detalj.png -> detalj-b.png (close view of the countertop, tap, bowl of lemons and walnut drawers, morning sun)
+
+What to improve, and nothing else:
+- real walnut veneer: fine open pores, slight natural sheen change along the grain, tiny variation between neighbouring fronts;
+- honed natural stone: soft depth and a very slight unevenness in the reflections;
+- leather, bread, ceramic, brass, plaster and wood floor: true micro texture;
+- light: natural falloff, soft contact shadows where objects touch surfaces, gentle bounce of warm light;
+- camera: a very light, natural film grain, no sharpening halo, no HDR look.
+
+What must stay EXACTLY as it is, pixel for pixel in position:
+- camera, framing, perspective, crop and lens;
+- every cabinet edge, the number, width and height of all fronts and drawers, every gap between fronts;
+- the horizontal line under the wall cabinets, the island, the three stools, the window frame, the tap, the vase, the bowl, the oven;
+- the direction and the shape of the sunlight and of the shadows, the time of day and the overall colours.
+Do not add or remove any object. No people, no text, no logos, no handles, no new decor.
+
+When finished, print the final file names and their sizes in pixels. Do not change any other file.
