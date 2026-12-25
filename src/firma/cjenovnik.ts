@@ -2,7 +2,7 @@ import type { Cjenovnik } from './oblik.ts'
 
 /**
  * Ogledni cjenovnik, u evrima; nije ga potvrdio majstor (P5).
- * Prototip je računao po dužnom metru; ovdje je cijena po elementu, a zbir se sa prototipom usklađuje u fazi 1.
+ * Cijena je po elementu. Zbir je blizu prototipa, koji je računao po dužnom metru (bijela 580 €/m, orah 1.510 €/m sa ostrvom).
  */
 export const cjenovnik: Cjenovnik = {
   elementi: {

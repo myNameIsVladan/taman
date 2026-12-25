@@ -25,22 +25,22 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 **Samostalna provjera:** 100 nasumičnih kuhinja prolazi sve testove, bez ijednog ekrana.
 
 ### Testovi, pišu se prvi
-- [ ] T009 [P] [US2] `src/kuhinja/raspored.test.ts`: 100 nasumičnih kuhinja, zbir širina i popune jednak dužini zida; prozor, vrata i kratak zid
-- [ ] T010 [P] [US4] `src/kuhinja/pravila.test.ts`: za svako od šest pravila jedan ispravan i jedan pogrešan raspored
-- [ ] T011 [P] [US2] `src/kuhinja/cijena.test.ts`: stavke, uređaji posebno, raspon ±10% na 50 €, tri najveće razlike
-- [ ] T012 [P] [US6] `src/kuhinja/link.test.ts`: svaka kuhinja jednaka poslije zapisa i čitanja, do 300 znakova; oštećen, stariji i nepoznat zapis; materijal van ponude
+- [X] T009 [P] [US2] `src/kuhinja/raspored.test.ts`: 100 nasumičnih kuhinja, zbir širina i popune jednak dužini zida; prozor, vrata i kratak zid
+- [X] T010 [P] [US4] `src/kuhinja/pravila.test.ts`: za svako od šest pravila jedan ispravan i jedan pogrešan raspored
+- [X] T011 [P] [US2] `src/kuhinja/cijena.test.ts`: stavke, uređaji posebno, raspon ±10% na 50 €, tri najveće razlike
+- [X] T012 [P] [US6] `src/kuhinja/link.test.ts`: svaka kuhinja jednaka poslije zapisa i čitanja, do 300 znakova; oštećen, stariji i nepoznat zapis; materijal van ponude
 
 ### Izrada
-- [ ] T013 [US2] Oblik podataka u `src/kuhinja/model.ts` po `model-podataka.md`
-- [ ] T014 [US2] Slaganje jednog niza u `src/kuhinja/raspored/niz.ts` (mašina uz sudoperu, dozvoljene širine, popuna)
-- [ ] T015 [US3] Oblici u `src/kuhinja/raspored/oblici.ts`: jedan zid, L, U, paralelna, ostrvo; uglovi, prozori i vrata; razlog kad oblik ne staje
-- [ ] T016 [US4] Pravila i upozorenja u `src/kuhinja/pravila.ts`, sa zonama otvaranja vrata i ladica
-- [ ] T017 [US4] „Ispravi“ u `src/kuhinja/ispravke.ts`: prihvata se samo bez novog upozorenja; inače uputstvo → provjera: nasumične greške, nijedna ispravka ne pravi novu
-- [ ] T018 [US2] Cijena i spisak elemenata u `src/kuhinja/cijena.ts` i `spisak.ts`
-- [ ] T019 [US6] Zapis kuhinje u link u `src/kuhinja/link.ts`
-- [ ] T020 [US2] Stanje, „Vrati“ i „Ponovi“, i čuvanje u uređaju u `src/kuhinja/istorija.ts`; kad je čuvanje isključeno, sajt radi
-- [ ] T021 [US3] Dva prijedloga u `src/kuhinja/prijedlozi.ts` (povoljniji i sa više ladica), sa spiskom šta je pomjereno, koliko i zašto
-- [ ] T022 [P] [US7] Podaci šest kuhinja u `src/firma/kuhinje/` → provjera: nijedna ne daje upozorenje u osnovnoj mjeri, a „od“ cijena nije ispod klase iz speca
+- [X] T013 [US2] Oblik podataka u `src/kuhinja/model.ts` po `model-podataka.md`
+- [X] T014 [US2] Slaganje jednog niza u `src/kuhinja/raspored/niz.ts` (mašina uz sudoperu, dozvoljene širine, popuna)
+- [X] T015 [US3] Oblici u `src/kuhinja/raspored/oblici.ts`: jedan zid, L, U, paralelna, ostrvo; uglovi, prozori i vrata; razlog kad oblik ne staje
+- [X] T016 [US4] Pravila i upozorenja u `src/kuhinja/pravila.ts`, sa zonama otvaranja vrata i ladica
+- [X] T017 [US4] „Ispravi“ u `src/kuhinja/ispravke.ts`: prihvata se samo bez novog upozorenja; inače uputstvo → provjera: nasumične greške, nijedna ispravka ne pravi novu
+- [X] T018 [US2] Cijena i spisak elemenata u `src/kuhinja/cijena.ts` i `spisak.ts`
+- [X] T019 [US6] Zapis kuhinje u link u `src/kuhinja/link.ts`
+- [X] T020 [US2] Stanje, „Vrati“ i „Ponovi“, i čuvanje u uređaju u `src/kuhinja/istorija.ts`; kad je čuvanje isključeno, sajt radi
+- [X] T021 [US3] Dva prijedloga u `src/kuhinja/prijedlozi.ts` (povoljniji i sa više ladica), sa spiskom šta je pomjereno, koliko i zašto
+- [X] T022 [P] [US7] Podaci šest kuhinja u `src/firma/kuhinje/` → provjera: nijedna ne daje upozorenje u osnovnoj mjeri, a „od“ cijena nije ispod klase iz speca
 
 **Kontrolna tačka:** SC-004 (bez PDF-a) i SC-005 prolaze.
 
