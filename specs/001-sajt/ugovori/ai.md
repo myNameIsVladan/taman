@@ -3,14 +3,14 @@
 Zajedničko: `POST`, samo sa iste adrese (provjera `Origin`), odgovor JSON, `Cache-Control: no-store`. Poruke i fotografije se ne upisuju nigdje, ni u dnevnik servera. Ključ se nikad ne vraća.
 
 ## `POST /api/slika`
-`multipart/form-data`: `fotografija` (JPEG, najviše 1536 px po dužoj strani, 3 MB), `kuhinja` (JPEG slika iz 3D-a), `zapis` (kuhinja), `jezik`, `saglasnost=da`.
+`multipart/form-data`: `fotografija` (JPEG, najviše 1536 px po dužoj strani, 3 MB), `kuhinja` (JPEG slika iz 3D-a; izostaje kad uređaj nema 3D), `zapis` (kuhinja), `jezik`, `saglasnost=da`.
 
 Pregledač prije slanja smanji i ponovo zapiše fotografiju, čime nestaju lokacija i ostali skriveni podaci (FR-081). Server to provjeri i odbija fotografiju koja ih još ima. Tekst zahtjeva sastavlja server iz `zapis`, nikad od slobodnog teksta kupca.
 
 Odgovor 200: `{ "slika": "<webp, base64>", "preostalo": 1 }`
 
 ## `POST /api/savjetnik`
-`{ "poruke": [{ "ko": "kupac" | "savjetnik", "tekst": "…" }], "zapis": "…", "jezik": "me" | "en" }`; do 10 poruka, svaka do 500 znakova.
+`{ "poruke": [{ "ko": "kupac" | "savjetnik", "tekst": "…" }], "zapis": "…", "jezik": "me" | "en" }`; cio razgovor do 20 stavki, zadnja je kupčeva, a njegove su do 500 znakova.
 
 Odgovor 200:
 ```json
@@ -21,12 +21,15 @@ Odgovor 200:
 - Pitanje van teme → kratko vraćanje na kuhinju. Struja, voda i gas → upućivanje na majstora (FR-093).
 
 ## Greške
-`{ "greska": "<oznaka>", "poruka": "<za kupca>", "kada": "<datum, ako se zna>" }`
+`{ "greska": "<oznaka>", "kada": "<datum, ako se zna>" }`; rečenicu za kupca bira stranica, na njegovom jeziku.
 
 | Oznaka | HTTP | Kad | Kupac dobija |
 |---|---|---|---|
 | `bez_saglasnosti` | 400 | nema saglasnosti | povratak na saglasnost |
-| `losa_slika` | 422 | nije slika, prevelika, nije prostor | razlog, pokušaj se ne računa |
+| `zahtjev` | 400 | tuđi sajt ili neispravni podaci | opšta poruka |
+| `nije_soba` | 422 | na fotografiji nema prostora | razlog, pokušaj se ne računa |
+| `odbijeno` | 422 | OpenAI odbije sadržaj | isto |
+| `losa_slika` | 422 | nije slika, prevelika, ima skrivene podatke | razlog, pokušaj se ne računa |
 | `dnevni_limit` | 429 | 2 slike ili 10 poruka | kada može ponovo; gotov tekst zahtjeva i slika kuhinje |
 | `mjesecni_limit` | 503 | dostignuto 10 $ | isto, i datum ponovnog uključenja |
 | `ai_nedostupan` | 503 | nema ključa, greška ili predugo čekanje (90 s slika, 20 s poruka) | razlog i put bez AI-ja, ne računa se |
@@ -34,4 +37,4 @@ Odgovor 200:
 Bez ključa u podešavanju sajt radi, a AI dijelovi odmah nude gotov tekst zahtjeva i put kroz četiri koraka (FR-094).
 
 ## `GET /api/stanje`
-`{ "slike": 2, "poruke": 10, "ukljuceno": true }`: preostalo za tog posjetioca, da stranica limit pokaže prije slanja. Koristi se i kao provjera da kontejner radi.
+`{ "slike": 2, "poruke": 10, "ukljuceno": true, "kada": "<datum>", "mjesecni": true }` (`mjesecni` samo kad je mjesečni limit pun): preostalo za tog posjetioca, da stranica limit pokaže prije slanja. Koristi se i kao provjera da kontejner radi.

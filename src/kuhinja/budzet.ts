@@ -66,14 +66,14 @@ const saIznosom = (k: Kuhinja, x: Izmjena): Mjera[] => {
 }
 
 export type Ustede = { koraci: Mjera[]; kuhinja: Kuhinja; staje: boolean }
-/** Što manje izmjena koje kuhinju spuste u budžet; ako ne može, sve što pomaže. */
-export function ustede(k: Kuhinja, budzet: number): Ustede {
+/** Što manje izmjena koje kuhinju spuste u budžet; ako ne može, sve što pomaže. „cuvaj“ je ono što je kupac tražio. */
+export function ustede(k: Kuhinja, budzet: number, cuvaj: readonly Mjera['polje'][] = []): Ustede {
   const uzeto: Izmjena[] = []
   let sada = k
   while (cijena(sada).do > budzet) {
     const trazi = (sve: Izmjena[]) =>
       sve
-        .filter((x) => !uzeto.some((q) => q.polje === x.polje))
+        .filter((x) => !cuvaj.includes(x.polje) && !uzeto.some((q) => q.polje === x.polje))
         .flatMap((x) => saIznosom(sada, x).map((m) => ({ x, m })))
         .filter(({ m }) => m.iznos < 0)
         .sort((a, b) => a.m.iznos - b.m.iznos)

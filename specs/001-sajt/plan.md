@@ -9,7 +9,7 @@ Sajt u izgledu A „Radni list“. Sve što kuhinja zna o sebi (mjere, raspored,
 
 ## Tehnički kontekst
 - **Jezik/verzija:** TypeScript 6 (strict), Node 24, pnpm. Python samo za Blender i pripremu slika.
-- **Framework / glavne zavisnosti:** Astro 7.5, `@astrojs/node` 11.2, three 0.187 (zaključano), n8ao, GSAP (samo uvod), zod 4.6, jsPDF 4.2 + svg2pdf.js, qrcode-generator, openai (samo server). Bez Reacta i Tailwinda.
+- **Framework / glavne zavisnosti:** Astro 7.5, `@astrojs/node` 11.2, three 0.187 (zaključano), n8ao, GSAP (samo uvod), zod 4.6, jsPDF 4.2 + svg2pdf.js, qrcode-generator. OpenAI se zove običnim `fetch`, bez paketa `openai` (dva poziva, jedna zavisnost manje). Bez Reacta i Tailwinda.
 - **Podaci / baza:** nema baze. Kuhinja je u linku i u uređaju kupca; AI brojač je jedan fajl na serveru.
 - **Autentikacija:** nema.
 - **Testiranje:** Vitest (raspored, pravila, cijena, link, limit), Playwright (tokovi na 390 i 1440 px), axe (pristupačnost), Lighthouse, mjerenje boja uživo prema renderu. Biome i `astro check`.
@@ -58,6 +58,8 @@ Server:  /api/slika   /api/savjetnik ──► limit ──► OpenAI
 | O7 | PDF kao pravi fajl, napravljen u pregledaču | na telefonu se preuzima jednim dodirom | štampa pregledača ostaje kao rezerva |
 | O8 | Dnevni AI broj po otisku adrese koji se svakog dana mijenja | ne čuva lični podatak | nalozi, kolačići za praćenje |
 | O9 | Demo za firmu = isti kod, drugi `src/firma/`, drugi kontejner | više firmi u jednoj aplikaciji je van obima | baza firmi i panel |
+| O11 | AI slika ima odnos stranica kupčeve fotografije, a ne uvijek 1536×1024 | prije i poslije se poklapaju, i kod uspravne fotografije | isjecanje na 3:2 |
+| O12 | `checkOrigin` u Astru isključen; obje AI rute same porede Origin i Host | Astro ne zna port ni adresu iza Caddy-ja i odbijao je i naš sajt | podešavanje dozvoljenih domena po firmi |
 | O10 | Uvod ostaje u verziji sa Codex doradom (P6) | već ugrađen u izgled A i pregledan | Kling: čeka Vladanov odgovor o kreditima; mijenja samo kadrove |
 
 Obrazloženja, mjerenja i izvori: `istrazivanje.md`.

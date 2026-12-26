@@ -142,16 +142,16 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 ## Faza 7: AI (US8, US9)
 **Prije početka (Vladan):** API ključ i mjesečni limit na OpenAI nalogu. Sve do pravih poziva radi se sa lažnim odgovorima, bez troška.
 
-- [ ] T072 [P] [US8] Test limita `src/server/limit.test.ts`: istovremeni pozivi, pun limit, novi dan, novi mjesec, neuspio poziv
-- [ ] T073 [US8] Limit u `src/server/limit.ts` i `src/pages/api/stanje.ts` po `ugovori/ai.md`
-- [ ] T074 [P] [US8] Priprema fotografije u pregledaču `src/ponasanje/fotografija.ts`: smanjenje, bez lokacije, jasna poruka za format koji ne ide
-- [ ] T075 [US8] `src/pages/api/slika.ts` i `src/server/{openai,zahtjev}.ts`
-- [ ] T076 [US8] `src/pages/[...jezik]/fotografija.astro` po `proto/web/a-fotografija.html`: saglasnost, čekanje, prije i poslije, greška, limit sa gotovim tekstom zahtjeva
-- [ ] T077 [P] [US8] `src/pages/[...jezik]/privatnost.astro`: kome fotografija ide i do 30 dana čuvanja kod OpenAI-ja
-- [ ] T078 [P] [US9] Test savjetnika `src/server/savjetnik.test.ts`: samo stavke iz kataloga, prolazi pravila, cijena iz cjenovnika, van teme, struja i gas
-- [ ] T079 [US9] `src/pages/api/savjetnik.ts` i `src/server/savjetnik.ts`
-- [ ] T080 [US9] Panel savjetnika u konfiguratoru: razgovor, „Primijenite“, limit, put kroz četiri koraka
-- [ ] T081 [US8] Probni pozivi sa pravim ključem **uz Vladanovo „da“ i navedenu najveću cijenu**: 5 fotografija i 20 poruka; stvarna cijena i kvalitet u `istrazivanje.md`
+- [X] T072 [P] [US8] Test limita `src/server/limit.test.ts`: istovremeni pozivi, pun limit, novi dan, novi mjesec, neuspio poziv
+- [X] T073 [US8] Limit u `src/server/limit.ts` i `src/pages/api/stanje.ts` po `ugovori/ai.md`
+- [X] T074 [P] [US8] Priprema fotografije u pregledaču `src/ponasanje/fotografija.ts`: smanjenje, bez lokacije, jasna poruka za format koji ne ide
+- [X] T075 [US8] `src/pages/api/slika.ts` i `src/server/{openai,zahtjev}.ts`
+- [X] T076 [US8] `src/pages/[...jezik]/fotografija.astro` po `proto/web/a-fotografija.html`: saglasnost, čekanje, prije i poslije, greška, limit sa gotovim tekstom zahtjeva
+- [X] T077 [P] [US8] `src/pages/[...jezik]/privatnost.astro`: kome fotografija ide i do 30 dana čuvanja kod OpenAI-ja
+- [X] T078 [P] [US9] Test savjetnika `src/server/savjetnik.test.ts`: samo stavke iz kataloga, prolazi pravila, cijena iz cjenovnika, van teme, struja i gas
+- [X] T079 [US9] `src/pages/api/savjetnik.ts` i `src/server/savjetnik.ts`
+- [X] T080 [US9] Panel savjetnika u konfiguratoru: razgovor, „Primijenite“, limit, put kroz četiri koraka
+- [X] T081 [US8] Probni pozivi sa pravim ključem **uz Vladanovo „da“ i navedenu najveću cijenu**: 5 fotografija i 20 poruka; stvarna cijena i kvalitet u `istrazivanje.md`. Urađeno 26. 12. 2026 na našim slikama (6 slika, 26 poruka, 0,29 $); fotografije pravih stanova još čekaju
 
 **Kontrolna tačka (Vladan):** kvalitet AI slike; bez dobrog rezultata AI slika ostaje isključena.
 

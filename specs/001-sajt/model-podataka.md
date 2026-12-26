@@ -75,7 +75,7 @@ Jedan fajl `/podaci/ai.json`:
 | `mjesec` | npr. `2026-12`; novi mjesec poništava brojače (FR-083) |
 | `potroseno`, `rezervisano` | u milionitim dijelovima dolara |
 | `dan`, `so` | sol se mijenja svakog dana |
-| `posjetioci` | otisak → broj slika i poruka za taj dan; briše se sutradan |
+| `posjetioci` | otisak → broj slika, poruka i plaćenih neuspjeha za taj dan; briše se sutradan. Poslije 6 plaćenih neuspjeha staje se do sutra |
 
 Bez poruka, fotografija, adresa i imena. Neuspio poziv vraća rezervaciju i ne računa se posjetiocu (FR-085).
 

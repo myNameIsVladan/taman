@@ -15,6 +15,16 @@ export const brojevi = (j: Jezik) => {
     metar: (cm: number) => `${(cm / 100).toFixed(2).replace('.', zarez)} m`,
     raspon: (c: { od: number; do: number }) =>
       j === 'me' ? `${broj(c.od)}–${broj(c.do)} €` : `€${broj(c.od)}–${broj(c.do)}`,
+    /** 2027-01-01 je „1. 1. 2027“. */
+    datum(iso: string) {
+      const [g = '', m = '', d = ''] = iso.split('-').map((x) => String(Number(x)))
+      if (j === 'me') return `${d}. ${m}. ${g}`
+      return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+      })
+    },
     /** Razlika sa znakom; „isto“ ispisuje pozivalac. */
     razlika: (x: number) => `${x > 0 ? '+' : '−'}${evra(Math.abs(x))}`,
   }

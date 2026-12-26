@@ -1,0 +1,15 @@
+---
+// Privatnost: šta se pamti, šta se šalje i kome (FR-080).
+import Stranica from '../../izgled/Stranica.astro'
+import { putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const getStaticPaths = putanjeJezika
+const { j } = Astro.props
+const T = tekst(j).priv
+---
+<Stranica {j} naslov={T.naslov} opis={T.opis} strana="privatnost">
+  <main id="sadrzaj" class="priv">
+    <div class="glava"><h1>{T.glava}</h1></div>
+    <dl>{Object.values(T.stavke).map((x) => <div><dt>{x.ime}</dt><dd>{x.tekst}</dd></div>)}</dl>
+  </main>
+</Stranica>

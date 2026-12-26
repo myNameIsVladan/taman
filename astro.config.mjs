@@ -19,6 +19,8 @@ export default defineConfig({
   trailingSlash: 'never',
   // preserve: /kuhinje je kuhinje/index.html, inače istoimeni folder zakloni stranicu
   build: { format: 'preserve' },
+  // Astro ne zna port ni adresu iza posrednika i odbija i naš sajt; obje AI rute same porede Origin i Host (saSajta)
+  security: { checkOrigin: false },
   devToolbar: { enabled: false },
   integrations: [provjeraFirme],
 })

@@ -57,6 +57,7 @@ import { brojevi } from '../tekst/brojevi.ts'
 import { type Jezik, put, tekst } from '../tekst/index.ts'
 import { popuni, recenice, slijeva } from '../tekst/recenice.ts'
 import { el, nadji, svi, tabela, ucrtaj, ugaseno, ugasi } from './dom.ts'
+import { savjetnik } from './savjetnik.ts'
 import { izLinka, kopiraj, ogledna, polazna } from './ulaz.ts'
 import { vodic } from './vodic.ts'
 
@@ -125,7 +126,7 @@ function osvjezi(kadar = false) {
 const uAdresu = () => {
   const h = `#k=${zapisi(k())}`
   if (location.hash !== h) history.replaceState(null, '', location.pathname + h)
-  nadji<HTMLAnchorElement>('[data-koraci-veza]').href = put(j, 'koraci') + h
+  for (const a of svi<HTMLAnchorElement>('[data-koraci-veza]')) a.href = put(j, 'koraci') + h
   for (const a of svi<HTMLAnchorElement>('[data-moja-veza]')) a.href = put(j, 'moja-kuhinja') + h
 }
 /** Kuhinja bez ladice sa posuđem nema šta da pokaže u tom pogledu. */
@@ -894,7 +895,8 @@ for (const d of svi('[data-kopiraj]'))
 addEventListener('keydown', (e) => {
   const upis = (e.target as Element).matches?.('input:not([type=range]):not([type=checkbox]),select,textarea')
   if (e.key === 'Escape') {
-    if (!racun.hidden) {
+    if (savjet.otvoren()) savjet.zatvori()
+    else if (!racun.hidden) {
       otvoriRacun(false)
       dugmeRacuna.focus()
     } else if (meni) {
@@ -921,6 +923,13 @@ addEventListener('hashchange', () => {
   if (l.poruka) javi(l.poruka)
 })
 addEventListener('pagehide', uAdresu)
+
+// ---------- savjetnik ----------
+const savjet = savjetnik(j, k, (nova) => {
+  iz = null
+  postavi(nova, { kadar: true })
+  javi(t.sav.javi)
+})
 
 // ---------- 3D ----------
 const scenaEl = nadji('#scena')

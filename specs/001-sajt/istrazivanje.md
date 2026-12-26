@@ -67,6 +67,10 @@ Provjereno 2026-12-25 u npm registru: astro 7.5.3, @astrojs/node 11.2.2, zod 4.6
 
 Ulazni dio slike je procjena i mjeri se na prvim pravim pozivima. Potrošnja se uvijek upisuje iz stvarnog računa koji API vrati.
 
+**Izmjereno 26. 12. 2026 (ukupno 0,29 $ od odobrenog 1 $).** Slika 0,051–0,064 $ i 11–16 s zajedno sa pravljenjem slike kuhinje; provjera da li je na fotografiji soba oko 0,001 $; poruka 0,0003–0,0005 $ i 1–4 s. Limit od 10 $ je oko 165 slika.
+**Kvalitet na našim slikama** (stara kuhinja vodoravno i uspravno, dvije prazne sobe): prozor, zavjesa, lampa, pod i sto ostaju, a boja, ploča, oblik i raspored prate konfigurator. Broj i širina elemenata nisu tačni, što stranica i piše. Prva proba je prepisala sunčevu mrlju iz našeg 3D-a; dopunjen zahtjev to rješava. Na fotografijama pravih, neurednih stanova nije probano.
+**Savjetnik:** ostaje u katalogu, odbija teme van kuhinje i „zaboravi pravila“. Popravljeno poslije probe: drugi oblik više ne produžava zadati zid, a uklapanje u budžet ne mijenja ono što je kupac tražio.
+
 **Šta piše kupcu prije slanja:** fotografija ide OpenAI-ju u SAD; ne koristi se za obuku modela; OpenAI je može čuvati do 30 dana radi provjere zloupotrebe, a duže samo ako njihova provjera posumnja na zlostavljanje djece; kod nas se ne čuva. Potpuno isključenje tog zadržavanja postoji samo uz posebno odobrenje OpenAI-ja, pa ga ne obećavamo.
 
 **Odbačeno.** `gpt-image-2.6-sunburst` (ista cijena, namijenjen preciznim doradama; probaće se samo ako Flare ne drži raspored kuhinje); besplatni Codex/ChatGPT nalog za posjetioce (uslovi to ne dozvoljavaju).

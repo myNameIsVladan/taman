@@ -5,6 +5,7 @@ import { materijali } from '../../firma/materijali.ts'
 import { oprema } from '../../firma/uredjaji.ts'
 import { crtic } from '../../izgled/crtici.ts'
 import Stranica from '../../izgled/Stranica.astro'
+import '../../izgled/stilovi/ai.css'
 import '../../izgled/stilovi/konfigurator.css'
 import { type Polje, ponuda } from '../../kuhinja/cijena.ts'
 import { AMBIJENTI } from '../../kuhinja/model.ts'
@@ -42,6 +43,7 @@ const imeOd = (p: Polje, id: string) =>
   <header class="vrh">
     <a class="znak" href={put(j)}>{firma.logo ? <img src={firma.logo} alt={firma.ime} height="28"> : firma.ime}</a>
     <nav aria-label={k.alati}>
+      <button type="button" data-savjet aria-expanded="false" aria-controls="savjet" aria-label={t.sav.pitajte}><span class="siri">{t.sav.pitajte}</span><span class="uzi">{t.sav.ime}</span></button>
       <a href={put(j, 'koraci')} data-koraci-veza>{t.meni.koraci}</a>
       <a class="jezik-k" href={put(drugi, 'napravite')} hreflang={tekst(drugi).jezik.oznaka} data-jezik-veza>{t.jezik.drugi}<span class="skriv" lang={tekst(drugi).jezik.oznaka}>, {t.jezik.prebaci}</span></a>
     </nav>
@@ -162,6 +164,7 @@ const imeOd = (p: Polje, id: string) =>
         </fieldset>
         <details class="sp"><summary>{k.spisak}</summary><div data-spisak></div></details>
         <div class="alatke">
+          <a class="veza tel" href={put(j, 'koraci')} data-koraci-veza>{t.meni.koraci}</a>
           <button class="veza" type="button" data-kopiraj>{k.kopirajte}</button>
           <button class="veza" type="button" data-vodic>{k.vodic}</button>
         </div>
@@ -188,6 +191,20 @@ const imeOd = (p: Polje, id: string) =>
       </div>
     </section>
   </main>
+  <aside id="savjet" aria-label={t.sav.ime} hidden>
+    <div class="s-vrh"><h2>{t.sav.ime}</h2><button type="button" data-s-zatvori>{t.sav.zatvorite}</button></div>
+    <div class="poruke" data-poruke role="log" aria-live="polite" aria-label={t.sav.razgovor} tabindex="0">
+      <div class="odg"><p>{t.sav.pocetak}</p></div>
+      <div class="primjeri" role="group" aria-label={t.sav.primjeri}>
+        {[t.sav.p1, t.sav.p2, t.sav.p3].map((x) => <button type="button" data-primjer>{x}</button>)}
+      </div>
+    </div>
+    <form>
+      <label for="poruka">{t.sav.poruka}</label>
+      <div><input id="poruka" autocomplete="off" maxlength="500" enterkeyhint="send"><button class="dug">{t.sav.posaljite}</button></div>
+      <small><span data-s-ostalo></span> {t.sav.servis} <a href={put(j, 'privatnost')}>{t.priv.naslov}</a></small>
+    </form>
+  </aside>
   <div id="javi" role="status"></div>
   <script>
     import '../../ekrani/napravite.ts'
