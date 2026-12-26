@@ -1,0 +1,22 @@
+# Dodati na kraj Caddyfile-a na serveru. Prije toga: DNS A zapis i kopija starog fajla, pa `caddy validate`,
+# reload i odmah provjera ostalih sajtova. X-Robots-Tag skinuti kad sajt smije u pretragu.
+
+taman.vladandjurovic.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+		-Server
+	}
+	@trajno path /_astro/* /fontovi/*
+	header @trajno Cache-Control "public, max-age=31536000, immutable"
+	@slike path /slike/* /3d/*
+	header @slike Cache-Control "public, max-age=604800"
+	request_body {
+		max_size 8MB
+	}
+	reverse_proxy taman:4321
+}

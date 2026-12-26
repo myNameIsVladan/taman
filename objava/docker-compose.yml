@@ -1,0 +1,26 @@
+# Na serveru: /opt/taman/ (uz .env sa ključem, prava 600). Mreža „web“ već postoji (Caddy).
+name: taman
+
+services:
+  sajt:
+    image: taman:${VERZIJA:-latest}
+    container_name: taman
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: Europe/Podgorica
+    volumes: [podaci:/app/podaci]
+    mem_limit: 256m
+    networks: [web]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+volumes:
+  podaci:
+
+networks:
+  web:
+    external: true
