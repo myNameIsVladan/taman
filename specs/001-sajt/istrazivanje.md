@@ -74,7 +74,7 @@ Ulazni dio slike je procjena i mjeri se na prvim pravim pozivima. Potrošnja se 
 ## R6. Limit AI potrošnje
 **Odluka.** Jedan mali fajl na serveru: mjesec, potrošeno, rezervisano. Prije svakog poziva rezerviše se najveća moguća cijena, a poslije se upisuje stvarna. Ako rezervacija prelazi 10 $, poziv se ne šalje. Pozivi se upisuju jedan po jedan, pa dva istovremena ne mogu zajedno preći limit.
 **Dnevni broj po posjetiocu:** 2 slike i 10 poruka. Posjetilac se prepoznaje po otisku adrese sa solju koja se mijenja svakog dana; sama adresa se ne upisuje. Više ljudi na istom Wi-Fi-ju zato dijeli isti dnevni broj, što je za demo prihvatljivo.
-**Druga zaštita:** mjesečni limit na samom OpenAI nalogu, koji postavlja Vladan.
+**Druga zaštita:** mjesečni limit na samom OpenAI nalogu, koji postavlja Vladan. Provjereno 26. 12. 2026: tvrdi mjesečni limit postoji i po ključu („Set hard limit“); uplata unaprijed je najmanje 5 $, važi godinu dana; ChatGPT Pro i Business pretplate nose mjesečni API kredit koji pokriva i slike; za modele slika OpenAI može tražiti potvrdu identiteta.
 **Odbačeno.** Baza ili Redis: jedan broj ne traži još jedan servis.
 
 ## R7. Hosting
