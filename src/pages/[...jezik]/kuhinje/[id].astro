@@ -1,0 +1,126 @@
+---
+// Jedna ogledna kuhinja: kadrovi, dan, prije i poslije, mjere, cijena (FR-072, FR-073).
+import { kuhinje, type OglednaKuhinja } from '../../../firma/kuhinje/index.ts'
+import Stranica from '../../../izgled/Stranica.astro'
+import '../../../izgled/stilovi/sadrzaj.css'
+import { materijali } from '../../../firma/materijali.ts'
+import { sadrzaj } from '../../../nacrt/sadrzaj.ts'
+import { brojevi } from '../../../tekst/brojevi.ts'
+import { type Jezik, put, putanjeJezika, tekst } from '../../../tekst/index.ts'
+import { popuni } from '../../../tekst/recenice.ts'
+
+export const getStaticPaths = () =>
+  putanjeJezika().flatMap(({ params, props }) =>
+    kuhinje.map((k, i) => ({
+      params: { ...params, id: k.id },
+      props: { ...props, k, dalje: kuhinje[(i + 1) % kuhinje.length] },
+    })),
+  )
+interface Props {
+  j: Jezik
+  k: OglednaKuhinja
+  dalje: OglednaKuhinja
+}
+const { j, k, dalje } = Astro.props
+const t = tekst(j)
+const T = t.jed
+const b = brojevi(j)
+const s = sadrzaj(k.kuhinja, j)
+const ime = k.ime[j]
+const zid = k.kuhinja.nizovi.find((n) => n.mjesto === 0)?.duzina ?? 0
+const saLadicom = k.kuhinja.nizovi.some((n) => n.donji.some((e) => e.vrsta === 'ladice' || e.vrsta === 'ploca'))
+const slika = (sta: string) => `/slike/${sta}/${k.id}.webp`
+/** Materijali ove kuhinje sa uzorkom i linkom do njega. */
+const uzorci = [
+  ...new Set([
+    k.kuhinja.izbor.boja,
+    k.kuhinja.izbor.bojaGore,
+    k.kuhinja.izbor.ploca,
+    k.kuhinja.izbor.obloga,
+    k.kuhinja.izbor.pod,
+  ]),
+]
+  .flatMap((id) => materijali.filter((m) => m.id === id))
+  // ista ploča i obloga su jedan uzorak
+  .filter((m, i, svi) => svi.findIndex((x) => x.ime.me === m.ime.me) === i)
+---
+<Stranica {j} naslov={ime} opis={k.opis[j]} strana={`kuhinje/${k.id}`}>
+  <main id="sadrzaj" class="jedna" data-kuhinja={k.id}>
+    <section class="j-vrh">
+      <div class="j-t">
+        <p class="pec">{T.ogledni}</p>
+        <h1>{ime}</h1>
+        <p>{k.opis[j]}</p>
+        <dl class="red">
+          <div><dt>{T.zid}</dt><dd>{b.metar(zid)}</dd></div>
+          <div><dt>{t.kuh.oblik}</dt><dd>{t.oblici[k.kuhinja.oblik]}</dd></div>
+          <div><dt>{t.kuh.nivo}</dt><dd>{t.kuh.nivoi[k.nivo]}</dd></div>
+        </dl>
+        <p class="velika-c"><small>{T.okvirno}</small><b>{s.raspon}</b><small>{s.uCijeni}</small></p>
+        <a class="dug" href={`${put(j, 'napravite')}?od=${k.id}`}>{T.krenite}</a>
+      </div>
+      <div class="dan-ok" data-dan-okvir>
+        <div class="dan-sl">
+          <img src={slika('jutro')} alt={popuni(T.jutro, { ime })} width="1600" height="900" fetchpriority="high">
+          <img class="vece" src={slika('vece')} alt="" width="1600" height="900">
+        </div>
+        <label class="dan-kl"><span class="dan-im">{T.dan}</span><input type="range" min="0" max="100" value="0" data-dan aria-label={T.doba} aria-valuetext="7:00"><b data-sat aria-hidden="true">7:00</b></label>
+      </div>
+    </section>
+
+    <section class="list-m">
+      <h2>{T.mjere}</h2>
+      <div class="m-crt" data-crtezi>
+        {k.kuhinja.nizovi.map((n, i) => (
+          <figure style={`--d:${n.duzina}`}>
+            <figcaption>{s.nizovi[i].naslov}</figcaption>
+            <svg data-niz={n.mjesto} role="img" aria-label={s.nizovi[i].naslov}></svg>
+          </figure>
+        ))}
+        <figure class="m-plan"><figcaption>{t.nac.tlocrt}</figcaption><svg data-plan role="img" aria-label={t.nac.tlocrt}></svg></figure>
+      </div>
+    </section>
+
+    <section class="j-pp">
+      <h2>{T.prijePoslije}</h2>
+      <div class="pp" data-pp style="--p:.42">
+        <img src={slika('jutro')} alt={T.saKuhinjom} width="1600" height="900" loading="lazy">
+        <div class="pp-a"><img src={slika('prazno')} alt={T.praznaSoba} width="1600" height="900" loading="lazy"></div>
+        <i class="pp-l" aria-hidden="true"></i>
+        <span class="pp-t l">{T.prije}</span><span class="pp-t d">{T.poslije}</span>
+        <input type="range" min="0" max="100" value="42" data-prije aria-label={T.koliko}>
+      </div>
+    </section>
+
+    <section class="j-dva">
+      <figure class="j-kad">
+        <img src={slika('blizu')} alt={T.blizu} width="1600" height="1100" loading="lazy">
+        <img src={slika('detalj')} alt={saLadicom ? T.ladica : T.ploca} width="1600" height="1100" loading="lazy">
+      </figure>
+      <div>
+        <h2>{T.odCega}</h2>
+        <ul class="j-uz">
+          {uzorci.map((m) => (
+            <li><a href={`${put(j, 'materijali')}?m=${m.id}`}><img src={`/slike/uzorci/${m.id}.webp`} alt="" width="56" height="56" loading="lazy"><span>{m.ime[j]}<small>{m.vrsta[j]}</small></span></a></li>
+          ))}
+        </ul>
+        <dl class="red">{s.izbor.map(([a, v]) => <div><dt>{a}</dt><dd>{v}</dd></div>)}</dl>
+        <details>
+          <summary>{T.spisak}</summary>
+          {s.spisak.map((x) => (
+            <table>
+              <caption>{x.naslov}</caption>
+              <thead><tr><th scope="col">{t.konf.vrsta}</th><th scope="col">{t.konf.sirina}</th><th scope="col">{t.konf.komada}</th></tr></thead>
+              <tbody>{x.redovi.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+            </table>
+          ))}
+        </details>
+      </div>
+    </section>
+
+    <a class="j-dalje" href={put(j, `kuhinje/${dalje.id}`)}><span>{T.sljedeca}</span><b>{dalje.ime[j]}</b></a>
+  </main>
+  <script>
+    import '../../../ekrani/kuhinja.ts'
+  </script>
+</Stranica>

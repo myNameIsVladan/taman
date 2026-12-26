@@ -1,0 +1,186 @@
+/* Kuhinje, jedna kuhinja, Materijali i Kako radimo: dopuna ekrani.css. */
+:root {
+  /* kuhinje: metar počinje od najkraćeg i ide do najdužeg zida u ponudi */
+  .osa-l input {
+    left: calc(var(--od) * var(--mm) - 14px);
+    width: calc((var(--do) - var(--od)) * var(--mm) + 28px);
+  }
+  .ogl {
+    display: block;
+    border-top: 1px solid var(--crta);
+    padding-top: 5px;
+    color: var(--tiho);
+    font-size: var(--t1);
+  }
+
+  /* jedna kuhinja */
+  .m-crt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 34px var(--rub);
+    margin-top: 26px;
+  }
+  .m-crt figure {
+    /* širina prati dužinu zida, pa kraći zidovi stanu jedan pored drugog */
+    flex: var(--d, 300) 1 calc(var(--d, 300) * 0.7px + 60px);
+    min-width: 0;
+  }
+  .m-crt figcaption {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .m-crt svg {
+    display: block;
+    width: 100%;
+    height: clamp(230px, 24vw, 340px);
+    overflow: visible;
+  }
+  .m-crt .okno {
+    fill: #dfe6ea;
+    stroke: var(--slovo);
+    stroke-width: 1;
+  }
+  .m-crt .krilo {
+    fill: none;
+    stroke: var(--slovo);
+    stroke-width: 1;
+  }
+  .m-crt .cijev {
+    fill: none;
+    stroke: var(--slovo);
+    stroke-width: 1.6;
+  }
+  .j-dva {
+    align-items: start;
+  }
+  .j-kad {
+    display: grid;
+    gap: var(--rub);
+  }
+  .j-uz {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+  .j-uz a {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    min-height: 56px;
+    text-decoration: none;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .j-dva .j-uz img {
+    margin: 0;
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+  }
+  .j-uz small {
+    display: block;
+    font-weight: 400;
+    font-size: var(--t1);
+    color: var(--tiho);
+  }
+  .j-dva details {
+    margin-top: 14px;
+  }
+  .j-dva table {
+    width: 100%;
+    margin-bottom: 18px;
+  }
+  .j-dva caption {
+    text-align: left;
+    font-weight: 600;
+    padding: 6px 0;
+  }
+  .j-dva :is(td, th):nth-child(n + 2) {
+    text-align: right;
+    white-space: nowrap;
+    padding-right: 0;
+  }
+  .dan-kl b {
+    color: var(--na-kredi, #fff);
+  }
+
+  /* materijali */
+  .ozn.desno span {
+    left: auto;
+    right: 21px;
+    border-left: 0;
+    border-right: 2px solid var(--kreda);
+  }
+  .uz-na {
+    color: var(--tiho);
+    font-size: var(--t1);
+  }
+  .mat .nap {
+    margin-top: 36px;
+  }
+
+  /* kako radimo */
+  .posao-z {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--rub);
+    padding: 0 0 10px 29px;
+    font-size: var(--t3);
+  }
+  .posao-z b {
+    font-weight: 600;
+  }
+  .posao .ko {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .kako-d {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 26px;
+    margin-top: var(--r4);
+  }
+  @media (hover: hover) {
+    .j-uz a:hover span {
+      color: var(--kreda-t);
+    }
+  }
+  @media (max-width: 860px), (max-width: 960px) and (max-height: 480px) {
+    .osa-s .filteri > div,
+    .mat .filteri > div {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+    .posao-z {
+      display: none;
+    }
+    .posao .ko {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
+  /* položen telefon: uzorak lijevo, tekst desno */
+  @media (max-width: 960px) and (max-height: 480px) {
+    #uzorak[open] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+    #uzorak .uz-sl {
+      height: 100%;
+      min-height: 0;
+    }
+    #uzorak .uz-t {
+      overflow: auto;
+    }
+  }
+}

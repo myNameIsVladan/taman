@@ -126,16 +126,16 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 ## Faza 6: Kuhinje, materijali, kako radimo (US7)
 **Samostalna provjera:** kupac bez konfiguratora nađe kuhinju, materijal i odgovor kako se radi.
 
-- [ ] T062 [US7] Renderi i svjetlo za bijelu sa hrastom, u `izrada/`, pa Vladanovo odobrenje
-- [ ] T063 [US7] Isto za maslinastu (mali L)
-- [ ] T064 [US7] Isto za tamnu sa drvetom i LED-om (L)
-- [ ] T065 [US7] Isto za plavu ramovanu (U)
-- [ ] T066 [US7] Isto za svijetli hrast i travertin (paralelna)
-- [ ] T067 [P] [US7] `src/pages/[...jezik]/kuhinje/index.astro`: ista razmjera, filteri po nivou, obliku i dužini, oznaka „ogledni projekat“
-- [ ] T068 [P] [US7] `src/pages/[...jezik]/kuhinje/[id].astro`: kadrovi, jutro i veče, prije i poslije, mjere, cijena, „Krenite od ove“
-- [ ] T069 [P] [US7] `src/pages/[...jezik]/materijali.astro`: Prostor i Mreža; izbliza, na kuhinji, u ruci, dodavanje u kuhinju
-- [ ] T070 [P] [US7] `src/pages/[...jezik]/kako-radimo.astro`
-- [ ] T071 [US7] Tok u `testovi/sadrzaj.spec.ts`
+- [ ] T062 [US7] Renderi i svjetlo za bijelu sa hrastom, u `izrada/`, pa Vladanovo odobrenje (urađeno 26. 12. 2026, čeka Vladanov pregled)
+- [ ] T063 [US7] Isto za maslinastu (mali L) (urađeno 26. 12. 2026, čeka Vladanov pregled)
+- [ ] T064 [US7] Isto za tamnu sa drvetom i LED-om (L) (urađeno 26. 12. 2026, čeka Vladanov pregled)
+- [ ] T065 [US7] Isto za plavu ramovanu (U) (urađeno 26. 12. 2026, čeka Vladanov pregled)
+- [ ] T066 [US7] Isto za svijetli hrast i travertin (paralelna) (urađeno 26. 12. 2026, čeka Vladanov pregled)
+- [X] T067 [P] [US7] `src/pages/[...jezik]/kuhinje/index.astro`: ista razmjera, filteri po nivou, obliku i dužini, oznaka „ogledni projekat“
+- [X] T068 [P] [US7] `src/pages/[...jezik]/kuhinje/[id].astro`: kadrovi, jutro i veče, prije i poslije, mjere, cijena, „Krenite od ove“
+- [X] T069 [P] [US7] `src/pages/[...jezik]/materijali.astro`: Prostor i Mreža; izbliza, na kuhinji, u ruci, dodavanje u kuhinju
+- [X] T070 [P] [US7] `src/pages/[...jezik]/kako-radimo.astro`
+- [X] T071 [US7] Tok u `testovi/sadrzaj.spec.ts`
 
 **Kontrolna tačka (Vladan):** svaka kuhinja posebno.
 

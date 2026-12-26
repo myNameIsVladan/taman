@@ -190,6 +190,10 @@
       flex-direction: column;
     }
   }
+  .poc #kako > .veza {
+    display: inline-block;
+    margin-top: 22px;
+  }
   @media (prefers-reduced-motion: reduce) {
     .poc .uvod {
       display: none;

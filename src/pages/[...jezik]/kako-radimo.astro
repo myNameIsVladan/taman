@@ -1,0 +1,31 @@
+---
+// Kako radimo: mjerenje, nacrt, izrada, montaža, i ko šta radi (FR-076).
+import Stranica from '../../izgled/Stranica.astro'
+import '../../izgled/stilovi/sadrzaj.css'
+import { put, putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const getStaticPaths = putanjeJezika
+const { j } = Astro.props
+const t = tekst(j)
+const T = t.kako
+---
+<Stranica {j} naslov={T.naslov} opis={T.opis} strana="kako-radimo">
+  <main id="sadrzaj" class="kako-s">
+    <div class="glava"><h1>{T.glava}</h1><p>{T.uvod}</p></div>
+    <div class="posao-z" aria-hidden="true"><span></span><b>{T.vi}</b><b>{T.mi}</b></div>
+    <ol class="posao">
+      {Object.values(T.koraci).map((k) => (
+        <li>
+          <div><h2>{k.ime}</h2><span>{k.traje}</span></div>
+          <p><b class="ko">{T.vi}: </b>{k.vi}</p>
+          <p><b class="ko">{T.mi}: </b>{k.mi}</p>
+        </li>
+      ))}
+    </ol>
+    <section class="pit">
+      <h2>{T.pitanja}</h2>
+      <div>{Object.values(T.odgovori).map((p) => <details><summary>{p.p}</summary><p>{p.o}</p></details>)}</div>
+    </section>
+    <p class="kako-d"><a class="dug" href={put(j, 'napravite')}>{t.meni.napravite}</a><a class="veza" href={put(j, 'koraci')}>{t.kuh.uKoracima}</a></p>
+  </main>
+</Stranica>

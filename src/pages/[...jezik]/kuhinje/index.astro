@@ -1,0 +1,83 @@
+---
+// Sve kuhinje u istoj razmjeri: širina slike je dužina zida (FR-070, FR-071, FR-073).
+import { kuhinje, NIVO_OD, type Nivo } from '../../../firma/kuhinje/index.ts'
+import Stranica from '../../../izgled/Stranica.astro'
+import '../../../izgled/stilovi/sadrzaj.css'
+import { cijena } from '../../../kuhinja/cijena.ts'
+import { OBLICI } from '../../../kuhinja/model.ts'
+import { brojevi } from '../../../tekst/brojevi.ts'
+import { put, putanjeJezika, tekst } from '../../../tekst/index.ts'
+import { popuni } from '../../../tekst/recenice.ts'
+
+export const getStaticPaths = putanjeJezika
+const { j } = Astro.props
+const t = tekst(j)
+const T = t.kuh
+const b = brojevi(j)
+
+const sve = kuhinje.map((k) => ({
+  ...k,
+  zid: k.kuhinja.nizovi.find((n) => n.mjesto === 0)?.duzina ?? 0,
+  oblik: k.kuhinja.oblik,
+  od: popuni(t.poc.od, { cijena: b.evra(cijena(k.kuhinja).od) }),
+}))
+const zidovi = sve.map((k) => k.zid)
+const [najkraci, najduzi] = [Math.min(...zidovi), Math.max(...zidovi)]
+const crte = Array.from({ length: 46 }, (_, i) => `M${i * 10},0V${i % 10 ? (i % 5 ? 7 : 12) : 20}`).join('')
+const filteri = [
+  { f: 'nivo', ime: T.nivo, od: (Object.keys(NIVO_OD) as Nivo[]).map((n) => ({ w: n as string, ime: T.nivoi[n] })) },
+  { f: 'oblik', ime: T.oblik, od: OBLICI.map((o) => ({ w: o as string, ime: t.oblici[o] })) },
+]
+---
+<Stranica {j} naslov={T.naslov} opis={T.opis} strana="kuhinje">
+  <main id="sadrzaj" class="osa-s" style={`--od:${najkraci / 100};--do:${najduzi / 100}`}>
+    <div class="glava"><h1>{T.glava}</h1><p>{T.uvod}</p></div>
+    <div class="filteri">
+      {filteri.map((g) => (
+        <div role="group" aria-label={g.ime}>
+          <span aria-hidden="true">{g.ime}</span>
+          <button type="button" data-f={g.f} data-w="" aria-pressed="true">{T.svi}</button>
+          {g.od.map((x) => <button type="button" data-f={g.f} data-w={x.w} aria-pressed="false">{x.ime}</button>)}
+        </div>
+      ))}
+    </div>
+    <div class="osa">
+      <div class="osa-l">
+        <svg class="len" viewBox="0 0 450 20" preserveAspectRatio="none" aria-hidden="true"><path d={crte} /></svg>
+        {[1, 2, 3, 4].map((n) => <span style={`--n:${n}`} aria-hidden="true">{n} m</span>)}
+        <input type="range" data-do min={najkraci} max={najduzi} step="5" value={najduzi} aria-label={T.najduzi} aria-valuetext={b.metar(najduzi)}>
+      </div>
+      <p class="osa-b"><b data-broj role="status">{popuni(T.broj, { n: sve.length, rijec: T.rijec.split('|')[2] })}</b><span>, {T.zidDo} <b data-duzina>{b.metar(najduzi)}</b></span></p>
+      <ul>
+        {sve.map((k, i) => (
+          <li data-stavka data-nivo={k.nivo} data-oblik={k.oblik} data-zid={k.zid} style={`--m:${k.zid / 100}`}>
+            <a href={put(j, `kuhinje/${k.id}`)}>
+              <img src={`/slike/sest/${k.id}.webp`} alt="" width={Math.round((k.zid + 15) * 3)} height="820" loading={i > 1 ? 'lazy' : undefined}>
+              <div>
+                <h2>{k.ime[j]}</h2>
+                <p>{k.opis[j]}</p>
+                <dl>
+                  <div><dt>{T.zid}</dt><dd>{b.metar(k.zid)}</dd></div>
+                  <div><dt>{T.oblik}</dt><dd>{t.oblici[k.oblik]}</dd></div>
+                  <div><dt>{T.nivo}</dt><dd>{T.nivoi[k.nivo]}</dd></div>
+                  <div><dt>{T.cijena}</dt><dd>{k.od}</dd></div>
+                </dl>
+                <small class="ogl">{T.ogledni}</small>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="prazno" data-prazno hidden>
+        <h2>{T.nijedna}</h2>
+        <p>{T.nijednaOpis}</p>
+        <button type="button" class="dug" data-sve>{T.sveSest}</button>
+        <a class="veza" href={put(j, 'koraci')}>{T.uKoracima}</a>
+      </div>
+    </div>
+    <p class="nap">{T.napomena}</p>
+  </main>
+  <script>
+    import '../../../ekrani/kuhinje.ts'
+  </script>
+</Stranica>

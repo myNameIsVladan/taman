@@ -1,0 +1,137 @@
+---
+// Katalog materijala: Prostor i Mreža, uzorak izbliza, na kuhinji i u ruci (FR-074, FR-075).
+import { materijali } from '../../firma/materijali.ts'
+import Stranica from '../../izgled/Stranica.astro'
+import '../../izgled/stilovi/sadrzaj.css'
+import { put, putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const getStaticPaths = putanjeJezika
+const { j } = Astro.props
+const t = tekst(j)
+const T = t.mat
+const ponuda = materijali.filter((m) => m.uPonudi)
+const ime = (id: string) => ponuda.find((m) => m.id === id)?.ime[j] ?? ''
+const cijene = { 1: T.povoljno, 2: T.srednje, 3: T.skuplje }
+const podaci = ponuda.map((m) => ({
+  id: m.id,
+  grupa: m.grupa,
+  ime: m.ime[j],
+  vrsta: m.vrsta[j],
+  opis: m.opis[j],
+  nivo: `${'€'.repeat(m.nivo)}, ${cijene[m.nivo]}`,
+}))
+/** Oznake na slikama; mjesto je u postocima širine i visine slike. */
+const slike: { src: string; oznake: [id: string, x: number, y: number][] }[] = [
+  {
+    src: 'blizu/orah',
+    oznake: [
+      ['kamen', 24, 52],
+      ['orah', 34, 88],
+      ['obloga-kamen', 74, 32],
+    ],
+  },
+  {
+    src: 'blizu/hrast',
+    oznake: [
+      ['travertin', 72, 72],
+      ['hrast', 18, 84],
+    ],
+  },
+  {
+    src: 'blizu/tamna',
+    oznake: [
+      ['tamni', 80, 75],
+      ['antracit', 15, 82],
+    ],
+  },
+  {
+    src: 'detalj/plava',
+    oznake: [
+      ['kamen', 12, 38],
+      ['plava', 78, 84],
+    ],
+  },
+  {
+    src: 'detalj/maslinasta',
+    oznake: [
+      ['plocice', 60, 40],
+      ['maslina', 12, 84],
+    ],
+  },
+  {
+    src: 'blizu/bijela',
+    oznake: [
+      ['dekor', 72, 76],
+      ['kreda', 38, 88],
+    ],
+  },
+  { src: 'materijali/kuhinja/pod-hrast', oznake: [['pod-hrast', 38, 88]] },
+  { src: 'materijali/kuhinja/pod-tamni', oznake: [['pod-tamni', 38, 88]] },
+  { src: 'materijali/kuhinja/zid-pijesak', oznake: [['zid-pijesak', 6, 40]] },
+].map((s) => ({ ...s, oznake: (s.oznake as [string, number, number][]).filter(([id]) => ime(id)) }))
+const grupe = ['boja', 'ploca', 'obloga', 'pod', 'zid'] as const
+---
+<Stranica {j} naslov={T.naslov} opis={T.opis} strana="materijali">
+  <main id="sadrzaj" class="mat">
+    <div class="glava">
+      <h1>{T.naslov}</h1>
+      <p>{T.uvod}</p>
+      <div class="par" role="group" aria-label={T.prikaz}>
+        <button type="button" data-prikaz="prostor" aria-pressed="true">{T.prostor}</button>
+        <button type="button" data-prikaz="mreza" aria-pressed="false">{T.mreza}</button>
+      </div>
+    </div>
+    <div class="prostor" data-pogled="prostor">
+      {slike.map((s, i) => (
+        <figure>
+          <img src={`/slike/${s.src}.webp`} alt={s.oznake.map(([id]) => ime(id)).join(', ')} width={i < 6 ? 1600 : 1200} height={i < 6 ? 1100 : 900} loading={i > 1 ? 'lazy' : undefined}>
+          {s.oznake.map(([id, x, y]) => (
+            <button type="button" class:list={['ozn', x > 60 && 'desno']} data-m={id} aria-haspopup="dialog" style={`left:${x}%;top:${y}%`}><i></i><span>{ime(id)}</span></button>
+          ))}
+        </figure>
+      ))}
+    </div>
+    <div class="legenda" data-pogled="mreza" hidden>
+      <div class="filteri">
+        <div role="group" aria-label={T.grupa}>
+          <button type="button" data-grupa="" aria-pressed="true">{T.sve}</button>
+          {grupe.map((g) => <button type="button" data-grupa={g} aria-pressed="false">{T.grupe[g]}</button>)}
+        </div>
+      </div>
+      <ul>
+        {podaci.map((m) => (
+          <li data-m-grupa={m.grupa}>
+            <button type="button" data-m={m.id} aria-haspopup="dialog">
+              <img src={`/slike/materijali/izbliza/${m.id}.webp`} alt="" width="820" height="1100" loading="lazy">
+              <span><b>{m.ime}</b><span>{m.grupa === 'obloga' ? `${T.grupe.obloga}, ${m.vrsta}` : m.vrsta}</span></span>
+              <span><span aria-hidden="true">{m.nivo.split(',')[0]}</span><span class="skriv"> {m.nivo.split(', ')[1]}</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p class="nap">{T.napomena}</p>
+
+    <dialog id="uzorak" aria-labelledby="uz-ime" data-podaci={JSON.stringify(podaci)}>
+      <div class="uz-sl">
+        <img data-kadar="izbliza" class="da" alt=""><img data-kadar="kuhinja" alt=""><img data-kadar="ruka" alt="">
+        <div class="kako" role="group" aria-label={T.kakoGledate}>
+          <button type="button" data-kako="izbliza" aria-pressed="true">{T.izbliza}</button>
+          <button type="button" data-kako="kuhinja" aria-pressed="false">{T.naKuhinji}</button>
+          <button type="button" data-kako="ruka" aria-pressed="false">{T.uRuci}</button>
+        </div>
+      </div>
+      <div class="uz-t">
+        <button type="button" class="veza" data-zatvori>{t.meni.zatvorite}</button>
+        <h2 id="uz-ime"></h2>
+        <p data-opis></p>
+        <dl class="red"><div><dt>{T.vrsta}</dt><dd data-vrsta></dd></div><div><dt>{T.nivo}</dt><dd data-nivo></dd></div></dl>
+        <a class="dug" data-dodaj href={put(j, 'napravite')}>{T.dodajte}</a>
+        <p class="uz-na" data-na></p>
+      </div>
+    </dialog>
+  </main>
+  <script>
+    import '../../ekrani/materijali.ts'
+  </script>
+</Stranica>

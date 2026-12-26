@@ -140,6 +140,7 @@ const koraci = [
 
       <article class="ulaz" id="kuhinje">
         <div class="opis sirok"><h3>{T.gotova}</h3><p>{T.gotovaOpis}</p>
+          <a class="veza" href={put(j, 'kuhinje')}>{T.sveKuhinje}</a>
           <label class="b-red" for="budzet"><span>{T.budzet}</span><input id="budzet" type="text" data-budzet inputmode="numeric" maxlength="10" autocomplete="off" placeholder="5.000"><i>€</i></label>
           <p class="skriv" role="status" data-budzet-glas></p>
         </div>
@@ -194,6 +195,7 @@ const koraci = [
     <section class="koraci" id="kako">
       <h2>{T.kako}</h2>
       <ol>{koraci.map(([ime, opis]) => <li><h3>{ime}</h3><p>{opis}</p></li>)}</ol>
+      <a class="veza" href={put(j, 'kako-radimo')}>{T.koSta}</a>
     </section>
   </main>
   <script>
