@@ -174,8 +174,8 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 
 ## Faza 9: Objava
 - [ ] T090 `objava/Dockerfile`, `docker-compose.yml`, provjera rada; kontejner prvo lokalno, do 256 MB → provjera: AI brojač preživi ponovno pokretanje
-- [ ] T091 `objava/caddy-blok.txt` i `objavi.sh`, sa kopijom starog fajla i povratkom
-- [ ] T092 Objava na `taman.vladandjurovic.com`, **tek na Vladanovo „da“** za DNS, Caddy i kontejner; odmah poslije provjera ostalih sajtova na serveru
+- [X] T091 `objava/caddy-blok.txt` i `objavi.sh`, sa kopijom starog fajla i povratkom
+- [X] T092 Objava na `taman.vladandjurovic.com`, **tek na Vladanovo „da“** za DNS, Caddy i kontejner; odmah poslije provjera ostalih sajtova na serveru
 
 ---
 ## Zavisnosti i redoslijed
