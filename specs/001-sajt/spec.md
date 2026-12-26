@@ -214,7 +214,7 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 - **FR-060**: Korisnik MORA moći da preuzme PDF sa slikom, 3D pogledom sa mjerama, tlocrtom, izgledom svakog zida, spiskom elemenata i cijenom.
 - **FR-061**: Mjere, spisak i cijena u PDF-u MORAJU biti isti kao na ekranu, uz napomenu da nacrt nije za izradu bez mjerenja na licu mjesta.
 - **FR-067**: Nacrt za kupca MORA imati oznaku svakog elementa, širine donjih i visećih, visine, način otvaranja i otvore u zidu. *(Dodato 26. 12. 2026.)*
-- **FR-068**: Mora postojati i nacrt za majstora, u milimetrima: tlocrt sa kotama, svaki zid sa frontovima i bez njih, presjek, svaki element posebno, radna ploča sa izrezima, krojna lista, frontovi, okov i priključci. Način izrade (debljine, zazori, okov) je podešavanje firme, i piše da ga majstor potvrđuje. *(Dodato 26. 12. 2026.)*
+- **FR-068**: Mora postojati i nacrt za majstora, u milimetrima: tlocrt sa kotama, svaki zid sa frontovima i bez njih, presjek, svaki element posebno, radna ploča sa izrezima, krojna lista, frontovi, okov i priključci. Način izrade (debljine, zazori, okov) je podešavanje firme, i piše da ga majstor potvrđuje. Nacrt za majstora vidi i preuzima i kupac (odluka vlasnika, 26. 12. 2026.). *(Dodato 26. 12. 2026.)*
 - **FR-062**: Svaka kuhinja MORA moći da se otvori na drugom uređaju preko linka ili koda, bez naloga. Link ne sadrži lične podatke.
 - **FR-063**: Korisnik MORA moći da uporedi dvije kuhinje i vidi razlike u izboru i cijeni.
 - **FR-064**: Sajt MORA na istom uređaju zapamtiti posljednju kuhinju i ponuditi nastavak.
