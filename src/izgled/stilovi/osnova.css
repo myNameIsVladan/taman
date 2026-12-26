@@ -276,6 +276,13 @@ canvas {
   fill: none;
   stroke-dasharray: 3 3;
 }
+.el.otvoreno {
+  fill: var(--papir);
+}
+.polica {
+  stroke: var(--slovo);
+  stroke-width: 1.2;
+}
 .ploca {
   fill: var(--slovo);
 }

@@ -34,17 +34,19 @@ describe('listovi nacrta', () => {
       const c = b.raspon(cijena(k))
       expect(s[0], c).toContain(c)
       expect(s.at(-1), c).toContain(c)
-      // svaki zid na svom listu: dužina, i širine čiji je zbir ta dužina
+      // svaki zid na svom listu: ukupna dužina i širina svakog elementa stoje na linijama mjera, u centimetrima
       for (const [i, z] of k.nizovi.entries()) {
-        const list = L[2 + i]?.svg ?? ''
-        expect(s[2 + i]).toContain(b.metar(z.duzina))
-        const sirine = natpisi(list).filter((x) => /class="sir"/.test(x.o))
-        const uske = z.donji.filter((e) => !sirine.some((x) => x.s === String(e.sirina)))
-        // bez broja ostaju samo popune preuske da se broj pročita
-        expect(uske.every((e) => e.sirina < 15)).toBe(true)
-        expect(sirine.reduce((a, x) => a + Number(x.s), 0)).toBe(
-          z.donji.filter((e) => !uske.includes(e)).reduce((a, e) => a + e.sirina, 0),
-        )
+        expect(s[2 + i]?.some((x) => x.endsWith(b.metar(z.duzina)))).toBe(true)
+        const kote = natpisi(L[2 + i]?.svg ?? '')
+          .filter((x) => /class="kot"/.test(x.o))
+          .map((x) => x.s)
+        for (const e of z.donji) {
+          const q = kote.indexOf(String(e.sirina))
+          expect(q, `${n}: ${e.vrsta} ${e.sirina}`).toBeGreaterThanOrEqual(0)
+          kote.splice(q, 1)
+        }
+        // bočni zid koji kreće iz ugaonog elementa ima u dužini i njegovih 90 cm
+        expect(kote.some((x) => x === String(z.duzina) || x === String(z.duzina + 90))).toBe(true)
       }
       // spisak: isti redovi, istim redom, i kad pređe na novi stupac ili list
       const redovi = spisak(k).map((x) => [

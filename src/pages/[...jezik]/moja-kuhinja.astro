@@ -28,6 +28,7 @@ const T = t.moja
       <button class="dug" type="button" data-pdf>{T.preuzmite}</button>
       <p class="mo-pdf" role="status" data-pdf-stanje></p>
       <a class="veza" data-na="nacrt" href={put(j, 'nacrt')}>{T.pogledajte}</a>
+      <a class="veza" data-na="nacrt" data-za="majstor" href={`${put(j, 'nacrt')}#za=majstor`}>{t.izr.naslov}</a>
       <a class="veza" data-na="napravite" href={put(j, 'napravite')}>{T.mijenjajte}</a>
       <a class="veza" data-na="uporedi" href={put(j, 'uporedi')}>{T.uporedite}</a>
       <div class="link">

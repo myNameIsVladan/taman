@@ -12,8 +12,16 @@ export type Rub = { x: number; y: number; sx: number; sy: number }
 export const BEZ_RUBA: Rub = { x: 0, y: 0, sx: 1, sy: 1 }
 
 /** Isto mjesto kao za cijelu kuhinju, ali bliže: izabrani element i oko tri metra niza oko njega. */
-export function uzElement(cijela: Mjesto, o: Okvir, el: number, aspekt: number, rub: Rub, vrh: number): Mjesto | null {
-  const e = o.donji.find((x) => x.i === el)
+export function uzElement(
+  cijela: Mjesto,
+  o: Okvir,
+  el: number,
+  gore: boolean,
+  aspekt: number,
+  rub: Rub,
+  vrh: number,
+): Mjesto | null {
+  const e = (gore ? o.gornji : o.donji).find((x) => x.i === el)
   if (!e) return null
   const pola = Math.min(3, o.duzina) / 2
   const u = Math.min(o.duzina - pola, Math.max(pola, (e.a + e.b) / 2))

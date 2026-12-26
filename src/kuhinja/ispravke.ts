@@ -5,7 +5,6 @@ import {
   DUBINA,
   DUBINA_OSTRVA,
   duzinaZida,
-  jePloca,
   jeVisok,
   type Kuhinja,
   type Mjesto,
@@ -197,9 +196,13 @@ export function ispravi(k: Kuhinja, u: Upozorenje): Ispravka | null {
     if (!n) continue
     for (const d of male(n)) probaj(n, d)
     // složen iznova smije samo ako ništa iz niza ne nestaje
-    const broj = (d: Donji[]) =>
-      d.filter((e) => jePloca(e.vrsta) || jeVisok(e.vrsta) || e.vrsta === 'masina' || e.vrsta === 'sudopera').length
-    for (const d of presloziNiz(k, n, 24)) if (broj(d) === broj(n.donji)) probaj(n, d)
+    const stalni = (d: Donji[]) =>
+      d
+        .filter((e) => e.vrsta !== 'ladice' && e.vrsta !== 'vrata' && e.vrsta !== 'popuna')
+        .map((e) => e.vrsta)
+        .sort()
+        .join()
+    for (const d of presloziNiz(k, n, 24)) if (stalni(d) === stalni(n.donji)) probaj(n, d)
   }
   return (naj as { r: Ispravka } | null)?.r ?? null
 }

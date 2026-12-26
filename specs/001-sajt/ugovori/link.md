@@ -17,3 +17,10 @@
 | mjere van granica | ne otvara se, ista poruka kao za oštećen zapis |
 
 Stara verzija zapisa se i dalje čita. Test čuva po jedan primjer svake verzije.
+
+| Verzija | Razlika |
+|---|---|
+| 1 | vrsta donjeg elementa u 4 bita |
+| 2 (od 26. 12. 2026.) | vrsta donjeg elementa u 5 bita, zbog novih elemenata; ostalo isto |
+
+Redoslijed vrsta u `DONJI` i `GORNJI` je dio zapisa: nove se dodaju samo na kraj.

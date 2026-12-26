@@ -35,7 +35,15 @@ const ELEMENTI = [
   'viseci-ugaoni',
   'ostrvo',
   'popuna',
+  'flase',
+  'otpad',
+  'police',
+  'ladica-vrata',
+  'tri-ladice',
+  'police-gore',
+  'podizna',
 ]
+const MEHANIZMI = ['flase', 'otpad', 'izvlacna', 'podizna']
 
 /** Spisak svega što nedostaje ili nije ispravno, riječima. Prazan spisak znači da je podešavanje spremno. */
 export function provjeri(p: Podesavanje): string[] {
@@ -77,6 +85,7 @@ export function provjeri(p: Podesavanje): string[] {
     for (const x of p.oprema[g].filter((x) => x.uPonudi)) cijena(g, c[g], x.id, x.ime.me)
   }
   for (const e of ELEMENTI) cijena('elementi', c.elementi, e, e)
+  for (const e of MEHANIZMI) cijena('mehanizam', c.mehanizam, e, e)
   for (const k of p.oprema.klase)
     for (const u of p.oprema.uredjaji)
       cijena(`uredjaji.${k.id}`, c.uredjaji[k.id] ?? {}, u.id, `${u.ime.me}, ${k.ime.me.toLowerCase()} klasa`)

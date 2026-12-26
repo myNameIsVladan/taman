@@ -54,6 +54,8 @@ export const oblikCjenovnika = z.object({
   rucka: z.record(z.string(), cijena),
   /** Po komadu. */
   ladica: pozitivna,
+  /** Izvlačni i podizni mehanizmi, po komadu i vrsti elementa. */
+  mehanizam: z.record(z.string(), pozitivna),
   sudopera: z.record(z.string(), cijena),
   slavina: z.record(z.string(), cijena),
   led: cijena,

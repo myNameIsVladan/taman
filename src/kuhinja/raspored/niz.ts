@@ -84,6 +84,8 @@ const napravi = (g: number, uzUgao: boolean): Popuna => {
 const tabela = [false, true].map((u) => Array.from({ length: 601 }, (_, g) => napravi(g, u))) as [Popuna[], Popuna[]]
 const popuni = (g: number, uzUgao = false) => tabela[uzUgao ? 1 : 0][g] as Popuna
 
+/** Uže od ovoga nema svoj viseći element. */
+const USKO = 20
 const uglovni = (k: Kraj) => k === 'ugao' || k === 'uzUgao'
 const SUDOPERE = [80, 60, 90]
 
@@ -267,16 +269,54 @@ export function gornjiZa(
       }
     } else if (e.vrsta === 'popuna') stavi('popuna', e.sirina)
     else if (jePloca(e.vrsta) && napa) {
-      const n = e.sirina === 90 ? 90 : 60
-      const uz = (e.sirina - n) / 2
+      const n = e.sirina >= 90 ? 90 : 60
+      const uz = Math.floor((e.sirina - n) / 2)
       stavi('popuna', uz)
       stavi('napa', n)
-      stavi('popuna', uz)
-    } else {
-      const s = [...SIRINE].reverse().find((x) => x <= e.sirina) ?? 0
-      stavi('viseci', s)
-      stavi('popuna', e.sirina - s)
+      stavi('popuna', e.sirina - n - uz)
+    } else stavi('viseci', e.sirina)
+  }
+  return bezUskih(r)
+}
+/** Iznad uljarnika nema posebnog uskog elementa: prvi susjed je za toliko širi, a kad ga nema, tu je otvorena polica. */
+function bezUskih(g: Gornji[]): Gornji[] {
+  const r = g.map((e) => ({ ...e }))
+  for (let i = 0; i < r.length; i++) {
+    const e = r[i] as Gornji
+    if (e.vrsta !== 'viseci' || e.sirina >= USKO) continue
+    const s = [i - 1, i + 1]
+      .filter((j) => r[j]?.vrsta === 'viseci' && (r[j] as Gornji).sirina + e.sirina <= 100)
+      .sort((a, b) => (r[a] as Gornji).sirina - (r[b] as Gornji).sirina)[0]
+    if (s === undefined) e.vrsta = 'police-gore'
+    else {
+      ;(r[s] as Gornji).sirina += e.sirina
+      r.splice(i--, 1)
     }
   }
   return r
+}
+
+/** Da li viseći koje je kupac sam uredio i dalje staju: ne preko prozora i visokih, a napa iznad ploče. */
+export function gornjiStaju(
+  k: Pick<Kuhinja, 'otvori'>,
+  niz: Pick<Niz, 'mjesto' | 'pocetak' | 'donji'>,
+  gornji: readonly Gornji[],
+): boolean {
+  if (niz.mjesto === 'ostrvo') return !gornji.length
+  const dolje = polozaji(niz, niz.donji)
+  const zauzeto: [number, number][] = [
+    ...prozoriNiza(k, niz.mjesto),
+    ...dolje.filter((e) => jeVisok(e.vrsta)).map((e): [number, number] => [e.od, e.do]),
+  ]
+  const gore = polozaji(niz, gornji)
+  const kraj = gore.at(-1)?.do ?? niz.pocetak
+  if (kraj !== (dolje.at(-1)?.do ?? niz.pocetak)) return false
+  return gore.every((e) => {
+    if (e.vrsta === 'praznina') return e.sirina > 0
+    if (zauzeto.some(([a, b]) => preklapa(e.od, e.do, a, b))) return false
+    const ispod = dolje.find((d) => (e.od + e.do) / 2 >= d.od && (e.od + e.do) / 2 < d.do)
+    if (e.vrsta === 'napa') return !!ispod && jePloca(ispod.vrsta) && Math.abs(ispod.od + ispod.do - e.od - e.do) <= 6
+    if (e.vrsta === 'ugaoni') return ispod?.vrsta === 'ugaoni' && ispod.od === e.od
+    return true
+  })
 }

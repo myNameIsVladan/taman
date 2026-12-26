@@ -107,11 +107,47 @@
   /* izabrani element */
   #alat {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     width: max-content;
     max-width: 100%;
     z-index: 3;
   }
+  .alat-mjera {
+    grid-area: 1 / 2;
+    display: flex;
+    border-left: 1px solid var(--crta);
+    border-bottom: 1px solid var(--crta);
+  }
+  #alat .alat-mjera button {
+    width: 44px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+  }
+  #alat .alat-mjera button:last-child {
+    border-right: 0;
+  }
+  .alat-mjera label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 10px 0 6px;
+    border-right: 1px solid var(--crta);
+  }
+  .alat-mjera input {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    text-align: right;
+  }
+  .alat-mjera label span {
+    color: var(--tiho);
+  }
   .alat-ime {
+    grid-area: 1 / 1;
     display: flex;
     align-items: baseline;
     gap: 12px;
@@ -124,6 +160,7 @@
     color: var(--tiho);
   }
   .alat-red {
+    grid-column: 1 / -1;
     display: flex;
   }
   #alat [data-radi="gotovo"] {
@@ -137,6 +174,7 @@
     font-weight: 600;
   }
   #alat-izbor {
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     border-top: 1px solid var(--crta);
@@ -315,7 +353,7 @@
       display: none;
     }
     .alat-ime {
-      grid-area: 2 / 1 / 3 / 5;
+      grid-area: 2 / 1 / 3 / 3;
       flex-wrap: wrap;
       align-content: center;
       gap: 0 12px;
@@ -324,6 +362,17 @@
     }
     #alat .alat-ime b {
       width: auto;
+    }
+    .alat-mjera {
+      grid-area: 2 / 3 / 3 / 5;
+      justify-self: end;
+      border-bottom: 0;
+    }
+    .alat-mjera label span {
+      display: none;
+    }
+    .alat-mjera label {
+      padding: 0 6px 0 0;
     }
     .alat-red {
       display: contents;
@@ -341,6 +390,11 @@
     #alat-izbor {
       grid-area: 1 / 1 / 2 / -1;
       max-width: none;
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(2, 44px);
+      justify-content: start;
+      overflow-x: auto;
       border-top: 0;
       border-bottom: 1px solid var(--crta);
     }

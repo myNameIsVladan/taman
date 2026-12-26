@@ -1,4 +1,5 @@
 // Od kuhinje (centimetri) do prostora za 3D (metri): soba, okviri nizova, kutije koje zaklanjaju svjetlo i pravac sunca.
+import { frontoviDonjeg, frontoviGornjeg, type Uslovi } from '../kuhinja/fronte.ts'
 import { DUBINA_OSTRVA, jeVisok, type Kuhinja, type Niz, polozaji, UGAO, VISECI } from '../kuhinja/model.ts'
 import type { Otvor, Soba, Sunce, Vektor, Zid as ZidSobe } from './svjetlo.ts'
 
@@ -159,4 +160,68 @@ export function sunceZa(soba: Soba, jacina: number, boja: Vektor): Sunce & { uga
   const l = Math.hypot(x, 0.46, z)
   const ka: Vektor = [-x / l, 0.46 / l, -z / l]
   return { ka, jacina: [jacina * boja[0], jacina * boja[1], jacina * boja[2]], ugao: Math.atan2(ka[2], ka[0]) }
+}
+
+type Uglovi = Pick<Okvir, 'donji' | 'gornji' | 'duzina' | 'ugao'>
+/** Na kojoj su strani šarke jednih vrata: dalje od ugla i od zida uz koji element stoji. */
+export function uslovi(k: Kuhinja, o: Uglovi, e: { a: number; b: number; vrsta: string }, gore: boolean): Uslovi {
+  const red: { a: number; b: number }[] = gore ? o.gornji : o.donji
+  const sredina = (e.a + e.b) / 2 <= o.duzina / 2
+  const i = red.findIndex((x) => x.a === e.a)
+  const niski = o.ugao === 'desno' ? true : o.ugao === 'lijevo' ? false : sredina
+  return {
+    vrh: Math.round(vrhKuhinje(k.prostor.visina) * 1000),
+    sarkaLijevo: gore ? sredina : jeVisok(e.vrsta) ? (i === 0 ? true : i === red.length - 1 ? false : niski) : niski,
+    keramicka: k.izbor.sudopera === 'keramicka',
+    ugaoDesno: i > 0 && i === red.length - 1,
+  }
+}
+export const frontoviNiza = (k: Kuhinja, o: Uglovi) => ({
+  donji: o.donji.map((e) => frontoviDonjeg(e.vrsta, e.sirina, uslovi(k, o, e, false))),
+  gornji: o.gornji.map((e) => frontoviGornjeg(e.vrsta, e.sirina, uslovi(k, o, e, true))),
+})
+
+/** Neprekidni dijelovi radne ploče, i da li im je koji kraj slobodan (tada dobija bočnu ploču). */
+export type DioPloce = { a: number; b: number; lijevo: boolean; desno: boolean; od: number; do: number }
+export function dijeloviPloce(k: Kuhinja, o: Okvir): DioPloce[] {
+  const spojeni: [number, number][] = []
+  for (const e of o.donji) {
+    if (e.vrsta === 'praznina' || jeVisok(e.vrsta)) continue
+    const z = spojeni[spojeni.length - 1]
+    if (z && Math.abs(z[1] - e.a) < 1e-4) z[1] = e.b
+    else spojeni.push([e.a, e.b])
+  }
+  return spojeni.map(([d0, d1]) => {
+    let [a, b] = [d0, d1]
+    const [lijevo, desno] = [slobodanKraj(k, o, a, true), slobodanKraj(k, o, b, false)]
+    if (o.ugao === 'lijevo' && a < 0.91) a = DUB
+    if (o.ugao === 'desno' && b > o.duzina - 0.91) b = o.duzina - DUB
+    // glavni niz ide do zida, a bočni počinje na ivici njegove ploče
+    return {
+      a,
+      b,
+      lijevo,
+      desno,
+      od: o.ugao === 'lijevo' && a === DUB ? PLOCA_D : a - (lijevo ? PREKO : 0),
+      do: o.ugao === 'desno' && b === o.duzina - DUB ? o.duzina - PLOCA_D : b + (desno ? PREKO : 0),
+    }
+  })
+}
+/** Dubina ploče i koliko prelazi preko slobodnog kraja. */
+export const PLOCA_D = 0.622
+const PREKO = 0.021
+export const naZiduKraj = (o: Okvir, x: number) =>
+  Math.abs(x - (o.ugao === 'lijevo' ? 0.9 : 0)) < 1e-3 ||
+  Math.abs(x - (o.ugao === 'desno' ? o.duzina - 0.9 : o.duzina)) < 1e-3
+export function slobodanKraj(k: Kuhinja, o: Okvir, x: number, lijevo: boolean) {
+  if (o.ostrvo) return true
+  if (o.donji.some((e) => jeVisok(e.vrsta) && (Math.abs(e.a - x) < 1e-3 || Math.abs(e.b - x) < 1e-3))) return false
+  if (o.ugao && naZiduKraj(o, x) && lijevo === (o.ugao === 'lijevo')) return false
+  const kraj = lijevo ? x < 1e-3 : x > o.duzina - 1e-3
+  if (!kraj) return true
+  // kraj niza je slobodan samo kad nije uz bočni zid
+  const s = o.o[0] + o.x[0] * x
+  const z = o.o[2] + o.x[2] * x
+  const [W, D] = [k.prostor.sirina / 100, k.prostor.dubina / 100]
+  return Math.abs(o.x[0]) > 0.5 ? s > 0.01 && s < W - 0.01 : z > 0.01 && z < D - 0.01
 }

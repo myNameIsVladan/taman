@@ -2,32 +2,24 @@
 import { PerspectiveCamera, Vector3 } from 'three'
 import { pogledi } from '../3d/kamera.ts'
 import { DUB, OSTRVO_IZA, okviri, PLOCA_V, uSobu, vrhKuhinje } from '../3d/prostor.ts'
-import { firma } from '../firma/firma.ts'
 import type { Kuhinja } from '../kuhinja/model.ts'
+import { spisak } from '../kuhinja/spisak.ts'
 import { brojevi } from '../tekst/brojevi.ts'
 import { type Jezik, tekst } from '../tekst/index.ts'
 import { popuni } from '../tekst/recenice.ts'
+import { crtajDetalj } from './detalj.ts'
+import { izracunaj } from './izrada.ts'
+import { DNO, desno, LIST_H, LIST_W, type List, lijevo, RUB, SIRINA, saZaglavljem, u, VRH } from './list.ts'
 import { type Red, sadrzaj } from './sadrzaj.ts'
 import { linija, natpis, oznaka } from './svg.ts'
 import { crtajTlocrt } from './tlocrt.ts'
 import { crtajZid } from './zid.ts'
 
-/** A4 položeno; četiri jedinice su jedan milimetar. */
-export const LIST_W = 1188
-export const LIST_H = 840
-const RUB = 48
-const SIRINA = LIST_W - 2 * RUB
-const VRH = 106
-const DNO = 792
 /** Odnos strana slike koja ide na prva dva lista. */
 export const SLIKA = { w: 1600, h: 900 }
 
-export type List = { opis: string; svg: string }
 type Ulaz = { j: Jezik; datum: string /** JPEG kao data: adresa; bez 3D-a je nema. */; slika: string | null }
 
-const lijevo = { 'text-anchor': 'start' }
-const desno = { 'text-anchor': 'end' }
-const u = (x: number, y: number, s: string) => oznaka('g', { transform: `translate(${x} ${y})` }, s)
 const slika = (href: string, x: number, y: number, w: number) =>
   oznaka('image', { href, x, y, width: w, height: (w * SLIKA.h) / SLIKA.w })
 
@@ -130,17 +122,19 @@ export function listovi(k: Kuhinja, o: Ulaz): List[] {
       natpis(RUB, DNO, N.napomena, 'tiho', lijevo),
   })
 
-  // po jedan list za svaki zid
-  for (const n of s.nizovi)
-    r.push({
-      naslov: n.naslov,
-      svg:
-        u(
-          RUB,
-          n.mjesto === 'ostrvo' ? VRH + 70 : VRH,
-          crtajZid(k, n.mjesto, { w: SIRINA, h: n.mjesto === 'ostrvo' ? 480 : 640, kote: true, metar: b.metar }).svg,
-        ) + natpis(RUB, DNO, `${N.cm} ${N.napomena}`, 'tiho', lijevo),
-    })
+  // po jedan list za svaki zid: oznake, sve širine i visine, i kako se šta otvara
+  const X = izracunaj(k)
+  const O = okviri(k)
+  for (const n of s.nizovi) {
+    const okv = O.find((q) => q.niz.mjesto === n.mjesto)
+    if (okv)
+      r.push({
+        naslov: n.naslov,
+        svg:
+          u(RUB, VRH - 4, crtajDetalj(k, okv, X, { w: SIRINA, h: 660, mm: false })) +
+          natpis(RUB, DNO, `${N.cm} ${N.napomena}`, 'tiho', lijevo),
+      })
+  }
 
   // posljednji: spisak u stupcima, pa izbor i cijena; kad ne stane, dodaje se list
   const SW = (SIRINA - 56) / 2
@@ -155,22 +149,31 @@ export function listovi(k: Kuhinja, o: Ulaz): List[] {
     y += visina
   }
   const V = 25
+  const OZN = 236
   const treba = (visina: number) => {
     if (y + visina > DNO - 30) novi()
   }
-  for (const z of s.spisak) {
+  const zaRed = (niz: number, i: number) => {
+    const q = spisak(k).filter((e) => e.mjesto === k.nizovi[niz]?.mjesto)[i]
+    const o = X.pozicije
+      .filter((p) => p.mjesto === q?.mjesto && p.gore === q.gore && p.vrsta === q.vrsta && p.sirina === q.sirina * 10)
+      .map((p) => p.oznaka)
+    return o.length > 5 ? `${o.slice(0, 4).join(', ')} +${o.length - 4}` : o.join(', ')
+  }
+  for (const [niz, z] of s.spisak.entries()) {
     treba(34 + 3 * V)
     const glava = (naslov: string) => {
       stavi(natpis(0, y, naslov, 'naslov', lijevo), 32)
       stavi(
         natpis(0, y, t.konf.vrsta, 'tiho', lijevo) +
+          natpis(OZN, y, N.oznaka, 'tiho', lijevo) +
           natpis(SW - 90, y, t.konf.sirina, 'tiho', desno) +
           natpis(SW, y, t.konf.komada, 'tiho', desno),
         V,
       )
     }
     glava(z.naslov)
-    for (const [ime, sirina, komada] of z.redovi) {
+    for (const [i, [ime, sirina, komada]] of z.redovi.entries()) {
       if (y + V > DNO - 30) {
         novi()
         glava(z.naslov)
@@ -179,7 +182,8 @@ export function listovi(k: Kuhinja, o: Ulaz): List[] {
         linija(0, y - 18, SW, y - 18, 'crta') +
           natpis(0, y, ime, 'obicno', lijevo) +
           natpis(SW - 90, y, sirina, 'jako', desno) +
-          natpis(SW, y, komada, 'jako', desno),
+          natpis(SW, y, komada, 'jako', desno) +
+          natpis(OZN, y, zaRed(niz, i), 'tiho', lijevo),
         V,
       )
     }
@@ -199,13 +203,6 @@ export function listovi(k: Kuhinja, o: Ulaz): List[] {
       svg: u(RUB, 0, stupci[i] ?? '') + u(RUB + SW + 56, 0, stupci[i + 1] ?? ''),
     })
 
-  return r.map((l, i) => ({
-    opis: popuni(N.strana, { i: i + 1, n: r.length, naslov: l.naslov }),
-    svg:
-      natpis(RUB, 76, firma.ime, 'znak', lijevo) +
-      natpis(LIST_W / 2, 76, l.naslov, 'obicno') +
-      natpis(LIST_W - RUB, 76, `${i + 1} / ${r.length}`, 'tiho', desno) +
-      linija(RUB, 88, LIST_W - RUB, 88, 'glavna') +
-      l.svg,
-  }))
+  return saZaglavljem(r, o.j)
 }
+export { LIST_H, LIST_W }

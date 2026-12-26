@@ -370,11 +370,11 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
   } | null = null
   let rub: Rub = BEZ_RUBA
   /** Element koji se uređuje na telefonu; dok je izabran, „cijela“ znači kadar oko njega. */
-  let uz: { niz: number; el: number } | null = null
+  let uz: { niz: number; el: number; gore: boolean } | null = null
   const kadar = (n: Pogled): Mjesto => {
     const okv = uz && n === 'cijela' ? O[uz.niz] : undefined
     const a = (platno.clientWidth || 16) / (platno.clientHeight || 9)
-    return (okv && uz && uzElement(P.cijela, okv, uz.el, a, rub, vrhKuhinje(k.prostor.visina))) || P[n]
+    return (okv && uz && uzElement(P.cijela, okv, uz.el, uz.gore, a, rub, vrhKuhinje(k.prostor.visina))) || P[n]
   }
   const ogranici = () => {
     const s = sada === 'cijela' ? P.siri : 1.3
@@ -746,8 +746,8 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     postavi,
     idi,
     /** Približi element niza koji se uređuje, ili se vrati na cijelu kuhinju. */
-    uz(g: { niz: number; el: number } | null) {
-      if (hod || (!g && !uz) || (g && uz && g.niz === uz.niz && g.el === uz.el && !let_)) return
+    uz(g: { niz: number; el: number; gore: boolean } | null) {
+      if (hod || (!g && !uz) || (g && uz && g.niz === uz.niz && g.el === uz.el && g.gore === uz.gore && !let_)) return
       uz = g
       izmjeri()
       idi('cijela', 0.6)

@@ -1,17 +1,30 @@
 // Elementi jednog niza u njegovim mjerama: x nadesno, y uvis, z ka sobi. Sve što se otvara je zasebna pokretna grupa.
 
 import * as THREE from 'three'
+import { type Front, frontoviDonjeg, frontoviGornjeg, policeDonjeg, policeGornjeg } from '../kuhinja/fronte.ts'
 import { redLadica } from '../kuhinja/ladice.ts'
 import { jePloca, jeVisok, type Kuhinja } from '../kuhinja/model.ts'
 import { kv, type Uv } from './geometrija.ts'
 import type { Materijali } from './materijali.ts'
 import { naPolici, posudje, sudoperaISlavina, ukrasi } from './oprema.ts'
-import { DUB, DUB_G, LIN, type Okvir, OSTRVO_IZA, vrhKuhinje } from './prostor.ts'
+import {
+  DUB,
+  DUB_G,
+  dijeloviPloce,
+  LIN,
+  naZiduKraj,
+  type Okvir,
+  OSTRVO_IZA,
+  PLOCA_D,
+  uslovi,
+  vrhKuhinje,
+} from './prostor.ts'
+import { kante, korpa, naOtvorenoj } from './unutra.ts'
 import { napa, plocaZaKuvanje, rerna } from './uredjaji.ts'
 
 export type Pokretno = {
   pokretno: true
-  vrsta: 'ladica' | 'krilo' | 'poklopac'
+  vrsta: 'ladica' | 'krilo' | 'poklopac' | 'podizno'
   /** Smjer krila: 1 kad je šarka lijevo. */
   smjer: number
   t: number
@@ -40,6 +53,7 @@ export type Gradnja = {
 }
 
 const F = 0.003
+const uM = (mm: number[]) => mm.map((y) => y / 1000)
 const D0 = 0.095
 const D1 = 0.862
 export const uvDrvo =
@@ -192,7 +206,7 @@ function vrata(
   gore: boolean,
   lijevaSarka: boolean,
 ) {
-  if (x1 - x0 > 0.65) {
+  if (x1 - x0 > 0.605) {
     const s = (x0 + x1) / 2
     krilo(b, el, x0, s, y0, y1, z, true, gore)
     krilo(b, el, s, x1, y0, y1, z, false, gore)
@@ -226,6 +240,46 @@ function ladica(
   l.add(u)
   l.userData.unutra = u
   l.userData.sadrzaj = !!sadrzaj
+}
+
+/** Cijeli front koji se izvlači zajedno sa korpom ili kantama. */
+function izvlacni(b: Gradnja, el: number, a: number, c: number, F_: Front[], unutra: (u: THREE.Group) => void) {
+  const l = pokretna(b, 'ladica', el, false, 0, 0, 0)
+  for (const f of F_) lice(b, l, a, c, f.y0 / 1000, f.y1 / 1000, DUB)
+  const [prvi, drugi] = [F_[0], F_[1]]
+  const y = drugi ? 1.05 : (prvi?.y1 ?? 0) / 1000 - (c - a > 0.25 ? 0.05 : 0.16)
+  if (c - a > 0.25 && !drugi) rucka(b, l, a, c, y, DUB)
+  else rucka(b, l, a, c, y, DUB, true)
+  const u = new THREE.Group()
+  u.visible = false
+  u.userData.pokretno = true
+  unutra(u)
+  l.add(u)
+  l.userData.unutra = u
+}
+/** Otvoreni element u boji frontova, sa policama na kojima nešto stoji. */
+function otvoren(
+  b: Gradnja,
+  a: number,
+  c: number,
+  y0: number,
+  y1: number,
+  dub: number,
+  police: number[],
+  gore: boolean,
+) {
+  const T = 0.018
+  const [m, uv] = gore ? [b.matG, b.uvG] : [b.mat, b.uv]
+  kv(b.g, m, a + 0.001, a + T, y0, y1, 0.002, dub, { r: 0.001, uv })
+  kv(b.g, m, c - T, c - 0.001, y0, y1, 0.002, dub, { r: 0.001, uv })
+  kv(b.g, m, a + T, c - T, y0, y1, 0.002, 0.012, { r: 0, uv })
+  const nivoi = [y0, ...police, y1 - T]
+  for (const [i, y] of nivoi.entries()) {
+    kv(b.g, m, a + T, c - T, y, y + T, 0.012, i && i < nivoi.length - 1 ? dub - 0.01 : dub, { r: 0.001, uv })
+    const dalje = nivoi[i + 1]
+    if (dalje !== undefined && dalje - y > 0.15)
+      naOtvorenoj(b.g, b.M, a + T, c - T, y + T, i + (gore ? 1 : 0), Math.min(dub * 0.55, dub - 0.15), dalje - y - T)
+  }
 }
 
 /** Trup od ploča, pa se kroz otvorena vrata vidi unutrašnjost. */
@@ -283,14 +337,16 @@ export function napraviNiz(b: Gradnja) {
   // ---------- donji i visoki ----------
   for (const [i, e] of o.donji.entries()) {
     const { a, b: c, vrsta } = e
-    const lijevaSarka = o.ugao === 'desno' ? true : o.ugao === 'lijevo' ? false : (a + c) / 2 <= o.duzina / 2
     if (vrsta === 'praznina') continue
+    const u = uslovi(k, o, e, false)
+    const F_ = frontoviDonjeg(vrsta, e.sirina, u)
+    const lijevaSarka = u.sarkaLijevo
     if (jeVisok(vrsta)) {
       // između dva visoka bez ručki ide uspravan žlijeb
       const uzVisoki = (j: number) => zlijeb && o.donji[j] && jeVisok(o.donji[j]?.vrsta ?? '')
       const [p, q] = [a + (uzVisoki(i - 1) ? 0.015 : 0), c - (uzVisoki(i + 1) ? 0.015 : 0)]
       if (uzVisoki(i + 1)) kv(g, M.bronza, c - 0.017, c + 0.017, D0, vrh, 0.576, 0.586, { r: 0 })
-      const sarka = i === 0 ? true : i === o.donji.length - 1 ? false : lijevaSarka
+      const sarka = lijevaSarka
       if (vrsta === 'rerna') {
         trup(b, a, c, 0.09, D1, 0.575, [0.45])
         kv(g, M.tamno, a + 0.02, c - 0.02, 0.87, 1.45, 0.002, 0.5, { r: 0 })
@@ -298,10 +354,16 @@ export function napraviNiz(b: Gradnja) {
         vrata(b, e.i, p, q, D0, D1, DUB, false, sarka)
         rerna(b, e.i, p, q, D1 + 0.0025, 1.4565)
         vrata(b, e.i, p, q, 1.459, vrh, DUB, false, sarka)
+      } else if (vrsta === 'izvlacna') {
+        trup(b, a, c, 0.09, vrh, 0.575, [])
+        izvlacni(b, e.i, p, q, F_, (g) => {
+          for (let y = 0.14; y < vrh - 0.25; y += 0.38)
+            korpa(g, M, a + 0.03, c - 0.03, y, 0.08, 0.57, y > 0.8 && y < 1.6)
+        })
       } else {
-        trup(b, a, c, 0.09, vrh, 0.575, [0.45, 0.85, 1.2, 1.55, 1.95])
-        krilo(b, e.i, p, q, D0, D1, DUB, sarka)
-        krilo(b, e.i, p, q, D1, vrh, DUB, sarka)
+        trup(b, a, c, 0.09, vrh, 0.575, uM(policeDonjeg(vrsta === 'metle' ? 'metle' : 'ostava', e.sirina, u.vrh)))
+        vrata(b, e.i, p, q, D0, D1, DUB, false, sarka)
+        vrata(b, e.i, p, q, D1, vrh, DUB, false, sarka)
       }
       continue
     }
@@ -317,7 +379,32 @@ export function napraviNiz(b: Gradnja) {
       else krilo(b, e.i, a + DUB, c, D0, D1, DUB, false)
       continue
     }
-    trup(b, a, c, 0.09, 0.898, 0.545, vrsta === 'vrata' ? [0.48] : [])
+    if (vrsta === 'police') {
+      // na ostrvu i na zidu isto: bez žlijeba, police do ivice fronta
+      otvoren(b, a, c, 0.09, 0.898, DUB, uM(policeDonjeg(vrsta, e.sirina, u.vrh)), false)
+      continue
+    }
+    trup(b, a, c, 0.09, 0.898, 0.545, vrsta === 'vrata' ? [0.48] : vrsta === 'ladica-vrata' ? [0.36, 0.665] : [])
+    if (vrsta === 'flase' || vrsta === 'otpad') {
+      izvlacni(b, e.i, a, c, F_, (g) => {
+        if (vrsta === 'otpad') return kante(g, M, a + 0.03, c - 0.03, 0.125, 0.08, 0.57)
+        for (const y of [0.13, 0.47]) korpa(g, M, a + 0.021, c - 0.021, y, 0.08, 0.57, true)
+      })
+      continue
+    }
+    if (vrsta === 'tri-ladice') {
+      kv(g, M.bronza, a + 0.002, c - 0.002, 0.455, 0.505, 0.546, 0.566, { r: 0 })
+      const u_ = [redLadica(e.sirina)[0] ?? null, null, 'pribor'] as const
+      for (const [j, f] of F_.entries()) ladica(b, e.i, a, c, f.y0 / 1000, f.y1 / 1000, u_[j] ?? null)
+      continue
+    }
+    if (vrsta === 'ladica-vrata') {
+      kv(g, M.bronza, a + 0.002, c - 0.002, 0.655, 0.7, 0.546, 0.566, { r: 0 })
+      const f = F_[F_.length - 1] as Front
+      ladica(b, e.i, a, c, f.y0 / 1000, f.y1 / 1000, 'pribor')
+      vrata(b, e.i, a, c, D0, (F_[0]?.y1 ?? 0) / 1000, DUB, false, lijevaSarka)
+      continue
+    }
     if (vrsta === 'ladice' || vrsta === 'ploca') {
       const [dolje, gore] = redLadica(Math.round(sirina(e) * 100))
       kv(g, M.bronza, a + 0.002, c - 0.002, 0.455, 0.505, 0.546, 0.566, { r: 0 })
@@ -350,36 +437,10 @@ export function napraviNiz(b: Gradnja) {
   }
 
   // ---------- dijelovi radne ploče: neprekidni donji elementi ----------
-  const dijelovi: [number, number][] = []
-  for (const e of o.donji) {
-    if (e.vrsta === 'praznina' || jeVisok(e.vrsta)) continue
-    const z = dijelovi[dijelovi.length - 1]
-    if (z && Math.abs(z[1] - e.a) < 1e-4) z[1] = e.b
-    else dijelovi.push([e.a, e.b])
-  }
-  const uzVisoki = (x: number) =>
-    o.donji.some((e) => jeVisok(e.vrsta) && (Math.abs(e.a - x) < 1e-3 || Math.abs(e.b - x) < 1e-3))
-  const nZid = (x: number) =>
-    Math.abs(x - (o.ugao === 'lijevo' ? 0.9 : 0)) < 1e-3 ||
-    Math.abs(x - (o.ugao === 'desno' ? o.duzina - 0.9 : o.duzina)) < 1e-3
-  const slobodanKraj = (x: number, lijevo: boolean) => {
-    if (o.ostrvo) return true
-    if (uzVisoki(x)) return false
-    if (o.ugao && nZid(x) && lijevo === (o.ugao === 'lijevo')) return false
-    const kraj = lijevo ? x < 1e-3 : x > o.duzina - 1e-3
-    if (!kraj) return true
-    // kraj niza je slobodan samo kad nije uz bočni zid
-    const s = o.o[0] + o.x[0] * x
-    const z = o.o[2] + o.x[2] * x
-    const [W, D] = [k.prostor.sirina / 100, k.prostor.dubina / 100]
-    return Math.abs(o.x[0]) > 0.5 ? s > 0.01 && s < W - 0.01 : z > 0.01 && z < D - 0.01
-  }
+  const dijelovi = dijeloviPloce(k, o)
+  const nZid = (x: number) => naZiduKraj(o, x)
   const zadnje = o.ostrvo ? -OSTRVO_IZA : 0.0005
-  for (const [d0, d1] of dijelovi) {
-    let [a, c] = [d0, d1]
-    const [L, R] = [slobodanKraj(a, true), slobodanKraj(c, false)]
-    if (o.ugao === 'lijevo' && a < 0.91) a = DUB
-    if (o.ugao === 'desno' && c > o.duzina - 0.91) c = o.duzina - DUB
+  for (const { a, b: c, lijevo: L, desno: R, od: pp0, do: pp1 } of dijelovi) {
     kv(g, M.bronza, a + (o.ostrvo ? 0.021 : 0), c - (o.ostrvo ? 0.021 : 0), 0, 0.092, 0.52, 0.535, { r: 0 })
     kv(g, M.bronza, a + (o.ostrvo ? 0.021 : 0), c - (o.ostrvo ? 0.021 : 0), 0.855, 0.899, 0.546, 0.566, { r: 0 })
     if (o.ostrvo) {
@@ -403,10 +464,7 @@ export function napraviNiz(b: Gradnja) {
       }
     } else {
       const [x0, x1] = [a - (L ? 0.021 : 0.0), c + (R ? 0.021 : 0)]
-      // glavni niz ide do zida, a bočni počinje na ivici njegove ploče
-      const pp0 = o.ugao === 'lijevo' && a === DUB ? 0.622 : x0
-      const pp1 = o.ugao === 'desno' && c === o.duzina - DUB ? o.duzina - 0.622 : x1
-      kv(g, radna, pp0, pp1, 0.9, 0.92, 0.0005, 0.622, { r: 0.0016, uv: b.uvP })
+      kv(g, radna, pp0, pp1, 0.9, 0.92, 0.0005, PLOCA_D, { r: 0.0016, uv: b.uvP })
       if (L) kv(g, b.mat, x0 + 0.002, a, 0, 0.9, 0.001, 0.6, { uv: uvB })
       if (R) kv(g, b.mat, c, x1 - 0.002, 0, 0.9, 0.001, 0.6, { uv: uvB })
       // bok uz bočni zid vidi samo kamera koja stoji iza tog zida
@@ -438,7 +496,12 @@ export function napraviNiz(b: Gradnja) {
   for (const [i, e] of o.gornji.entries()) {
     const { a, b: c, vrsta } = e
     if (vrsta === 'praznina') continue
-    const lijevaSarka = (a + c) / 2 <= o.duzina / 2
+    const u = uslovi(k, o, e, true)
+    const lijevaSarka = u.sarkaLijevo
+    if (vrsta === 'police-gore') {
+      otvoren(b, a, c, LIN + 0.002, vrh, DUB_G, uM(policeGornjeg(vrsta, u.vrh)), true)
+      continue
+    }
     if (vrsta === 'popuna') {
       lice(b, g, a, c, LIN, vrh, DUB_G, true)
       continue
@@ -463,6 +526,13 @@ export function napraviNiz(b: Gradnja) {
     if (vrsta === 'napa') {
       napa(b, a, c)
       vrata(b, e.i, a, c, LIN + 0.052, vrh, DUB_G, true, lijevaSarka)
+    } else if (vrsta === 'podizna') {
+      for (const f of frontoviGornjeg(vrsta, e.sirina, u)) {
+        const [y0, y1] = [f.y0 / 1000, f.y1 / 1000]
+        const l = pokretna(b, 'podizno', e.i, true, 0, y1, DUB_G - 0.019)
+        lice(b, l, a, c, y0, y1, DUB_G, true)
+        rucka(b, l, a, c, y0 + 0.05, DUB_G)
+      }
     } else vrata(b, e.i, a, c, LIN, vrh, DUB_G, true, lijevaSarka)
   }
   if (o.ugaoGore) {
@@ -541,7 +611,15 @@ export function napraviNiz(b: Gradnja) {
     if (e.vrsta === 'sudopera') sudoperaISlavina(b, e.a, e.b)
     if (jePloca(e.vrsta)) plocaZaKuvanje(b, e.a, e.b)
   }
-  if (!o.ostrvo) ukrasi(b, dijelovi)
+  if (!o.ostrvo)
+    ukrasi(
+      b,
+      // u samom uglu ništa ne stoji
+      dijelovi.map((d) => [
+        o.ugao === 'lijevo' ? Math.max(0.9, d.a) : d.a,
+        o.ugao === 'desno' ? Math.min(o.duzina - 0.9, d.b) : d.b,
+      ]),
+    )
 }
 
 const uzRadnu = (o: Okvir, x: number) =>

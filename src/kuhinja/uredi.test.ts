@@ -12,7 +12,11 @@ import {
   nizNa,
   premjesti,
   promijeniDuzinu,
+  promijeniSirinu,
+  promijenjeni,
+  rucniGornji,
   saOstrvom,
+  sirine,
   ukloni,
   zamijeni,
   zamjene,
@@ -114,6 +118,69 @@ describe('element', () => {
     const bez = ukloni(k, g)?.kuhinja as Kuhinja
     expect(bez.uredjaji.vrste).not.toContain('masina')
     expect(dodaj(bez, { mjesto: g.mjesto, i: g.i - 1 }, 'masina')?.kuhinja.uredjaji.vrste).toContain('masina')
+  })
+})
+
+describe('širina elementa', () => {
+  const gore = (k: Kuhinja): Gdje[] =>
+    k.nizovi.flatMap((n) => n.gornji.map((_, i) => ({ mjesto: n.mjesto, i, gore: true })))
+  it('svaka ponuđena širina, donja i gornja, staje i čuva zbir', () => {
+    let n = 0
+    for (const { kuhinja: k } of kuhinje)
+      for (const g of [...sva(k), ...gore(k)]) {
+        const S = sirine(k, g)
+        for (const s of [S[0], S.at(-1), S[Math.floor(S.length / 2)]]) {
+          if (s === undefined) continue
+          const p = promijeniSirinu(k, g, s)
+          cijela(p?.kuhinja as Kuhinja)
+          expect(elementNa(p?.kuhinja as Kuhinja, p?.gdje as Gdje)).toEqual({
+            vrsta: elementNa(k, g)?.vrsta,
+            sirina: s,
+          })
+          n++
+        }
+      }
+    expect(n).toBeGreaterThan(150)
+  }, 30_000)
+  it('nestandardna mjera se prima na 1 cm, razliku preuzme jedan susjed, a poslije nove dužine mjera ostaje', () => {
+    const k = po('orah')
+    const g = sva(k).find((x) => elementNa(k, x)?.vrsta === 'ladice') as Gdje
+    const s = (elementNa(k, g)?.sirina ?? 0) - 7
+    const p = promijeniSirinu(k, g, s)
+    if (!p) throw new Error('mora da može')
+    expect(promijenjeni(k, p)).toHaveLength(1)
+    const d = promijeniDuzinu(p.kuhinja, g.mjesto, (nizNa(k, g.mjesto)?.duzina ?? 0) + 10)
+    expect('kuhinja' in d && nizNa(d.kuhinja, g.mjesto)?.donji.some((e) => e.sirina === s)).toBe(true)
+  })
+  it('uređaj i uljarnik imaju samo širine u kojima se prave', () => {
+    const k = po('orah')
+    const m = sva(k).find((x) => elementNa(k, x)?.vrsta === 'masina') as Gdje
+    for (const s of sirine(k, m)) expect([45, 60]).toContain(s)
+    expect(promijeniSirinu(k, m, 52)).toBeNull()
+    const f = dodaj(k, m, 'flase')
+    if (!f) throw new Error('uljarnik mora da stane')
+    for (const s of sirine(f.kuhinja, f.gdje)) expect([15, 20, 30]).toContain(s)
+    expect(provjeri(f.kuhinja).filter((u) => u.pravilo === 'sirina')).toEqual([])
+  })
+  it('viseći koji je kupac promijenio ostaje i kad se donji promijeni, dok god staje', () => {
+    const k = po('orah')
+    const g = gore(k).find((x) => elementNa(k, x)?.vrsta === 'viseci') as Gdje
+    const p = zamijeni(k, g, 'police-gore')?.kuhinja as Kuhinja
+    expect(rucniGornji(k, g.mjesto)).toBe(false)
+    expect(rucniGornji(p, g.mjesto)).toBe(true)
+    const d = sva(p).find((x) => x.mjesto === g.mjesto && elementNa(p, x)?.vrsta === 'ladice') as Gdje
+    const q = zamijeni(p, d, 'tri-ladice')?.kuhinja as Kuhinja
+    expect(nizNa(q, g.mjesto)?.gornji).toEqual(nizNa(p, g.mjesto)?.gornji)
+    expect(ukloni(q, g)?.prazno).toBe(elementNa(k, g)?.sirina)
+  })
+  it('popuna se doda i skloni', () => {
+    const k = po('orah')
+    const p = dodaj(k, { mjesto: 0, i: 1 }, 'popuna')
+    if (!p) throw new Error('popuna mora da stane')
+    cijela(p.kuhinja)
+    expect(elementNa(p.kuhinja, p.gdje)).toEqual({ vrsta: 'popuna', sirina: 5 })
+    const b = ukloni(p.kuhinja, p.gdje)
+    expect(b && nizNa(b.kuhinja, 0)?.donji.some((e) => e.vrsta === 'popuna')).toBe(false)
   })
 })
 

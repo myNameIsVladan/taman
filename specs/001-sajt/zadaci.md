@@ -109,6 +109,15 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 - [X] T060 [US6] Poređenje `src/pages/[...jezik]/uporedi.astro`: samo razlike i cijena
 - [X] T061 [US6] Tok u `testovi/moja-kuhinja.spec.ts`: link na drugom uređaju, oštećen link, povratak
 
+**Dopuna 26. 12. 2026. (Vladan):** slobodne širine, još elemenata, nacrt po kome kuhinja može da se pravi.
+
+- [X] T061a [US4] Slobodne širine i nove vrste u `src/kuhinja/model.ts`, `uredi.ts`, `raspored/niz.ts`, `pravila.ts`; link verzije 2, verzija 1 se i dalje čita
+- [X] T061b [US4] Novi elementi u `src/3d/elementi.ts` i `unutra.ts`, iz istih frontova kao nacrt (`src/kuhinja/fronte.ts`)
+- [X] T061c [US4] Širina, zamjena i viseći u konfiguratoru (`src/ekrani/napravite.ts`)
+- [X] T061d [US6] Način izrade firme u `src/firma/izrada.ts`; krojna lista, frontovi i okov u `src/nacrt/izrada.ts`, sa testovima
+- [X] T061e [US6] Detaljan zid (`src/nacrt/detalj.ts`) i oznake u spisku za kupca, i listovi za majstora u `src/nacrt/majstor.ts`
+- [X] T061f [US6] Izbor „Za vas“ i „Za majstora“ na strani nacrta, dva PDF-a
+
 **Kontrolna tačka (Vladan):** odobrenje glavne kuhinje. Ostalih pet ne počinje prije toga.
 
 ## Faza 6: Kuhinje, materijali, kako radimo (US7)
@@ -194,11 +203,13 @@ MVP je kraj faze 3: kupac unese mjere, dobije kuhinju, mijenja je i vidi cijenu.
 | FR-042 | T046 |
 | FR-043 | T010, T016, T047 |
 | FR-044 | T017, T047 |
+| FR-045, FR-046 | T061a, T061b, T061c |
 | FR-050, FR-051 | T032 |
 | FR-052 | T033 |
 | FR-053 | T034 |
 | FR-054 | T023 |
 | FR-060, FR-061 | T055, T056, T057 |
+| FR-067, FR-068 | T061d, T061e, T061f |
 | FR-062 | T012, T019, T058, T061 |
 | FR-063 | T060 |
 | FR-064 | T020, T053 |

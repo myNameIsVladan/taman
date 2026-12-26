@@ -200,6 +200,8 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 - **FR-042**: Na telefonu i tastaturi MORAJU postojati iste mogućnosti bez prevlačenja.
 - **FR-043**: Sajt MORA stalno provjeravati pravila iz odjeljka *Pravila kuhinje* i pokazati upozorenje na samom mjestu.
 - **FR-044**: Uz upozorenje MORA stajati „Ispravi“ ili, ako to nije moguće, uputstvo šta uraditi. Ispravka ne smije napraviti novu grešku.
+- **FR-045**: Korisnik MORA moći da promijeni širinu svakog elementa, donjeg i visećeg, na 1 cm. Uređaji i elementi sa gotovim mehanizmom biraju se u širinama u kojima se prave. Zbir ostaje jednak dužini zida: razliku preuzima susjed, a sajt kaže koji i na koju mjeru. *(Dodato 26. 12. 2026. na Vladanov zahtjev.)*
+- **FR-046**: Osim osnovnih, MORAJU postojati: uljarnik (izvlačni za flaše), izvlačne kante za smeće, otvorene police (donje i gornje), ladica sa vratima, tri ladice, izvlačna ostava, visoki element za usisivač i metle, viseći sa vratima na podizanje i popuna. *(Dodato 26. 12. 2026.)*
 
 ### Doživljaj
 - **FR-050**: Sve ladice i vrata MORAJU se otvarati na dodir, sa kretanjem kao kod stvarnog okova.
@@ -211,6 +213,8 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 ### Moja kuhinja
 - **FR-060**: Korisnik MORA moći da preuzme PDF sa slikom, 3D pogledom sa mjerama, tlocrtom, izgledom svakog zida, spiskom elemenata i cijenom.
 - **FR-061**: Mjere, spisak i cijena u PDF-u MORAJU biti isti kao na ekranu, uz napomenu da nacrt nije za izradu bez mjerenja na licu mjesta.
+- **FR-067**: Nacrt za kupca MORA imati oznaku svakog elementa, širine donjih i visećih, visine, način otvaranja i otvore u zidu. *(Dodato 26. 12. 2026.)*
+- **FR-068**: Mora postojati i nacrt za majstora, u milimetrima: tlocrt sa kotama, svaki zid sa frontovima i bez njih, presjek, svaki element posebno, radna ploča sa izrezima, krojna lista, frontovi, okov i priključci. Način izrade (debljine, zazori, okov) je podešavanje firme, i piše da ga majstor potvrđuje. *(Dodato 26. 12. 2026.)*
 - **FR-062**: Svaka kuhinja MORA moći da se otvori na drugom uređaju preko linka ili koda, bez naloga. Link ne sadrži lične podatke.
 - **FR-063**: Korisnik MORA moći da uporedi dvije kuhinje i vidi razlike u izboru i cijeni.
 - **FR-064**: Sajt MORA na istom uređaju zapamtiti posljednju kuhinju i ponuditi nastavak.

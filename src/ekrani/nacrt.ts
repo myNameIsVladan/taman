@@ -6,7 +6,7 @@ import { javi } from '../ponasanje/javi.ts'
 import { ostava } from '../ponasanje/ostava.ts'
 import type { Jezik } from '../tekst/index.ts'
 import { nadji, svi } from './dom.ts'
-import { dugmeZaPdf, ispisiListove } from './papir.ts'
+import { dugmeZaPdf, ispisiListove, type Komplet } from './papir.ts'
 import { adresa, izLinka, ogledna } from './ulaz.ts'
 
 const j = (document.body.dataset.jezik ?? 'me') as Jezik
@@ -18,7 +18,21 @@ for (const a of svi<HTMLAnchorElement>('[data-na]')) a.href = adresa(j, a.datase
 const okvir = nadji('[data-listovi]')
 const stanje = nadji('[data-pdf-stanje]')
 let slika: string | null = null
-ispisiListove(okvir, k, j, null)
+// izbor stoji u linku, pa se majstoru može poslati baš njegov nacrt
+let za: Komplet = new URLSearchParams(location.hash.slice(1)).get('za') === 'majstor' ? 'majstor' : 'kupac'
+const ispisi = () => {
+  ispisiListove(okvir, k, j, slika, za)
+  for (const d of svi('[data-za]')) d.setAttribute('aria-pressed', String(d.dataset.za === za))
+}
+ispisi()
+for (const d of svi('[data-za]'))
+  d.addEventListener('click', () => {
+    za = d.dataset.za as Komplet
+    ispisi()
+    history.replaceState(null, '', `${adresa(j, 'nacrt', k)}${za === 'majstor' ? '&za=majstor' : ''}`)
+    if ('spremno' in document.body.dataset) stanje.textContent = ''
+    scrollTo({ top: 0 })
+  })
 const gotovo = snimi(nadji('[data-scena]'), [
   {
     kuhinja: k,
@@ -28,16 +42,17 @@ const gotovo = snimi(nadji('[data-scena]'), [
     },
   },
 ]).then(() => {
-  ispisiListove(okvir, k, j, slika)
+  if (za === 'kupac') ispisi()
   document.body.dataset.spremno = ''
   if (stanje.childElementCount === 0) stanje.textContent = ''
 })
 dugmeZaPdf(nadji('[data-pdf]'), stanje, j, async () => {
-  await gotovo
-  return { kuhinja: k, okvir }
+  // na nacrtu za majstora nema slike, pa se ona ne čeka
+  if (za === 'kupac') await gotovo
+  return { kuhinja: k, okvir, za }
 })
 nadji('[data-stampaj]').addEventListener('click', async () => {
-  await gotovo
+  if (za === 'kupac') await gotovo
   print()
 })
 // drugi link zalijepljen u adresu dok je strana otvorena

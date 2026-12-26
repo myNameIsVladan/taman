@@ -17,7 +17,7 @@ export type Cijena = {
 }
 export const na50 = (x: number) => Math.round(x / 50) * 50
 const iz = (spisak: Record<string, number>, id: string) => spisak[id] ?? 0
-const LADICA_PO_ELEMENTU = 2
+const LADICA: Record<string, number> = { ladice: 2, 'tri-ladice': 3, 'ladica-vrata': 1 }
 
 export function cijena(k: Kuhinja): Cijena {
   const i = k.izbor
@@ -26,6 +26,7 @@ export function cijena(k: Kuhinja): Cijena {
   const gore = iz(c.boja, i.bojaGore) * iz(c.front, i.front)
   let elementi = 0
   let ladica = 0
+  let mehanizam = 0
   let ploca = 0
   let obloga = 0
   let rucka = 0
@@ -40,16 +41,20 @@ export function cijena(k: Kuhinja): Cijena {
       if (e.vrsta === 'praznina') continue
       const visok = jeVisok(e.vrsta)
       element(e.vrsta === 'popuna' ? 'popuna' : visok ? 'visoki' : ostrvo ? 'ostrvo' : e.vrsta, e.sirina, dolje)
-      if (e.vrsta === 'ladice') ladica += LADICA_PO_ELEMENTU
+      ladica += LADICA[e.vrsta] ?? 0
+      mehanizam += iz(c.mehanizam, e.vrsta)
       if (e.vrsta === 'sudopera') sudopera = true
-      if (e.vrsta !== 'popuna') rucka += e.sirina / 100
+      if (e.vrsta !== 'popuna' && e.vrsta !== 'police') rucka += e.sirina / 100
       if (visok) continue
       const cm = e.vrsta === 'ugaoni' ? UGAO + UGAO - DUBINA : e.sirina
       ploca += ostrvo ? (cm / 100) * (DUBINA_OSTRVA / DUBINA) : cm / 100
       if (!ostrvo) obloga += cm / 100
     }
     for (const e of n.gornji)
-      if (e.vrsta !== 'praznina') element(e.vrsta === 'ugaoni' ? 'viseci-ugaoni' : e.vrsta, e.sirina, gore)
+      if (e.vrsta !== 'praznina') {
+        element(e.vrsta === 'ugaoni' ? 'viseci-ugaoni' : e.vrsta, e.sirina, gore)
+        mehanizam += iz(c.mehanizam, e.vrsta)
+      }
   }
   const stavke: Stavka[] = [
     { kod: 'elementi', iznos: elementi },
@@ -58,6 +63,7 @@ export function cijena(k: Kuhinja): Cijena {
       kod: 'oprema',
       iznos:
         ladica * c.ladica +
+        mehanizam +
         obloga * iz(c.obloga, i.obloga) +
         rucka * iz(c.rucka, i.rucka) +
         (sudopera ? iz(c.sudopera, i.sudopera) + iz(c.slavina, i.slavina) : 0) +

@@ -4,6 +4,7 @@ import type { Pokretno } from './elementi.ts'
 
 const UGAO_VRATA = 1.75
 const UGAO_POKLOPCA = 1.45
+const UGAO_PODIZNIH = 1.35
 const IZVUCENO = 0.44
 
 export const stanjeOd = (g: THREE.Object3D) =>
@@ -14,6 +15,7 @@ export function postaviNa(g: THREE.Object3D, t: number) {
   u.t = t
   if (u.vrsta === 'ladica') g.position.z = u.mjesto.z + t * IZVUCENO
   else if (u.vrsta === 'krilo') g.rotation.y = -u.smjer * t * UGAO_VRATA
+  else if (u.vrsta === 'podizno') g.rotation.x = -t * UGAO_PODIZNIH
   else g.rotation.x = t * UGAO_POKLOPCA
   if (u.unutra) u.unutra.visible = t > 0.002
 }

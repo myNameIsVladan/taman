@@ -6,6 +6,7 @@ export type Oblik = (typeof OBLICI)[number]
 export type Zid = 0 | 1 | 2 | 3
 export type Mjesto = Zid | 'ostrvo'
 
+// Redoslijed je dio zapisa u linku: nove vrste se dodaju samo na kraj.
 export const DONJI = [
   'ladice',
   'vrata',
@@ -19,8 +20,15 @@ export const DONJI = [
   'ugaoni',
   'popuna',
   'praznina',
+  'flase',
+  'otpad',
+  'police',
+  'ladica-vrata',
+  'tri-ladice',
+  'izvlacna',
+  'metle',
 ] as const
-export const GORNJI = ['viseci', 'napa', 'ugaoni', 'popuna', 'praznina'] as const
+export const GORNJI = ['viseci', 'napa', 'ugaoni', 'popuna', 'praznina', 'police-gore', 'podizna'] as const
 export type VrstaDonjeg = (typeof DONJI)[number]
 export type VrstaGornjeg = (typeof GORNJI)[number]
 export type Element<V extends string = VrstaDonjeg | VrstaGornjeg> = { vrsta: V; sirina: number }
@@ -83,8 +91,9 @@ export const VISECI = { od: 145, do: 243 }
 export const VISINA_PLOCE = 92
 export const GRANICE = { sirina: [150, 600], dubina: [150, 800], visina: [230, 300] } as const
 
+/** Širine koje slaganje samo predlaže; kupac može da upiše i bilo koju između (DOZVOLJENE). */
 const fino = [30, 40, 45, 50, 60, 80, 90]
-export const DOZVOLJENE: Record<VrstaDonjeg, readonly number[] | null> = {
+export const STANDARDNE: Record<VrstaDonjeg, readonly number[] | null> = {
   ladice: fino,
   vrata: fino,
   sudopera: [60, 80, 90],
@@ -97,10 +106,47 @@ export const DOZVOLJENE: Record<VrstaDonjeg, readonly number[] | null> = {
   ugaoni: [UGAO],
   popuna: null,
   praznina: null,
+  flase: [15, 20, 30],
+  otpad: [30, 40, 45, 50, 60],
+  police: fino,
+  'ladica-vrata': fino,
+  'tri-ladice': fino,
+  izvlacna: [30, 40, 45, 60],
+  metle: [40, 50, 60],
+}
+const raspon = (od: number, doo: number) => Array.from({ length: doo - od + 1 }, (_, i) => od + i)
+/** Uređaji i gotovi mehanizmi imaju samo širine u kojima se prave; sve ostalo ide na centimetar. */
+export const DOZVOLJENE: Record<VrstaDonjeg, readonly number[] | null> = {
+  ...STANDARDNE,
+  ladice: raspon(30, 120),
+  vrata: raspon(20, 120),
+  sudopera: raspon(50, 120),
+  ploca: raspon(60, 120),
+  // rerna je široka 60: sa strane staje ili ništa, ili obloga od bar 3 cm
+  'ploca-rerna': [60, ...raspon(66, 120)],
+  ostava: raspon(30, 100),
+  otpad: raspon(30, 60),
+  police: raspon(15, 120),
+  'ladica-vrata': raspon(30, 120),
+  'tri-ladice': raspon(30, 120),
+  izvlacna: raspon(30, 60),
+  metle: raspon(40, 60),
+}
+export const DOZVOLJENE_GORE: Record<VrstaGornjeg, readonly number[] | null> = {
+  viseci: raspon(20, 120),
+  napa: [60, 90],
+  ugaoni: [UGAO],
+  popuna: null,
+  praznina: null,
+  'police-gore': raspon(15, 120),
+  podizna: raspon(40, 120),
 }
 export const POPUNA_DO = 29
+/** Do ove širine element ima jedna vrata, a preko nje dvoja. */
+export const JEDNO_KRILO = 60
 
-export const jeVisok = (v: string) => v === 'frizider' || v === 'rerna' || v === 'ostava'
+export const jeVisok = (v: string) =>
+  v === 'frizider' || v === 'rerna' || v === 'ostava' || v === 'izvlacna' || v === 'metle'
 export const jePloca = (v: string) => v === 'ploca' || v === 'ploca-rerna'
 export const duzinaZida = (p: Prostor, z: Zid) => (z === 0 || z === 2 ? p.sirina : p.dubina)
 export const zbir = (e: readonly { sirina: number }[]) => e.reduce((s, x) => s + x.sirina, 0)
@@ -114,4 +160,5 @@ export const polozaji = <E extends { sirina: number }>(niz: { pocetak: number },
     return r
   })
 }
+export const jeProlazan = (v: string) => v === 'popuna' || v === 'praznina'
 export const preklapa = (a: number, b: number, c: number, d: number) => a < d && c < b

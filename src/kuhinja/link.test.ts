@@ -49,6 +49,28 @@ describe('link', () => {
     expect(r.zamjene).toEqual(['ploca'])
     expect(r.kuhinja.izbor.ploca).not.toBe('ukinuti-kamen')
   })
+  it('nove vrste i slobodne širine prolaze kroz link, a stari link sa istim sadržajem se čita isto', () => {
+    const n = glavna.nizovi[0] as Kuhinja['nizovi'][number]
+    const donji = n.donji.map((e) => ({ ...e }))
+    donji.splice(1, 1, { vrsta: 'metle', sirina: 43 }, { vrsta: 'flase', sirina: 15 })
+    const duzina = donji.reduce((s, e) => s + e.sirina, 0)
+    const k: Kuhinja = {
+      ...glavna,
+      prostor: { ...glavna.prostor, sirina: 600 },
+      nizovi: [
+        {
+          ...n,
+          duzina,
+          donji,
+          gornji: [
+            { vrsta: 'police-gore', sirina: 37 },
+            { vrsta: 'praznina', sirina: duzina - 37 },
+          ],
+        },
+      ],
+    }
+    expect(procitaj(zapisi(k))).toEqual({ kuhinja: k, zamjene: [] })
+  })
   it('sačuvani primjer verzije 1 se i dalje čita', () => {
     const r = procitaj(PRIMJER_1)
     expect('kuhinja' in r && r.kuhinja.oblik).toBe('ostrvo')

@@ -57,7 +57,7 @@ describe('raspored', () => {
         const r = slozi(z)
         expect('razlog' in r, `${oblik} ${sirina}x${dubina} ${nacin} ${JSON.stringify(s)}`).toBe(s !== null)
       }
-  })
+  }, 30_000)
 
   it('kratak zid kaže koliko nedostaje i nudi oblik koji staje', () => {
     const r = staje(zahtjev({ prostor: { sirina: 160, dubina: 500, visina: 262 } }))

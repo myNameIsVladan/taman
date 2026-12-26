@@ -1,10 +1,12 @@
 // Pravila kuhinje (spec, „Pravila kuhinje“). Vraća oznake i brojeve; rečenice su u src/tekst.
 import {
   DOZVOLJENE,
+  DOZVOLJENE_GORE,
   type Donji,
   DUBINA,
   DUBINA_OSTRVA,
   duzinaZida,
+  JEDNO_KRILO,
   jePloca,
   jeVisok,
   type Kuhinja,
@@ -14,7 +16,6 @@ import {
   POPUNA_DO,
   polozaji,
   preklapa,
-  SIRINE,
   VISINA_PLOCE,
   zbir,
 } from './model.ts'
@@ -32,6 +33,8 @@ export const PLOCA_OD_ZIDA = 15
 const LADICA = 45
 const MASINA = 60
 const RUCICA_RERNE = 4
+const IZVLACE_SE = new Set<string>(['ladice', 'tri-ladice', 'ladica-vrata', 'flase', 'otpad', 'izvlacna'])
+const SA_VRATIMA = new Set<string>(['vrata', 'ladica-vrata', 'sudopera', 'frizider', 'ostava', 'metle'])
 
 type P = ReturnType<typeof polozaji<Donji>>[number]
 
@@ -88,10 +91,10 @@ export function zone(k: Kuhinja): Zona[] {
           },
         })
       }
-      if (p.vrsta === 'ladice' || jePloca(p.vrsta) || p.vrsta === 'rerna') pravo(LADICA)
+      if (IZVLACE_SE.has(p.vrsta) || jePloca(p.vrsta) || p.vrsta === 'rerna') pravo(LADICA)
       else if (p.vrsta === 'masina') pravo(MASINA)
-      else if (p.vrsta === 'vrata' || p.vrsta === 'sudopera' || p.vrsta === 'frizider' || p.vrsta === 'ostava') {
-        if (p.sirina > 60) {
+      if (SA_VRATIMA.has(p.vrsta)) {
+        if (p.sirina > JEDNO_KRILO) {
           krilo(p.od, p.od + p.sirina / 2, false)
           krilo(p.od + p.sirina / 2, p.do, true)
         } else {
@@ -221,10 +224,7 @@ export function provjeri(k: Kuhinja): Upozorenje[] {
     if (n.mjesto === 'ostrvo') continue
     const gore = polozaji(n, n.gornji)
     for (const p of gore)
-      if (
-        (p.vrsta === 'viseci' && !SIRINE.includes(p.sirina as 30)) ||
-        (p.vrsta === 'napa' && p.sirina !== 60 && p.sirina !== 90)
-      )
+      if (DOZVOLJENE_GORE[p.vrsta] && !DOZVOLJENE_GORE[p.vrsta]?.includes(p.sirina))
         r.push({ pravilo: 'sirina', elementi: [{ mjesto: n.mjesto, i: p.i, gore: true }], ima: p.sirina })
     for (const o of k.otvori.filter((o) => o.zid === n.mjesto)) {
       const preko = <E extends { od: number; do: number }>(p: E) => preklapa(p.od, p.do, o.od, o.od + o.sirina)

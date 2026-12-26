@@ -63,6 +63,11 @@ const imeOd = (p: Polje, id: string) =>
       </div>
       <div id="alat" role="group" aria-label={k.izabrani} hidden>
         <div class="alat-ime"><b data-el-ime></b><span data-el-staje></span></div>
+        <div class="alat-mjera">
+          <button type="button" data-radi="uze" aria-label={k.uze}><span aria-hidden="true">−</span></button>
+          <label><input data-sirina inputmode="numeric" maxlength="3" autocomplete="off" /><span aria-hidden="true">cm</span></label>
+          <button type="button" data-radi="sire" aria-label={k.sire}><span aria-hidden="true">+</span></button>
+        </div>
         <div class="alat-red">
           <button type="button" data-radi="lijevo">{k.lijevo}</button>
           <button type="button" data-radi="desno">{k.desno}</button>

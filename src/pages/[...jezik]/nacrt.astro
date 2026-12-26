@@ -16,6 +16,10 @@ const T = t.nac
 <Stranica j={j} naslov={T.naslov} opis={T.opis} strana="nacrt" klasa="nac" gola>
   <header class="alatna">
     <a class="veza" data-na="moja-kuhinja" href={put(j, 'moja-kuhinja')}>{T.nazad}</a>
+    <div class="ciji" role="group" aria-label={t.izr.ciji}>
+      <button type="button" data-za="kupac" aria-pressed="true">{t.izr.zaVas}</button>
+      <button type="button" data-za="majstor" aria-pressed="false">{t.izr.zaMajstora}</button>
+    </div>
     <p role="status" data-pdf-stanje>{T.crtam}</p>
     <button type="button" class="veza" data-stampaj>{T.stampajte}</button>
     <button type="button" class="dug" data-pdf>{t.moja.preuzmite}</button>

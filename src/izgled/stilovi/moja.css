@@ -186,6 +186,113 @@
     fill: none;
   }
 
+  .ciji {
+    display: flex;
+    border: 1px solid var(--slovo);
+  }
+  .ciji button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    white-space: nowrap;
+  }
+  .ciji button[aria-pressed="true"] {
+    background: var(--slovo);
+    color: #fff;
+  }
+  /* mjere, oznake i korpusi na detaljnim listovima */
+  .a4 .kot {
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--kreda-t);
+  }
+  .a4 .kota {
+    stroke-width: 1.2;
+  }
+  .a4 .sitno {
+    font-size: 13px;
+    fill: var(--tiho);
+  }
+  .a4 .zn {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .a4 .red {
+    font-size: 14px;
+  }
+  .a4 .red.j {
+    font-weight: 600;
+  }
+  .a4 .red.t {
+    fill: var(--tiho);
+  }
+  .a4 .podloga {
+    fill: #fff;
+  }
+  .a4 .znacka {
+    fill: #fff;
+    stroke: var(--slovo);
+    stroke-width: 1;
+  }
+  .a4 .otvara {
+    fill: none;
+    stroke: var(--tiho);
+    stroke-width: 0.8;
+    stroke-dasharray: 6 4;
+  }
+  .a4 .izvlaci {
+    fill: none;
+    stroke: var(--tiho);
+    stroke-width: 1.4;
+  }
+  .a4 .tanka {
+    stroke: var(--tiho);
+    stroke-width: 0.8;
+  }
+  .a4 .korpus {
+    fill: #fff;
+    stroke: var(--slovo);
+    stroke-width: 1.4;
+  }
+  .a4 .ivica,
+  .a4 .ivica-p {
+    fill: none;
+    stroke: var(--slovo);
+    stroke-width: 0.7;
+  }
+  .a4 .pokretna {
+    stroke: var(--slovo);
+    stroke-width: 0.8;
+    stroke-dasharray: 5 3;
+  }
+  .a4 .sanduk {
+    fill: none;
+    stroke: var(--tiho);
+    stroke-width: 0.8;
+    stroke-dasharray: 4 3;
+  }
+  .a4 .nisa {
+    stroke: var(--crta);
+    stroke-width: 1;
+  }
+  .a4 .front {
+    fill: #ccd4d1;
+    stroke: var(--slovo);
+    stroke-width: 0.8;
+  }
+  .a4 .izrez {
+    fill: var(--list);
+    stroke: var(--slovo);
+    stroke-width: 1.2;
+    stroke-dasharray: 7 4;
+  }
+  .a4 .znak-odvod {
+    fill: #fff;
+    stroke: var(--slovo);
+    stroke-width: 1.6;
+  }
+
   /* poređenje */
   .upo [data-razlika] {
     color: var(--slovo);

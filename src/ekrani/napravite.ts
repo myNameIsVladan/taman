@@ -6,7 +6,16 @@ import { ispravi } from '../kuhinja/ispravke.ts'
 import { Istorija } from '../kuhinja/istorija.ts'
 import { uLadicama } from '../kuhinja/ladice.ts'
 import { zapisi } from '../kuhinja/link.ts'
-import { type Izbor, jeVisok, KLASE, type Kuhinja, type Mjesto, polozaji, type VrstaDonjeg } from '../kuhinja/model.ts'
+import {
+  type Izbor,
+  jeVisok,
+  KLASE,
+  type Kuhinja,
+  type Mjesto,
+  polozaji,
+  type VrstaDonjeg,
+  type VrstaGornjeg,
+} from '../kuhinja/model.ts'
 import { type Gdje, provjeri, type Upozorenje } from '../kuhinja/pravila.ts'
 import {
   dodaci,
@@ -19,7 +28,11 @@ import {
   type Potez,
   premjesti,
   promijeniDuzinu,
+  promijeniSirinu,
+  promijenjeni,
+  rucniGornji,
   saOstrvom,
+  sirine,
   ukloni,
   zamijeni,
   zamjene,
@@ -71,9 +84,16 @@ function postavi(nova: Kuhinja, o: Kako = {}) {
   osvjezi(o.kadar)
 }
 function primijeni(p: Potez, o: Kako = {}) {
+  // viseći koje je kupac uredio ne nestaju bez riječi
+  const prije = k()
+  gornjiIznova =
+    prije.nizovi.some((n) => rucniGornji(prije, n.mjesto) && !rucniGornji(p.kuhinja, n.mjesto)) && !p.gdje.gore
   iz = p.gdje
   postavi(p.kuhinja, o)
 }
+let gornjiIznova = false
+/** Šta je urađeno, i ako su zbog toga viseći složeni iznova. */
+const reci = (...sta: string[]) => javi([...sta, gornjiIznova ? T.gornjiIznova : ''].filter(Boolean).join(' '))
 let satLinka = 0
 function osvjezi(kadar = false) {
   if (!nizNa(k(), zid)) zid = k().nizovi[0]?.mjesto ?? 0
@@ -272,6 +292,10 @@ const opisi = (i: number) => {
   const e = redom.find((x) => x.i === i)
   return e ? `${r.element(e.vrsta)}, ${e.sirina} cm, ${redom.indexOf(e) + 1}/${redom.length}` : ''
 }
+const opisGornjeg = (i: number) => {
+  const e = nizNa(k(), zid)?.gornji[i]
+  return e ? `${r.element(e.vrsta)}, ${e.sirina} cm, ${T.gore}` : ''
+}
 const naZidu = () => greske.flatMap((u) => u.elementi.filter((e) => e.mjesto === zid && !e.gore).map((e) => e.i))
 function crtezi() {
   const [w, h] = [nacrt.clientWidth, nacrt.clientHeight]
@@ -280,9 +304,11 @@ function crtezi() {
       w,
       h,
       lijevo: true,
-      izabran: iz?.mjesto === zid ? iz.i : null,
+      izabran: iz?.mjesto === zid && !iz.gore ? iz.i : null,
+      izabranGore: iz?.mjesto === zid && iz.gore ? iz.i : null,
       greske: naZidu(),
       bira: opisi,
+      biraGore: opisGornjeg,
     })
     ucrtaj(nacrt, w, h, zadnji.svg)
     nacrt.setAttribute('aria-label', popuni(T.izgledZida, { zid: r.mjesto(zid) }))
@@ -338,7 +364,7 @@ function priblizi() {
   if (iz && telefon.matches && niz >= 0) {
     pogled = 'cijela'
     oznaciPogled()
-    S.uz({ niz, el: iz.i })
+    S.uz({ niz, el: iz.i, gore: !!iz.gore })
   } else S.uz(null)
 }
 /** Koji indeks u nizu je lijevo na slici; bez slike važi pogled sprijeda. */
@@ -358,7 +384,8 @@ function traka() {
   nadji('[data-mijenjaj]').textContent = iz ? T.gotovo : T.mijenjajte
   const e = iz && elementNa(k(), iz)
   if (!iz || !e) return
-  nadji('[data-el-ime]', alat).textContent = `${r.element(e.vrsta)}, ${e.sirina} cm`
+  nadji('[data-el-ime]', alat).textContent = r.element(e.vrsta)
+  mjera_()
   nadji('[data-el-staje]', alat).textContent = e.vrsta === 'ladice' ? r.staje(uLadicama(e.sirina)) : ''
   const l = lijevoJe(iz)
   ugasi(dugme('lijevo'), !mozeNa(k(), iz, iz.i + l))
@@ -366,6 +393,7 @@ function traka() {
   const Z = zamjene(k(), iz)
   ugasi(dugme('zamijeni'), !Z.length)
   ugasi(dugme('ukloni'), !mozeUkloniti(k(), iz))
+  ugasi(dugme('dodaj'), !!iz.gore)
   for (const m of ['zamijeni', 'dodaj'] as const) dugme(m).setAttribute('aria-expanded', String(meni === m))
   alatIzbor.hidden = !meni
   if (!meni) return
@@ -375,6 +403,62 @@ function traka() {
       el('button', { type: 'button', 'data-vrsta': v }, r.element(v)),
     ),
   )
+}
+// širina: upis na centimetar ili korak na sljedeću moguću
+const poljeSirine = nadji<HTMLInputElement>('[data-sirina]', alat)
+let S_: number[] = []
+function mjera_() {
+  const e = iz && elementNa(k(), iz)
+  if (!iz || !e) return
+  S_ = sirine(k(), iz)
+  if (document.activeElement !== poljeSirine || poljeSirine.value !== '') poljeSirine.value = String(e.sirina)
+  poljeSirine.readOnly = S_.length < 2
+  poljeSirine.setAttribute('aria-label', popuni(T.sirinaEl, { sta: r.element(e.vrsta) }))
+  ugasi(dugme('uze'), !S_.some((x) => x < e.sirina))
+  ugasi(dugme('sire'), !S_.some((x) => x > e.sirina))
+}
+/** „od 30 do 95 cm“, a za uređaje i mehanizme „45 ili 60 cm“. */
+const mogucnosti = () => {
+  const [a, c] = [S_[0] ?? 0, S_.at(-1) ?? 0]
+  if (S_.length > 6 || (c - a + 1 === S_.length && S_.length > 1)) return popuni(T.odDo, { od: a, do: c })
+  return popuni(T.samo, { cm: S_.join(', ') })
+}
+function naSirinu(cm: number) {
+  const e = iz && elementNa(k(), iz)
+  if (!iz || !e || cm === e.sirina) return
+  const prije = k()
+  // u dugačkom spisku širina prima se i najbliža upisanoj
+  if (S_.length > 6 && !S_.includes(cm) && cm > (S_[0] ?? 0) && cm < (S_.at(-1) ?? 0))
+    cm = S_.reduce((a, x) => (Math.abs(x - cm) < Math.abs(a - cm) ? x : a))
+  const p = promijeniSirinu(prije, iz, cm)
+  if (!p) return javi(`${T.neMozeSirina} ${mogucnosti()}`)
+  primijeni(p)
+  const ostali = promijenjeni(prije, p).map((x) => `${r.malo(r.element(x.vrsta))} ${x.sirina} cm`)
+  reci(
+    popuni(T.novaSirina, { sta: r.element(e.vrsta), cm }),
+    ostali.length ? popuni(T.uzTo, { sta: ostali.join(', ') }) : '',
+  )
+}
+const upisiSirinu = () => {
+  const cm = Number(poljeSirine.value.replace(/\D/g, ''))
+  if (cm) naSirinu(cm)
+  const e = iz && elementNa(k(), iz)
+  if (e) poljeSirine.value = String(e.sirina)
+}
+poljeSirine.addEventListener('change', upisiSirinu)
+poljeSirine.addEventListener('focus', () => poljeSirine.select())
+poljeSirine.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') upisiSirinu()
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault()
+    korakSirine(e.key === 'ArrowUp')
+  }
+})
+function korakSirine(sire: boolean) {
+  const e = iz && elementNa(k(), iz)
+  if (!e) return
+  const cm = sire ? S_.find((x) => x > e.sirina) : S_.findLast((x) => x < e.sirina)
+  if (cm !== undefined) naSirinu(cm)
 }
 const pomjeriZa = (d: number) => {
   if (!iz) return
@@ -394,15 +478,15 @@ const recuGdje = () => {
 alat.addEventListener('click', (d) => {
   const c = (d.target as Element).closest<HTMLElement>('button')
   if (!c || !iz || ugaseno(c)) return
-  const v = c.dataset.vrsta as VrstaDonjeg | undefined
+  const v = c.dataset.vrsta as VrstaDonjeg | VrstaGornjeg | undefined
   if (v) {
-    const p = meni === 'dodaj' ? dodaj(k(), iz, v) : zamijeni(k(), iz, v)
+    const p = meni === 'dodaj' ? dodaj(k(), iz, v as VrstaDonjeg) : zamijeni(k(), iz, v)
     if (!p) return javi(T.nemaMjesta)
     const poruka = meni === 'dodaj' ? T.dodato : T.zamijenjeno
     const odakle = meni
     meni = null
     primijeni(p)
-    javi(popuni(poruka, { sta: r.malo(r.element(v)), cm: elementNa(k(), p.gdje)?.sirina ?? 0 }))
+    reci(popuni(poruka, { sta: r.malo(r.element(v)), cm: elementNa(k(), p.gdje)?.sirina ?? 0 }))
     if (odakle) dugme(odakle).focus()
     return
   }
@@ -412,6 +496,7 @@ alat.addEventListener('click', (d) => {
     nadji('[data-mijenjaj]').focus()
   } else if (radi === 'lijevo') pomjeriZa(lijevoJe(iz))
   else if (radi === 'desno') pomjeriZa(-lijevoJe(iz))
+  else if (radi === 'uze' || radi === 'sire') korakSirine(radi === 'sire')
   else if (radi === 'zamijeni' || radi === 'dodaj') {
     meni = meni === radi ? null : radi
     traka()
@@ -424,7 +509,7 @@ function skloni() {
   if (!p) return
   meni = null
   primijeni(p)
-  javi([popuni(T.uklonjeno, { sta }), p.prazno ? popuni(T.ostaloPrazno, { cm: p.prazno }) : ''].join(' ').trim())
+  reci(popuni(T.uklonjeno, { sta }), p.prazno ? popuni(T.ostaloPrazno, { cm: p.prazno }) : '')
 }
 nadji('[data-mijenjaj]').addEventListener('click', () => {
   if (iz) return izaberi(null)
@@ -434,6 +519,15 @@ nadji('[data-mijenjaj]').addEventListener('click', () => {
 
 // nacrt: klik bira, strelice idu kroz elemente, sa Shift pomjeraju, Delete uklanja
 nacrt.addEventListener('keydown', (e) => {
+  const g = (e.target as Element).getAttribute('data-gore')
+  if (g !== null) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      izaberi(iz?.gore && iz.i === Number(g) ? null : { mjesto: zid, i: Number(g), gore: true })
+      nacrt.querySelector<SVGElement>(`[data-gore="${g}"]`)?.focus()
+    } else if (e.key === 'Delete' && iz?.gore) skloni()
+    return
+  }
   const i = Number((e.target as Element).getAttribute('data-el') ?? Number.NaN)
   if (Number.isNaN(i)) return
   const redom = zadnji?.redom.map((x) => x.i) ?? []
@@ -461,6 +555,7 @@ nacrt.addEventListener('keydown', (e) => {
 // ---------- prevlačenje elementa, isto na nacrtu i u 3D-u ----------
 type Vuca = { k0: Kuhinja; g0: Gdje; spoj: string; na: number }
 let vuca: Vuca | null = null
+const isti = (a: Gdje | null, c: Gdje) => !!a && a.mjesto === c.mjesto && a.i === c.i && !a.gore === !c.gore
 const pocniVucu = (g: Gdje) => {
   if (iz?.mjesto !== g.mjesto || iz.i !== g.i) izaberi(g)
   vuca = { k0: k(), g0: g, spoj: `vuca-${performance.now()}`, na: g.i }
@@ -513,20 +608,20 @@ const zavrsiVucu = (otkazano: boolean) => {
     nacrt,
     {
       pocni(e) {
-        const i = (e.target as Element).getAttribute('data-el')
-        if (i === null) return false
-        g = { mjesto: zid, i: Number(i) }
+        const [i, gore] = ['data-el', 'data-gore'].map((x) => (e.target as Element).getAttribute(x))
+        if (!i && !gore) return false
+        g = gore ? { mjesto: zid, i: Number(gore), gore: true } : { mjesto: zid, i: Number(i) }
         smjer = zid === 0 || zid === 1 ? 1 : -1
         return true
       },
       pomjeri(dx, _dy, e) {
-        if (!g || e.pointerType === 'touch') return
+        if (!g || g.gore || e.pointerType === 'touch') return
         if (!vuca) pocniVucu(g)
         vuciZa((dx / (zadnji?.m ?? 100)) * 100 * smjer)
       },
       kraj(pomjereno, otkazano) {
         if (vuca) zavrsiVucu(otkazano)
-        else if (!pomjereno && !otkazano && g) izaberi(iz?.i === g.i && iz.mjesto === g.mjesto ? null : g)
+        else if (!pomjereno && !otkazano && g) izaberi(isti(iz, g) ? null : g)
       },
     },
     PRAG,
@@ -824,19 +919,20 @@ const uCm = ([x, y]: readonly [number, number], dx: number, dy: number) =>
         e.stopImmediatePropagation()
         const okv = okviri(k())
         const i = okv.findIndex((o) => o.niz.mjesto === iz?.mjesto)
-        const x = okv[i]?.donji.find((q) => q.i === iz?.i)
+        const x = (iz.gore ? okv[i]?.gornji : okv[i]?.donji)?.find((q) => q.i === iz?.i)
         px = poCm(i, x ? (x.a + x.b) / 2 : 0, 0.5)
         strana = iz.mjesto === 0 || iz.mjesto === 1 ? 1 : -1
         return true
       },
       pomjeri(dx, dy) {
+        if (iz?.gore) return
         if (!vuca && iz) pocniVucu(iz)
         vuciZa(uCm(px, dx, dy) * strana)
       },
       kraj(pomjereno, otkazano) {
         if (vuca) return zavrsiVucu(otkazano)
         if (pomjereno || !iz) return
-        S?.otvori(brNiza(iz.mjesto), iz.i)
+        S?.otvori(brNiza(iz.mjesto), iz.i, !!iz.gore)
         izaberi(null)
       },
     },
@@ -858,14 +954,8 @@ function dodir(d: Dodir | null) {
     return
   }
   if (d.el === null) return
-  let i = d.el
-  if (d.gore) {
-    // viseći prati donjeg ispod sebe
-    const g = polozaji(n, n.gornji)[i]
-    const s = g ? (g.od + g.do) / 2 : 0
-    i = polozaji(n, n.donji).find((e) => s >= e.od && s < e.do)?.i ?? 0
-  }
-  izaberi(iz?.mjesto === n.mjesto && iz.i === i ? null : { mjesto: n.mjesto, i })
+  const g: Gdje = { mjesto: n.mjesto, i: d.el, ...(d.gore ? { gore: true } : {}) }
+  izaberi(isti(iz, g) ? null : g)
 }
 
 const stanje = nadji('#stanje')

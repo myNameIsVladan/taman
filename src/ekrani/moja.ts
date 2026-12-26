@@ -46,7 +46,8 @@ function osvjezi() {
   nadji<HTMLInputElement>('[data-sa-uredjajima]').checked = k.uredjaji.uCijeni
   nadji('[data-klasa]').textContent = s.uredjaji[0]
   nadji('[data-uredjaji]').textContent = s.uredjaji[1]
-  for (const a of svi<HTMLAnchorElement>('[data-na]')) a.href = adresa(j, a.dataset.na ?? '', k)
+  for (const a of svi<HTMLAnchorElement>('[data-na]'))
+    a.href = adresa(j, a.dataset.na ?? '', k) + (a.dataset.za ? `&za=${a.dataset.za}` : '')
   history.replaceState(null, '', adresa(j, 'moja-kuhinja', k))
   veza.value = new URL(adresa(j, 'napravite', k), location.origin).href
   const q = qrcode(0, 'L')

@@ -70,7 +70,7 @@ kuhinje-po-mjeri/
 │  │                koraci,napravite,moja-kuhinja,nacrt,uporedi,fotografija,privatnost} · 404
 │  │                api/{slika,savjetnik,stanje}.ts
 │  ├─ kuhinja/      model · raspored · pravila · ispravke · cijena · spisak · link · istorija   (čista logika, testovi pored)
-│  ├─ nacrt/        tlocrt · zid · pdf
+│  ├─ nacrt/        tlocrt · zid · listovi (kupac) · majstor · pdf
 │  ├─ 3d/           scena · soba · svjetlo (radnik) · materijali · elementi/ · uredjaji/ · setnja · dan · dotjerivanje
 │  ├─ izgled/       tokeni.css · stilovi · dijelovi (Astro)
 │  ├─ ponasanje/    klizač · povlačenje · panel · konfigurator · koraci · uvod

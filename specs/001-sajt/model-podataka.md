@@ -54,7 +54,7 @@ Jedna kuhinja, jedan račun. Ekran, PDF, poređenje i savjetnik dobijaju iste re
 | P3 | 40 cm između ploče i sudopere | zamjena mjesta ili element od 40 cm |
 | P4 | ploča nije uz visoki element ni uz zid | zamjena mjesta |
 | P5 | mašina odmah uz sudoperu | pomjeranje mašine |
-| P6 | samo dozvoljene širine, ostatak popuna | ponovno slaganje niza |
+| P6 | širina u rasponu za tu vrstu (`DOZVOLJENE`); slaganje samo predlaže standardne, ostatak popuna | ponovno slaganje niza |
 
 Ispravka se prihvata samo ako poslije nje nema nijednog novog upozorenja (FR-044).
 

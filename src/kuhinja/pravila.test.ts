@@ -81,7 +81,7 @@ const slucajevi: Record<Pravilo, { dobro: Kuhinja; lose: Kuhinja }> = {
   },
   sirina: {
     dobro: kuh([{ mjesto: 0, pocetak: 0, donji: d(`${dobar} popuna:7`) }]),
-    lose: kuh([{ mjesto: 0, pocetak: 0, donji: d(`${dobar} ladice:55`) }]),
+    lose: kuh([{ mjesto: 0, pocetak: 0, donji: d(`${dobar} ladice:25`) }]),
   },
   otvor: {
     dobro: kuh([{ mjesto: 0, pocetak: 0, donji: d(dobar) }], { otvori: [prozor] }),

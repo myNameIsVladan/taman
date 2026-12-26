@@ -59,7 +59,8 @@ test('@3d dodir fronta na slici bira element i otvara ga', async ({ page, isMobi
   if (isMobile) await page.locator('#platno').tap({ position: na })
   else await page.locator('#platno').click({ position: na })
   await expect(page.locator('#alat')).toBeVisible()
-  await expect(page.locator('[data-el-ime]')).toContainText('cm')
+  await expect(page.locator('[data-el-ime]')).not.toBeEmpty()
+  await expect(page.locator('[data-sirina]')).toHaveValue(/^\d+$/)
   await expect(page.locator('#izbor-zida')).toHaveValue('ostrvo')
   // radna ploča vodi do svog izbora u listi
   await page.click('[data-radi=gotovo]')
@@ -125,6 +126,23 @@ test('traka elementa: zamjena, dodavanje, upozorenje i „Ispravi“', async ({ 
   await expect(page.locator('#javi')).not.toBeEmpty()
 })
 
+test('širina elementa: upis i dugmad, a zid ostaje iste dužine', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite')
+  await page.locator('[data-mijenjaj]').click()
+  const niz = async () => (await kuhinja(page)).nizovi[0]
+  const zbir = async () => (await niz())?.donji.reduce((s, e) => s + e.sirina, 0)
+  const polje = page.locator('[data-sirina]')
+  await polje.fill('53')
+  await polje.press('Enter')
+  await expect(polje).toHaveValue('53')
+  expect((await niz())?.donji.some((e) => e.sirina === 53)).toBe(true)
+  expect(await zbir()).toBe(420)
+  await page.click('[data-radi=sire]')
+  await expect(polje).not.toHaveValue('53')
+  expect(await zbir()).toBe(420)
+})
+
 test('prevlačenje elementa na nacrtu mišem', async ({ page, isMobile }) => {
   test.skip(isMobile, 'na telefonu se element pomjera dugmadima')
   await bez3d(page)
@@ -132,9 +150,9 @@ test('prevlačenje elementa na nacrtu mišem', async ({ page, isMobile }) => {
   const prije = await redoslijed(page)
   const q = await page.locator('[data-nacrt] [data-el="0"]').boundingBox()
   if (!q) throw new Error('nema elementa')
-  await page.mouse.move(q.x + q.width / 2, q.y + 60)
+  await page.mouse.move(q.x + q.width / 2, q.y + q.height / 2)
   await page.mouse.down()
-  await page.mouse.move(q.x + 120, q.y + 60, { steps: 8 })
+  await page.mouse.move(q.x + 120, q.y + q.height / 2, { steps: 8 })
   await page.mouse.up()
   expect(await redoslijed(page)).not.toBe(prije)
   await page.click('[data-vrati]')

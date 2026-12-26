@@ -106,3 +106,10 @@ Ulazni dio slike je procjena i mjeri se na prvim pravim pozivima. Potrošnja se 
 - [OpenAI: slike](https://developers.openai.com/api/docs/guides/image-generation)
 - [OpenAI: cijene](https://developers.openai.com/api/docs/pricing)
 - [GSAP licenca](https://gsap.com/standard-license)
+
+## Mjere za izradu (26. 12. 2026.)
+
+- **Uljarnik:** mehanizmi se prave za elemente 15, 20 i 30 cm, unutrašnja širina 112–118, 162–168 i 262–268 mm, dubina bar 460–500 mm (Peka Snello, Emuca, Vauth-Sagel, Hettich). Zato se bira samo 15, 20 ili 30.
+- **Ladice:** dno = unutrašnja širina − 75, dužina 500 − 24; leđa = unutrašnja širina − 87, visina 84 ili 199 (Blum TANDEMBOX). Podešava se u `src/firma/izrada.ts`.
+- **Šta ima radionički nacrt:** izgledi, presjeci, tlocrt, debljine i zazori, izrezi, priključci, krojna lista i okov.
+- Debljine, zazori, visine priključaka i broj šarki su uobičajene vrijednosti, nisu iz standarda: potvrđuje ih majstor (P5).

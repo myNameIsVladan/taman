@@ -6,6 +6,7 @@ import {
   AMBIJENTI,
   DONJI,
   DOZVOLJENE,
+  DOZVOLJENE_GORE,
   duzinaZida,
   GORNJI,
   GRANICE,
@@ -17,7 +18,6 @@ import {
   type Otvor,
   POPUNA_DO,
   preklapa,
-  SIRINE,
   type Tacka,
   UREDJAJI,
   type Zid,
@@ -25,7 +25,10 @@ import {
 } from './model.ts'
 
 export type Procitano = { kuhinja: Kuhinja; zamjene: Polje[] } | { greska: 'ostecen' | 'nepoznata-verzija' }
-const VERZIJA = '1'
+/** Bita za vrstu donjeg elementa, po verziji zapisa. */
+const VERZIJE: Record<string, number> = { 1: 4, 2: 5 }
+const VERZIJA = '2'
+const BITA_GORE = 4
 const MJESTA: Mjesto[] = [0, 1, 2, 3, 'ostrvo']
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 
@@ -118,13 +121,13 @@ export function zapisi(k: Kuhinja): string {
     p.pisi(n.pocetak, 10)
     p.pisi(n.duzina, 10)
     if (n.mjesto === 'ostrvo') p.pisi(n.odmak ?? 0, 10)
-    for (const [spisak, elementi] of [
-      [DONJI, n.donji],
-      [GORNJI, n.gornji],
+    for (const [spisak, elementi, bita] of [
+      [DONJI, n.donji, VERZIJE[VERZIJA] as number],
+      [GORNJI, n.gornji, BITA_GORE],
     ] as const) {
       p.pisi(elementi.length, 5)
       for (const e of elementi) {
-        red(spisak as readonly string[], e.vrsta, 4)
+        red(spisak as readonly string[], e.vrsta, bita)
         p.pisi(e.sirina, e.vrsta === 'praznina' ? 10 : 7)
       }
     }
@@ -139,7 +142,7 @@ export function zapisi(k: Kuhinja): string {
   return VERZIJA + p.kraj()
 }
 
-function procitaj1(s: string): { kuhinja: Kuhinja; zamjene: Polje[] } {
+function razlozi(s: string, bitaDolje: number): { kuhinja: Kuhinja; zamjene: Polje[] } {
   const c = new Citac(s)
   const tacka = (): Tacka => ({ zid: c.citaj(2) as Zid, od: c.citaj(10) })
   const oblik = c.iz(OBLICI, 3)
@@ -155,13 +158,13 @@ function procitaj1(s: string): { kuhinja: Kuhinja; zamjene: Polje[] } {
     const pocetak = c.citaj(10)
     const duzina = c.citaj(10)
     const odmak = mjesto === 'ostrvo' ? { odmak: c.citaj(10) } : {}
-    const elementi = <V extends string>(spisak: readonly V[]) =>
+    const elementi = <V extends string>(spisak: readonly V[], bita: number) =>
       Array.from({ length: c.citaj(5) }, () => {
-        const vrsta = c.iz(spisak, 4)
+        const vrsta = c.iz(spisak, bita)
         return { vrsta, sirina: c.citaj(vrsta === 'praznina' ? 10 : 7) }
       })
-    const donji = elementi(DONJI)
-    return { mjesto, pocetak, duzina, ...odmak, donji, gornji: elementi(GORNJI) }
+    const donji = elementi(DONJI, bitaDolje)
+    return { mjesto, pocetak, duzina, ...odmak, donji, gornji: elementi(GORNJI, BITA_GORE) }
   })
   const zamjene: Polje[] = []
   const izbor = Object.fromEntries(
@@ -221,18 +224,17 @@ export function uGranicama(k: Kuhinja): boolean {
       e.vrsta === 'praznina' || (e.sirina >= 1 && e.sirina <= POPUNA_DO)
     return (
       n.donji.every((e) => DOZVOLJENE[e.vrsta]?.includes(e.sirina) ?? popuna(e)) &&
-      n.gornji.every((e) =>
-        e.vrsta === 'popuna' || e.vrsta === 'praznina' ? popuna(e) : SIRINE.includes(e.sirina as 30),
-      )
+      n.gornji.every((e) => DOZVOLJENE_GORE[e.vrsta]?.includes(e.sirina) ?? popuna(e))
     )
   })
 }
 
 export function procitaj(zapis: string): Procitano {
   if (zapis.length < 2) return { greska: 'ostecen' }
-  if (zapis[0] !== VERZIJA) return { greska: 'nepoznata-verzija' }
+  const bitaDolje = VERZIJE[zapis[0] as string]
+  if (!bitaDolje) return { greska: 'nepoznata-verzija' }
   try {
-    return procitaj1(zapis.slice(1))
+    return razlozi(zapis.slice(1), bitaDolje)
   } catch (e) {
     if (e instanceof Lose) return { greska: 'ostecen' }
     throw e
