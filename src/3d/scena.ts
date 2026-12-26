@@ -248,7 +248,8 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     prekini = 0
   }
 
-  async function postavi(nova: Kuhinja) {
+  /** Sa `prazna` se svjetlo računa kao da ormara nema, a ekspozicija ostaje ista. */
+  async function postavi(nova: Kuhinja, prazna = false) {
     k = nova
     O = okviri(k)
     prostor = { w: k.prostor.sirina / 100, d: k.prostor.dubina / 100, kutije: kutije(k, O) }
@@ -317,7 +318,8 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     izmjeri()
     pustiDan(danas)
 
-    const nova_ = JSON.stringify([s, k.izbor.ambijent, k.izbor.boja, prostor.kutije])
+    const zaSvjetlo = prazna ? [] : prostor.kutije
+    const nova_ = JSON.stringify([s, k.izbor.ambijent, k.izbor.boja, zaSvjetlo])
     if (nova_ === kljucSvjetla) return
     kljucSvjetla = nova_
     const m = await izracunaj({
@@ -325,16 +327,23 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
       nebo: L.nebo,
       sunce: L.sunce,
       okviri: O.map(({ o, x, n, duzina, ostrvo }) => ({ o, x, n, duzina, ostrvo })),
-      kutije: prostor.kutije,
+      kutije: zaSvjetlo,
       boja: ALBEDO[k.izbor.boja] ?? ZID0,
     })
     if (!m) return
     mjera = m.ms
+    postaviSlojeve(U, m)
+    if (prazna) {
+      prekini = 0
+      return
+    }
     prosjekSvjetla = m.prosjek
     bojaSvjetla = m.boja
-    postaviSlojeve(U, m)
     // tamnija soba se slika duže; pogled kroz prozor zato ne smije da izgori
     izlaz = Math.min(5, Math.max(0.85, (IZLAZ_PREMA / m.prosjek) ** 0.78))
+    // mala soba nema šta da odbije svjetlo, pa se slika svjetlije; velika ostaje kao odobrena kuhinja od oraha
+    const mala = Math.min(1, Math.max(0, (39 - prostor.w * prostor.d) / 19))
+    izlaz *= 1 + mala * (1.62 * (0.233 / m.prosjek) ** 0.2 - 1)
     // foto-aparat dijelom poništi boju svjetla: bijeli zid u sjeni ne smije da bude plav
     const wb = (q: 0 | 2) => ((BOJA_PREMA[q] as number) / m.boja[q]) ** 0.55
     bijelo.set(wb(0), 1, wb(2))
@@ -405,7 +414,7 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     const w = platno.clientWidth || 16
     const h = platno.clientHeight || 9
     rub = o.rub?.() ?? BEZ_RUBA
-    P = pogledi(k, O, w / h, rub)
+    P = pogledi(k, O, w / h, rub, punaLadica())
   }
   const velicina = () => {
     const w = platno.clientWidth || 16
@@ -712,7 +721,7 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     sakrijOstrvo(-1)
     pustiDan(noc)
     kuh.visible = !prazno
-    const lad = pogled === 'ladica' ? punaLadica() : undefined
+    const lad = pogled === 'ladica' ? punaLadica()?.g : undefined
     for (const g of pokretni) postaviNa(g, otvoreno || g === lad ? 1 : 0)
     if (!o.samoSlike || platno.width !== w || platno.height !== h) {
       R.setPixelRatio(1)
@@ -722,7 +731,7 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     }
     rub = BEZ_RUBA
     kam.aspect = w / h
-    const m = pogledi(k, O, w / h)[pogled]
+    const m = pogledi(k, O, w / h, BEZ_RUBA, punaLadica())[pogled]
     if (kamera) {
       kam.position.set(...kamera.iz)
       kam.fov = kamera.fov
@@ -751,17 +760,19 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     pustiDan(staro.d)
     return u
   }
-  const sirinaOd = (g: THREE.Object3D) => {
+  function sirinaOd(g: THREE.Object3D) {
     const u = stanjeOd(g)
     const e = O[u.niz]?.donji.find((q) => q.i === u.el)
     return e ? e.b - e.a : 0
   }
 
   /** Najšira ladica sa posuđem, gornja od dvije. */
-  const punaLadica = () =>
-    pokretni
+  function punaLadica() {
+    const g = pokretni
       .filter((g) => stanjeOd(g).sadrzaj)
       .reduce<THREE.Group | undefined>((n, g) => (n && sirinaOd(n) > sirinaOd(g) ? n : g), undefined)
+    return g && { g, niz: stanjeOd(g).niz, el: stanjeOd(g).el }
+  }
 
   await postavi(prva)
   velicina()
@@ -821,10 +832,11 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
       prekini = 0
     },
     otvoriLadicu(da = true) {
-      const g = punaLadica()
-      if (g) otvori(g, da)
+      const l = punaLadica()
+      if (l) otvori(l.g, da)
       prekini = 0
     },
+    imaLadicu: () => !!punaLadica(),
     /** Za provjeru boja prema renderu (testovi/boje). */
     unutra: () => ({
       kuh,
@@ -832,7 +844,7 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
       sunce: sunce0.clone().sub(sunce.target.position).normalize().toArray(),
       izlaganje: izlaganje.value.toArray(),
       kamera: (n: Pogled, a: number) => {
-        const m = pogledi(k, O, a)[n]
+        const m = pogledi(k, O, a, BEZ_RUBA, punaLadica())[n]
         return { p: m.p.toArray(), c: m.c.toArray(), fov: m.fov }
       },
     }),

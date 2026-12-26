@@ -128,6 +128,12 @@ const uAdresu = () => {
   nadji<HTMLAnchorElement>('[data-koraci-veza]').href = put(j, 'koraci') + h
   for (const a of svi<HTMLAnchorElement>('[data-moja-veza]')) a.href = put(j, 'moja-kuhinja') + h
 }
+/** Kuhinja bez ladice sa posuđem nema šta da pokaže u tom pogledu. */
+const ladicaIma = () => {
+  const ima = !S || S.imaLadicu()
+  nadji('[data-pogled=ladica]').hidden = !ima
+  if (!ima && pogled === 'ladica') nadji('[data-pogled=cijela]').click()
+}
 let ceka = 0
 /** Najviše jedna gradnja po kadru; račun svjetla ide svojim putem u pozadini. */
 function uSliku(kadar: boolean) {
@@ -138,7 +144,7 @@ function uSliku(kadar: boolean) {
   trebaKadar ||= kadar
   ceka = requestAnimationFrame(() => {
     ceka = 0
-    S?.postavi(k()).catch(prekini)
+    S?.postavi(k()).then(ladicaIma).catch(prekini)
     if (trebaKadar && !vuce) {
       trebaKadar = false
       if (!hoda()) S?.idi(pogled, 0.7)

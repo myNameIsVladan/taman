@@ -181,13 +181,20 @@ export function napraviSobu(
       // pogled napolju: polukrug oko prozora, pa nema ruba ni kad se gleda ukoso
       const Rp = 9
       const lukVis = 13
-      const luk = new THREE.CylinderGeometry(Rp, Rp, lukVis, 48, 1, true, 0, Math.PI)
+      const ispod = lukVis / 4
+      const luk = new THREE.CylinderGeometry(Rp, Rp, lukVis + ispod, 48, 5, true, 0, Math.PI)
+      const V_ = luk.getAttribute('position') as THREE.BufferAttribute
       const U = luk.getAttribute('uv') as THREE.BufferAttribute
       // slika je 16 : 9 i preslikava se dva puta duž polukruga; iznad nje se nastavlja nebo
-      for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * 2, U.getY(i) * 1.6)
+      // ispod slike ide njen odraz, da se kroz prozor do poda ne vidi praznina
+      for (let i = 0; i < U.count; i++) {
+        const v = ((V_.getY(i) + (lukVis - ispod) / 2) / lukVis) * 1.6
+        // slika se ponavlja kao u ogledalu; kod užeg prozora spoj ne smije da padne na sredinu
+        U.setXY(i, U.getX(i) * 2 + (o.sirina < 3 ? 0.42 : 0), Math.abs(v))
+      }
       const m = new THREE.Mesh(luk, M.pogled)
       const [mx, , mz] = t((b0 + b1) / 2, 0, 0)
-      m.position.set(mx, 1.2 - lukVis * 0.27 + lukVis / 2, mz)
+      m.position.set(mx, 1.2 - lukVis * 0.27 + (lukVis - ispod) / 2, mz)
       m.rotation.y = { kuhinja: Math.PI / 2, naspram: -Math.PI / 2, lijevi: Math.PI, desni: 0 }[zid]
       g.add(m)
     }

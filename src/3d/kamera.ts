@@ -49,6 +49,8 @@ export function pogledi(
   O: Okvir[],
   aspekt: number,
   rub: Rub = BEZ_RUBA,
+  /** Element čija se ladica otvara. */
+  uLadici?: { niz: number; el: number },
 ): Record<Pogled, Mjesto> & { ugao: number; siri: number } {
   const W = k.prostor.sirina / 100
   const D = k.prostor.dubina / 100
@@ -65,8 +67,12 @@ export function pogledi(
   if (k.oblik === 'paralelna') {
     const odDesno = !k.otvori.some((o) => o.zid === 1)
     const L = Math.max(...O.map((o) => o.duzina))
-    p = odDesno ? V(W + 1, 1.5, D * 0.5) : V(-1, 1.5, D * 0.5)
-    c = odDesno ? V(W - L * 0.62, 1.08, D * 0.48) : V(L * 0.62, 1.08, D * 0.48)
+    // dalje od reda sa visokim ormarima, da ne pokriju pola slike
+    const visoki = (o: Okvir) => o.donji.filter((e) => e.vrsta === 'frizider' || e.vrsta === 'rerna').length
+    const drugi = O.find((o) => o !== glavni) ?? glavni
+    const strana = visoki(glavni) > visoki(drugi) ? 0.62 : visoki(drugi) > visoki(glavni) ? 0.38 : 0.5
+    p = V(odDesno ? W + 1 : -1, 1.5, D * strana)
+    c = V(odDesno ? W - L * 0.62 : L * 0.62, 1.08, D * 0.47)
     siri = 0.55
   } else if (k.oblik === 'L' && krak) {
     const desno = krak.niz.mjesto === 1
@@ -123,7 +129,9 @@ export function pogledi(
   const red = O.flatMap((o) =>
     o.donji.filter((e) => e.vrsta === 'ladice' || e.vrsta === 'ploca').map((e) => ({ o, e, w: e.b - e.a })),
   )
-  const lad = red.sort((a, b) => b.w - a.w)[0]
+  const lad =
+    red.find((x) => uLadici && O.indexOf(x.o) === uLadici.niz && x.e.i === uLadici.el) ??
+    red.sort((a, b) => b.w - a.w)[0]
   const ls = lad ? (lad.e.a + lad.e.b) / 2 : m
   const lo = lad?.o ?? glavni
   return {

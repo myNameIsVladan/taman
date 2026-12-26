@@ -176,7 +176,7 @@ export const BOJE_PODA: Record<string, [number, number, number]> = {
 /** Koliko koji front vraća svjetla, za račun odbijanja. */
 export const ALBEDO: Record<string, [number, number, number]> = {
   orah: [0.13, 0.062, 0.03],
-  hrast: [0.3, 0.183, 0.096],
+  hrast: [0.4, 0.275, 0.16],
   plava: [0.13, 0.168, 0.212],
   antracit: [0.025, 0.028, 0.031],
   maslina: [0.127, 0.144, 0.084],
@@ -213,7 +213,7 @@ export function napraviMaterijale(T: Teksture, U: Vrijednosti) {
   /** Oznaka iz ponude → materijal; drvo ima godove, ostalo je lak. */
   const boja: Record<string, THREE.Material> = {
     orah: f({ map: T.orah, bumpMap: T.orah, bumpScale: 0.35, roughness: 0.43, specularIntensity: 0.9 }),
-    hrast: f({ map: T.orah, bumpMap: T.orah, bumpScale: 0.3, roughness: 0.5, color: rgb(2.3, 2.95, 3.2) }),
+    hrast: f({ map: T.orah, bumpMap: T.orah, bumpScale: 0.3, roughness: 0.5, color: rgb(3.08, 4.44, 5.3) }),
     plava: lak(0x65727f),
     antracit: lak(0x2c2f31),
     maslina: lak(0x646a52),

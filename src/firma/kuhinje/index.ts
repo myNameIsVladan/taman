@@ -89,7 +89,6 @@ const zadato: Record<OznakaKuhinje, Zadato> = {
         obloga: 'plocice',
         rucka: 'crna',
         slavina: 'crna',
-        led: false,
       },
     },
   },
