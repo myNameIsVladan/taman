@@ -97,13 +97,16 @@ polje.addEventListener('change', async () => {
   const f = polje.files?.[0]
   if (!f) return
   greskaFoto.textContent = ''
-  const r = await pripremi(f)
+  const { slika: r, sitna, w, h } = await pripremi(f)
   // isti fajl može da se izabere ponovo
   polje.value = ''
   if (typeof r === 'string') {
-    greskaFoto.textContent = T[r]
+    greskaFoto.className = 'greska'
+    greskaFoto.textContent = popuni(T[r], { w, h })
     return
   }
+  greskaFoto.className = sitna ? 'sit' : 'greska'
+  greskaFoto.textContent = sitna ? popuni(T.sitna, { w, h }) : ''
   fotografija = r
   URL.revokeObjectURL(adresaFoto)
   adresaFoto = URL.createObjectURL(r)
@@ -120,7 +123,10 @@ saglasnost.addEventListener('change', () => {
 type Odgovor = { slika?: string; preostalo?: number; greska?: string; kada?: string }
 let redni = 0
 async function napravi() {
-  greskaFoto.textContent = fotografija ? '' : T.fali
+  if (!fotografija) {
+    greskaFoto.className = 'greska'
+    greskaFoto.textContent = T.fali
+  }
   greskaSag.textContent = saglasnost.checked ? '' : T.faliSaglasnost
   if (!fotografija) return polje.focus()
   if (!saglasnost.checked) return saglasnost.focus()

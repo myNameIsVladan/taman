@@ -79,8 +79,13 @@ test('fotografija: razlog kad ne uspije, pa ponovo', async ({ page }) => {
   await page.goto('/fotografija')
   await page.setInputFiles('#foto', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('nije slika') })
   await expect(page.locator('[data-greska=foto]')).toHaveText(me.foto.format)
+  // ikona se odbija, a umanjena slika iz pretrage prolazi uz napomenu
+  const tacka = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+  await page.setInputFiles('#foto', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from(tacka, 'base64') })
+  await expect(page.locator('[data-greska=foto]')).toContainText('samo 1 × 1 tačaka')
   await page.setInputFiles('#foto', 'public/slike/uzorci/antracit.webp')
-  await expect(page.locator('[data-greska=foto]')).toHaveText(me.foto.mala)
+  await expect(page.locator('[data-greska=foto]')).toContainText('300 × 200')
+  await expect(page.locator('[data-fajl-tekst]')).toHaveText(me.foto.drugaFoto)
   await page.setInputFiles('#foto', SLIKA)
   await page.check('#saglasnost')
   await page.click('[data-napravi]')
