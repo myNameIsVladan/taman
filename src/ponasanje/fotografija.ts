@@ -58,3 +58,21 @@ export async function pripremiRender(adresa: string): Promise<Blob | null> {
   const { slika } = await nacrtaj(await (await fetch(adresa)).blob())
   return typeof slika === 'string' ? null : slika
 }
+
+/** Klik dok se izabrana slika još priprema čeka da ona bude gotova; ponovljen klik u međuvremenu ne važi. */
+export function redom() {
+  let posao: Promise<unknown> = Promise.resolve()
+  let ceka = false
+  return {
+    pripremi(f: () => Promise<void>) {
+      posao = Promise.allSettled([posao, f()])
+    },
+    async poslije(f: () => unknown) {
+      if (ceka) return
+      ceka = true
+      await posao
+      ceka = false
+      f()
+    },
+  }
+}

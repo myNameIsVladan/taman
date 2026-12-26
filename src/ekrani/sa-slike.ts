@@ -5,7 +5,7 @@ import { procitaj } from '../kuhinja/link.ts'
 import type { Kuhinja } from '../kuhinja/model.ts'
 import { ZID_SA_SLIKE } from '../kuhinja/sa-slike.ts'
 import { imeIzbora } from '../nacrt/sadrzaj.ts'
-import { pripremi } from '../ponasanje/fotografija.ts'
+import { pripremi, redom } from '../ponasanje/fotografija.ts'
 import { uCentimetre } from '../ponasanje/mjera.ts'
 import { brojevi, uzBroj } from '../tekst/brojevi.ts'
 import { type Jezik, tekst } from '../tekst/index.ts'
@@ -46,6 +46,7 @@ const polje = nadji<HTMLInputElement>('#slika')
 const duzina = nadji<HTMLInputElement>('#duzina')
 const saglasnost = nadji<HTMLInputElement>('#saglasnost')
 const greska = (g: string) => nadji(`[data-greska=${g}]`)
+const red = redom()
 let slika: Blob | null = null
 let adresaSlike = ''
 async function primi(f: File) {
@@ -67,13 +68,16 @@ async function primi(f: File) {
   nadji('[data-primjer-opis]').hidden = true
   nadji('[data-fajl-tekst]').textContent = T.druga
 }
-polje.addEventListener('change', async () => {
-  const f = polje.files?.[0]
-  if (!f) return
-  await primi(f)
-  // isti fajl može da se izabere ponovo
-  polje.value = ''
-})
+polje.addEventListener('change', () =>
+  red.pripremi(async () => {
+    const f = polje.files?.[0]
+    if (!f) return
+    greska('slika').textContent = ''
+    await primi(f)
+    // isti fajl može da se izabere ponovo
+    polje.value = ''
+  }),
+)
 saglasnost.addEventListener('change', () => {
   greska('saglasnost').textContent = ''
 })
@@ -103,7 +107,7 @@ type Odgovor = {
 let redni = 0
 async function slozi() {
   const L = cm()
-  if (!slika) {
+  if (!slika && !greska('slika').textContent) {
     greska('slika').className = 'greska'
     greska('slika').textContent = T.fali
   }
@@ -138,7 +142,7 @@ async function slozi() {
   nadji('[data-razlog]').textContent = razlog ?? F.nedostupno
   pokazi('greska')
 }
-nadji('[data-slozi]').addEventListener('click', slozi)
+nadji('[data-slozi]').addEventListener('click', () => red.poslije(slozi))
 nadji('[data-odustani]').addEventListener('click', async () => {
   redni++
   pokazi('izbor')
@@ -211,7 +215,10 @@ function gotovo(k: Kuhinja, o: Odgovor, procjena: boolean, moj: number) {
     })
 }
 
-uzmiUzor().then((f) => f && primi(f))
+red.pripremi(async () => {
+  const f = await uzmiUzor()
+  if (f) await primi(f)
+})
 stanjeAi().then((s) => {
   sutra = s.kada
   if (!s.ukljuceno) return limit(T.iskljuceno, T.iskljucenoOpis, false)

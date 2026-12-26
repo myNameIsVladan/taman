@@ -4,7 +4,7 @@ import { Istorija } from '../kuhinja/istorija.ts'
 import { zapisi } from '../kuhinja/link.ts'
 import { imeKuhinje } from '../nacrt/sadrzaj.ts'
 import { zahtjevZaSliku } from '../nacrt/zahtjev.ts'
-import { pripremi, pripremiRender } from '../ponasanje/fotografija.ts'
+import { pripremi, pripremiRender, redom } from '../ponasanje/fotografija.ts'
 import { javi } from '../ponasanje/javi.ts'
 import { ostava } from '../ponasanje/ostava.ts'
 import { uzBroj } from '../tekst/brojevi.ts'
@@ -100,30 +100,33 @@ const greskaFoto = nadji('[data-greska=foto]')
 const greskaSag = nadji('[data-greska=saglasnost]')
 const greskaUzor = nadji('[data-greska=uzor]')
 const primjer = nadji<HTMLImageElement>('[data-primjer-slika]')
+const red = redom()
 let fotografija: Blob | null = null
 let adresaFoto = ''
-polje.addEventListener('change', async () => {
-  const f = polje.files?.[0]
-  if (!f) return
-  greskaFoto.textContent = ''
-  const { slika: r, sitna, w, h } = await pripremi(f)
-  // isti fajl može da se izabere ponovo
-  polje.value = ''
-  if (typeof r === 'string') {
-    greskaFoto.className = 'greska'
-    greskaFoto.textContent = popuni(T[r], { w, h })
-    return
-  }
-  greskaFoto.className = sitna ? 'sit' : 'greska'
-  greskaFoto.textContent = sitna ? popuni(T.sitna, { w, h }) : ''
-  fotografija = r
-  URL.revokeObjectURL(adresaFoto)
-  adresaFoto = URL.createObjectURL(r)
-  for (const i of [primjer, ...svi<HTMLImageElement>('[data-prije-slika]')]) i.src = adresaFoto
-  primjer.alt = T.vasa
-  nadji('[data-primjer-opis]').hidden = true
-  nadji('[data-fajl-tekst]').textContent = T.drugaFoto
-})
+polje.addEventListener('change', () =>
+  red.pripremi(async () => {
+    const f = polje.files?.[0]
+    if (!f) return
+    greskaFoto.textContent = ''
+    const { slika: r, sitna, w, h } = await pripremi(f)
+    // isti fajl može da se izabere ponovo
+    polje.value = ''
+    if (typeof r === 'string') {
+      greskaFoto.className = 'greska'
+      greskaFoto.textContent = popuni(T[r], { w, h })
+      return
+    }
+    greskaFoto.className = sitna ? 'sit' : 'greska'
+    greskaFoto.textContent = sitna ? popuni(T.sitna, { w, h }) : ''
+    fotografija = r
+    URL.revokeObjectURL(adresaFoto)
+    adresaFoto = URL.createObjectURL(r)
+    for (const i of [primjer, ...svi<HTMLImageElement>('[data-prije-slika]')]) i.src = adresaFoto
+    primjer.alt = T.vasa
+    nadji('[data-primjer-opis]').hidden = true
+    nadji('[data-fajl-tekst]').textContent = T.drugaFoto
+  }),
+)
 // ---------- slika kuhinje, nije obavezna ----------
 const poljeUzor = nadji<HTMLInputElement>('#uzor')
 const slikaUzora = nadji<HTMLImageElement>('[data-uzor-slika]')
@@ -138,14 +141,16 @@ function postaviUzor(b: Blob | null) {
   nadji('[data-uzor-ukloni]').hidden = !b
   nadji('[data-koja-red]').hidden = !!b
 }
-poljeUzor.addEventListener('change', async () => {
-  const f = poljeUzor.files?.[0]
-  if (!f) return
-  const { slika: r, w, h } = await pripremi(f)
-  poljeUzor.value = ''
-  greskaUzor.textContent = typeof r === 'string' ? popuni(T[r], { w, h }) : ''
-  if (typeof r !== 'string') postaviUzor(r)
-})
+poljeUzor.addEventListener('change', () =>
+  red.pripremi(async () => {
+    const f = poljeUzor.files?.[0]
+    if (!f) return
+    const { slika: r, w, h } = await pripremi(f)
+    poljeUzor.value = ''
+    greskaUzor.textContent = typeof r === 'string' ? popuni(T[r], { w, h }) : ''
+    if (typeof r !== 'string') postaviUzor(r)
+  }),
+)
 nadji('[data-uzor-ukloni]').addEventListener('click', () => {
   postaviUzor(null)
   greskaUzor.textContent = ''
@@ -167,7 +172,7 @@ saglasnost.addEventListener('change', () => {
 type Odgovor = { slika?: string; preostalo?: number; greska?: string; kada?: string }
 let redni = 0
 async function napravi() {
-  if (!fotografija) {
+  if (!fotografija && !greskaFoto.textContent) {
     greskaFoto.className = 'greska'
     greskaFoto.textContent = T.fali
   }
@@ -210,7 +215,7 @@ async function napravi() {
   pokazi('greska')
 }
 let poslato = false
-nadji('[data-napravi]').addEventListener('click', napravi)
+nadji('[data-napravi]').addEventListener('click', () => red.poslije(napravi))
 nadji('[data-odustani]').addEventListener('click', async () => {
   redni++
   pokazi('izbor')

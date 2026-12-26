@@ -75,6 +75,36 @@ test('kuhinja sa slike: pročita se, kaže šta je približno i otvara se u konf
   await expect(page).toHaveURL((u) => u.pathname === '/napravite' && u.hash === `#k=${zapisi(plava)}`)
 })
 
+test('klik dok se slika još priprema čeka sliku, i šalje se samo jednom', async ({ page }) => {
+  await page.addInitScript(() => {
+    const pravi = window.createImageBitmap.bind(window) as (...a: unknown[]) => Promise<ImageBitmap>
+    window.createImageBitmap = (async (...a: unknown[]) => {
+      await new Promise((g) => setTimeout(g, 1200))
+      return pravi(...a)
+    }) as typeof window.createImageBitmap
+  })
+  const poslato = await priprema(page, {
+    '/api/prepoznaj': [422, { greska: 'nije_kuhinja' }],
+    '/api/slika': [503, { greska: 'ai_nedostupan' }],
+  })
+  await page.goto('/sa-slike')
+  await page.check('#saglasnost')
+  await page.setInputFiles('#slika', SOBA)
+  await page.click('[data-slozi]')
+  await page.click('[data-slozi]')
+  await expect(page.locator('[data-razlog]')).toHaveText(me.slk.nijeKuhinja)
+  expect(poslato).toHaveLength(1)
+  // na fotografiji: slika kuhinje koja se još priprema mora da ode uz sobu
+  await page.goto('/fotografija')
+  await page.check('#saglasnost')
+  await page.setInputFiles('#foto', SOBA)
+  await page.setInputFiles('#uzor', SLIKA)
+  await page.click('[data-napravi]')
+  await expect(stanje(page, 'greska')).toBeVisible()
+  expect(poslato).toHaveLength(2)
+  expect(poslato[1]?.tijelo).toContain('name="uzor"')
+})
+
 test('kuhinja sa slike: razlog kad ne uspije, i limit', async ({ page }) => {
   await priprema(page, { '/api/prepoznaj': [422, { greska: 'nije_kuhinja' }] })
   await page.goto('/sa-slike')

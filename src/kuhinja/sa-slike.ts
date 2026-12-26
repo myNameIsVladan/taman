@@ -47,6 +47,8 @@ export const ZID_SA_SLIKE = [180, 600] as const
 const KRAK = [90, 510] as const
 /** Krak se na slikama skoro uvijek završava slobodno, a ne u zidu. */
 const IZA_KRAKA = 100
+/** Soba je bar ovoliko široka: kraći niz ne znači i uzak prostor, a sa strane se kuhinja vidi kao na slici. */
+const SOBA = { L: 420, zid: 360, ostrvo: 420 } as const
 const uz = (v: number, [a, b]: readonly [number, number]) => Math.min(b, Math.max(a, v))
 const RASTE = new Set<VrstaDonjeg>(['ladice', 'vrata', 'tri-ladice', 'ladica-vrata', 'police'])
 const [NAJUZE, NAJSIRE] = [30, 100]
@@ -242,7 +244,12 @@ export function izSlike({ redovi, izbor }: Izvor, duzina: number | null = null):
   const dOstrva = Math.round(uz(zbir(r.ostrvo), [120, 250]) / 10) * 10
   const najduziKrak = Math.max(desni ? krak(r.desni) : 0, lijevi ? krak(r.lijevi) : 0)
   const prostor: Prostor = {
-    sirina: oblik === 'ostrvo' ? Math.max(L, dOstrva + 150) : L,
+    sirina:
+      oblik === 'ostrvo'
+        ? Math.max(L, dOstrva + 150, SOBA.ostrvo)
+        : (oblik === 'L' || oblik === 'zid') && (duzina === null || naKraku)
+          ? Math.max(L, SOBA[oblik])
+          : L,
     dubina:
       oblik === 'ostrvo'
         ? 480
@@ -253,7 +260,10 @@ export function izSlike({ redovi, izbor }: Izvor, duzina: number | null = null):
             : 300,
     visina: 260,
   }
-  const plan: Plan[] = [{ mjesto: 0, pocetak: 0, duzina: L, red: r.glavni }]
+  const plan: Plan[] = [
+    // uz desni krak glavni niz počinje dalje od lijevog zida, da se u uglu sastanu
+    { mjesto: 0, pocetak: oblik === 'L' && desni ? prostor.sirina - L : 0, duzina: L, red: r.glavni },
+  ]
   if (krakovi && desni) plan.push({ mjesto: 1, pocetak: UGAO, duzina: krak(r.desni), red: r.desni })
   if (krakovi && lijevi) plan.push({ mjesto: 3, pocetak: UGAO, duzina: krak(r.lijevi), red: r.lijevi })
   if (oblik === 'paralelna') {
@@ -332,11 +342,13 @@ const UZ_UGAO = [
 function kaoNaSlici(o: Osnova, plan: Plan[], lijevo: boolean, desno: boolean, zadato: boolean): Kuhinja | null {
   for (const [naZidu, naKraku] of lijevo || desno ? UZ_UGAO : []) {
     const dodatak = zadato ? 0 : naZidu * (Number(lijevo) + Number(desno))
-    const siri = plan.map((p) => ({
-      ...p,
-      duzina: p.duzina + (p.mjesto === 0 ? dodatak : zadato ? 0 : naKraku),
-    }))
-    const prostor = { ...o.prostor, sirina: o.prostor.sirina + dodatak }
+    const zid = (plan[0]?.duzina ?? 0) + dodatak
+    const prostor = { ...o.prostor, sirina: Math.max(o.prostor.sirina, zid) }
+    const siri = plan.map((p) =>
+      p.mjesto === 0
+        ? { ...p, duzina: zid, pocetak: desno && !lijevo ? prostor.sirina - zid : p.pocetak }
+        : { ...p, duzina: p.duzina + (zadato ? 0 : naKraku) },
+    )
     if (prostor.sirina > ZID_SA_SLIKE[1]) continue
     const k = redom({ ...o, prostor }, siri, lijevo, desno, [naZidu, naKraku], false)
     if (k) return k
@@ -368,7 +380,14 @@ function redom(
     const uglova = glavni ? Number(ugaoLijevo) + Number(ugaoDesno) : 0
     const krak = p.mjesto === 1 || p.mjesto === 3
     const mjesta = p.duzina - uglova * (UGAO + naZidu) - (krak ? naKraku : 0)
-    const e = naDuzinu(okoPloce(red, glavni && !ugaoLijevo, glavni && !ugaoDesno), mjesta)
+    const e = naDuzinu(
+      okoPloce(
+        red,
+        glavni && p.pocetak === 0 && !ugaoLijevo,
+        glavni && p.pocetak + p.duzina === osnova.prostor.sirina && !ugaoDesno,
+      ),
+      mjesta,
+    )
     if (!e) return null
     const donji = glavni
       ? [...(ugaoLijevo ? [ugao, ...uz(naZidu, 3)] : []), ...e, ...(ugaoDesno ? [...uz(naZidu, 1), ugao] : [])]

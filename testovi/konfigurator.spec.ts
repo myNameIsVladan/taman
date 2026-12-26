@@ -182,7 +182,10 @@ test('viseći mijenjaju mjesta: dugme, miš i tastatura', async ({ page, isMobil
   expect(await gornji()).not.toBe(poslije)
   if (isMobile) return
   await page.goto('/napravite?od=orah')
-  const q = await page.locator('[data-nacrt] [data-gore="1"]').boundingBox()
+  // crtež se pri otvaranju stranice zamijeni jednom, pa se mjeri tek kad stoji
+  await expect.poll(() => prvi.boundingBox()).not.toBeNull()
+  await page.waitForLoadState('networkidle')
+  const q = await prvi.boundingBox()
   if (!q) throw new Error('nema visećeg')
   await page.mouse.move(q.x + q.width / 2, q.y + q.height / 2)
   await page.mouse.down()

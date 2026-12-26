@@ -95,6 +95,20 @@ describe('kuhinja sa slike', () => {
     const k = ispravna(izSlike({ redovi: redovi({ glavni: visoki, lijevi: strana }), izbor }, 420))
     expect((k.nizovi.find((n) => n.mjesto === 3)?.duzina ?? 0) + 90).toBe(420)
   })
+  it('soba je šira od kratkog niza, a uz desni krak nizovi se sastaju u uglu', () => {
+    const visoki = [e('frizider', 60, 'nista'), e('rerna', 60, 'nista')]
+    const strana = [e('masina', 60), e('sudopera', 80), e('vrata', 60), e('ploca', 80)]
+    for (const x of [{ lijevi: strana }, { desni: strana }]) {
+      const k = ispravna(izSlike({ redovi: redovi({ glavni: visoki, ...x }), izbor }))
+      expect(k.prostor.sirina).toBe(420)
+      const n = k.nizovi[0]
+      if ('desni' in x) expect((n?.pocetak ?? 0) + (n?.duzina ?? 0)).toBe(420)
+      else expect(n?.pocetak).toBe(0)
+    }
+    expect(ispravna(izSlike({ redovi: redovi({ glavni: red.slice(1, 4) }), izbor })).prostor.sirina).toBe(360)
+    // zid koji je kupac izmjerio ostaje toliki
+    expect(ispravna(izSlike({ redovi: redovi({ glavni: red }), izbor }, 300)).prostor.sirina).toBe(300)
+  })
   it('uski element uz ugao ne dobija viseći kojeg na slici nema', () => {
     const lijevi = [
       e('masina', 60, 'nista'),
