@@ -44,6 +44,9 @@ export type SaSlikeKuhinja = {
 }
 
 export const ZID_SA_SLIKE = [180, 600] as const
+const KRAK = [90, 510] as const
+/** Krak se na slikama skoro uvijek završava slobodno, a ne u zidu. */
+const IZA_KRAKA = 100
 const uz = (v: number, [a, b]: readonly [number, number]) => Math.min(b, Math.max(a, v))
 const RASTE = new Set<VrstaDonjeg>(['ladice', 'vrata', 'tri-ladice', 'ladica-vrata', 'police'])
 const [NAJUZE, NAJSIRE] = [30, 100]
@@ -75,7 +78,10 @@ export function naDuzinu(red: readonly SaSlike[], duzina: number): SaSlike[] | n
       }
       // širok zid: najširi običan element se podijeli, a kad ga nema, dodaju se ladice uz kraj
       const i = r.reduce((n, e, q) => (RASTE.has(e.vrsta) && e.sirina > (r[n]?.sirina ?? 0) ? q : n), -1)
-      const novi: SaSlike = i < 0 ? { vrsta: 'ladice', sirina: 60, gore: 'viseci' } : { ...(r[i] as SaSlike) }
+      const novi: SaSlike =
+        i < 0
+          ? { vrsta: 'ladice', sirina: 60, gore: r.some((e) => e.gore === 'viseci') ? 'viseci' : 'nista' }
+          : { ...(r[i] as SaSlike) }
       r = r.toSpliced(i < 0 ? r.length : i, 0, novi)
       continue
     }
@@ -126,14 +132,21 @@ function gornji(k: Kuhinja, n: Niz): Gornji[] {
     else r.push({ vrsta, sirina })
   }
   const red = polozaji(n, n.donji as (Donji & { gore?: Gore })[])
+  // element koji je dodala ispravka nema ništa sa slike, pa iznad njega ide kao i kod ostalih
+  const obicno: Gore =
+    red.some((e) => e.gore === 'viseci' && e.vrsta !== 'ugaoni') || red.every((e) => !e.gore) ? 'viseci' : 'nista'
   for (const [i, e] of red.entries()) {
-    const gore = e.gore ?? 'viseci'
+    const gore = e.gore ?? obicno
     const s = e.sirina
     if (jeVisok(e.vrsta) || prozori.some((o) => preklapa(e.od, e.do, o.od, o.od + o.sirina))) stavi('praznina', s)
     else if (e.vrsta === 'ugaoni') {
       // ugaoni viseći ima smisla samo kad se viseći nastavljaju pored njega
-      const susjed = red[i ? i - 1 : 1]?.gore
-      stavi(susjed === 'viseci' || susjed === 'podizna' ? 'ugaoni' : 'praznina', s)
+      const krak = k.nizovi.find((x) => x.mjesto === (i ? 1 : 3))?.donji as SaSlike[] | undefined
+      const ima = [red[i ? i - 1 : 1], krak?.[0]].some((x) => {
+        const g = x && !jeVisok(x.vrsta) ? (x.gore ?? obicno) : 'nista'
+        return g === 'viseci' || g === 'podizna'
+      })
+      stavi(ima ? 'ugaoni' : 'praznina', s)
     } else if (gore === 'nista' || gore === 'prozor') stavi('praznina', s)
     else if (jePloca(e.vrsta)) {
       const w = s >= 90 ? 90 : 60
@@ -155,7 +168,7 @@ const samoMjere = (k: Kuhinja): Kuhinja => ({
   nizovi: k.nizovi.map((n) => ({ ...n, donji: n.donji.map(({ vrsta, sirina }) => ({ vrsta, sirina })) })),
 })
 
-/** Jedna sudopera i jedna ploča u cijeloj kuhinji; sudopera koja se na slici ne vidi dolazi pod prozor ili u sredinu. */
+/** Jedna sudopera i jedna ploča u cijeloj kuhinji; ono što se na slici ne vidi dolazi na mjesto gdje ga ima smisla. */
 function uredno(redovi: Redovi): Redovi {
   const vidjeno = new Set<string>()
   const jedan = (e: SaSlike): SaSlike => {
@@ -174,6 +187,15 @@ function uredno(redovi: Redovi): Redovi {
       mjesta.sort((a, b) => Math.abs(b - ploca) - Math.abs(a - ploca))[0]
     if (i !== undefined) r.glavni[i] = { ...(r.glavni[i] as SaSlike), vrsta: 'sudopera' }
   }
+  if (!vidjeno.has('ploca')) {
+    // što dalje od sudopere, u najdužem redu koji ima mjesta
+    const [red, mjesta] = [r.glavni, r.lijevi, r.desni, r.naspram]
+      .map((red) => [red, red.flatMap((e, i) => (RASTE.has(e.vrsta) && e.sirina >= 45 ? [i] : []))] as const)
+      .reduce((a, b) => (b[1].length > a[1].length ? b : a))
+    const voda = red.findIndex((e) => e.vrsta === 'sudopera')
+    const i = [...mjesta].sort((a, b) => Math.abs(b - voda) - Math.abs(a - voda))[0]
+    if (i !== undefined) red[i] = { ...(red[i] as SaSlike), vrsta: 'ploca' }
+  }
   return r
 }
 
@@ -191,29 +213,46 @@ const vrsteUredjaja = (redovi: SaSlike[][]): Uredjaj[] => {
 
 /** duzina: glavni zid koji je kupac upisao; bez nje važi procjena sa slike. */
 export function izSlike({ redovi, izbor }: Izvor, duzina: number | null = null): SaSlikeKuhinja | null {
-  const r = uredno(redovi)
-  const radi = (red: SaSlike[]) => red.some((e) => e.vrsta === 'sudopera' || jePloca(e.vrsta))
-  const [desni, lijevi, naspram, ostrvo] = [r.desni, r.lijevi, r.naspram, r.ostrvo].map((x) => x.length > 0)
-  let oblik: Oblik = desni && lijevi ? 'U' : desni || lijevi ? 'L' : naspram ? 'paralelna' : ostrvo ? 'ostrvo' : 'zid'
-  // L ili U sa ostrvom nemamo: ostaje ono bez čega kuhinja ne radi
-  if (ostrvo && oblik !== 'ostrvo' && !radi(r.desni) && !radi(r.lijevi) && !radi(r.naspram)) oblik = 'ostrvo'
-  const bezDijela = ostrvo && oblik !== 'ostrvo' ? true : oblik === 'ostrvo' && !!(desni || lijevi || naspram)
+  const [desni, lijevi, naspram, ostrvo] = [redovi.desni, redovi.lijevi, redovi.naspram, redovi.ostrvo].map(
+    (x) => x.length > 0,
+  )
+  const oblik: Oblik = desni && lijevi ? 'U' : desni || lijevi ? 'L' : naspram ? 'paralelna' : ostrvo ? 'ostrvo' : 'zid'
+  // L ili U sa ostrvom nemamo: zidovi ostaju kao na slici, jer se po njima kuhinja prepoznaje, a izostaje ostrvo
+  const bezDijela = (ostrvo && oblik !== 'ostrvo') || (naspram && (oblik === 'L' || oblik === 'U'))
+  const r = uredno({
+    ...redovi,
+    naspram: oblik === 'paralelna' ? redovi.naspram : [],
+    ostrvo: oblik === 'ostrvo' ? redovi.ostrvo : [],
+  })
   const krakovi = oblik === 'L' || oblik === 'U'
   const uglova = oblik === 'U' ? 2 : oblik === 'L' ? 1 : 0
 
   const izSlika = zbir(r.glavni) + uglova * UGAO
+  // dužina koju kupac upiše je najduži zid, a na slici to može biti i krak
+  const krakSaUglom = krakovi ? UGAO + Math.max(zbir(r.desni), zbir(r.lijevi)) : 0
+  const naKraku = duzina !== null && krakSaUglom > izSlika
   const L = Math.round(
-    uz(duzina ?? Math.round(izSlika / 10) * 10, [oblik === 'U' ? 225 : ZID_SA_SLIKE[0], ZID_SA_SLIKE[1]]),
+    uz((naKraku ? null : duzina) ?? Math.round(izSlika / 10) * 10, [
+      oblik === 'U' ? 225 : ZID_SA_SLIKE[0],
+      ZID_SA_SLIKE[1],
+    ]),
   )
-  const krak = (red: SaSlike[]) => Math.round(uz(zbir(red), [90, 360]) / 10) * 10
+  const krak = (red: SaSlike[]) =>
+    naKraku && zbir(red) + UGAO === krakSaUglom ? duzina - UGAO : Math.round(uz(zbir(red), KRAK) / 10) * 10
   const dOstrva = Math.round(uz(zbir(r.ostrvo), [120, 250]) / 10) * 10
   const najduziKrak = Math.max(desni ? krak(r.desni) : 0, lijevi ? krak(r.lijevi) : 0)
   const prostor: Prostor = {
     sirina: oblik === 'ostrvo' ? Math.max(L, dOstrva + 150) : L,
-    dubina: oblik === 'ostrvo' ? 480 : oblik === 'paralelna' ? 280 : krakovi ? Math.max(300, UGAO + najduziKrak) : 300,
+    dubina:
+      oblik === 'ostrvo'
+        ? 480
+        : oblik === 'paralelna'
+          ? 280
+          : krakovi
+            ? Math.max(300, UGAO + najduziKrak + IZA_KRAKA)
+            : 300,
     visina: 260,
   }
-  type Plan = { mjesto: Mjesto; pocetak: number; duzina: number; red: SaSlike[]; odmak?: number }
   const plan: Plan[] = [{ mjesto: 0, pocetak: 0, duzina: L, red: r.glavni }]
   if (krakovi && desni) plan.push({ mjesto: 1, pocetak: UGAO, duzina: krak(r.desni), red: r.desni })
   if (krakovi && lijevi) plan.push({ mjesto: 3, pocetak: UGAO, duzina: krak(r.lijevi), red: r.lijevi })
@@ -236,7 +275,7 @@ export function izSlike({ redovi, izbor }: Izvor, duzina: number | null = null):
     polazna: null,
   }
 
-  const isti = kaoNaSlici(osnova, plan, !!lijevi && krakovi, !!desni && krakovi)
+  const isti = kaoNaSlici(osnova, plan, !!lijevi && krakovi, !!desni && krakovi, duzina !== null)
   if (isti) return { kuhinja: isti, iznova: false, bezDijela }
 
   const obicni = plan.flatMap((p) => p.red.filter((e) => e.vrsta === 'ladice' || e.vrsta === 'vrata'))
@@ -277,25 +316,68 @@ function okoPloce(red: SaSlike[], zidLijevo: boolean, zidDesno: boolean): SaSlik
   })
 }
 
-function kaoNaSlici(
-  osnova: Omit<Kuhinja, 'nizovi' | 'otvori'>,
-  plan: { mjesto: Mjesto; pocetak: number; duzina: number; red: SaSlike[]; odmak?: number }[],
+type Osnova = Omit<Kuhinja, 'nizovi' | 'otvori'>
+type Plan = { mjesto: Mjesto; pocetak: number; duzina: number; red: SaSlike[]; odmak?: number }
+/** Širina uz ugao, na glavnom zidu i na kraku: rerna i mašina tik uz ugao udarile bi u element na drugom zidu. */
+const UZ_UGAO = [
+  [0, 0],
+  [10, 0],
+  [0, 10],
+  [30, 0],
+  [0, 30],
+  [30, 30],
+] as const
+
+/** Prvo se traži raspored kom ne treba nijedna ispravka; tek kad ga nema, ispravlja se kao u konfiguratoru. */
+function kaoNaSlici(o: Osnova, plan: Plan[], lijevo: boolean, desno: boolean, zadato: boolean): Kuhinja | null {
+  for (const [naZidu, naKraku] of lijevo || desno ? UZ_UGAO : []) {
+    const dodatak = zadato ? 0 : naZidu * (Number(lijevo) + Number(desno))
+    const siri = plan.map((p) => ({
+      ...p,
+      duzina: p.duzina + (p.mjesto === 0 ? dodatak : zadato ? 0 : naKraku),
+    }))
+    const prostor = { ...o.prostor, sirina: o.prostor.sirina + dodatak }
+    if (prostor.sirina > ZID_SA_SLIKE[1]) continue
+    const k = redom({ ...o, prostor }, siri, lijevo, desno, [naZidu, naKraku], false)
+    if (k) return k
+  }
+  return redom(o, plan, lijevo, desno, [0, 0], true)
+}
+
+function redom(
+  osnova: Osnova,
+  plan: Plan[],
   ugaoLijevo: boolean,
   ugaoDesno: boolean,
+  [naZidu, naKraku]: readonly [number, number],
+  popravi: boolean,
 ): Kuhinja | null {
+  /** Uski element uz ugao; viseći dobija samo kad su viseći uz taj ugao i na slici. */
+  const uz = (sirina: number, strana: Mjesto): SaSlike[] => {
+    if (!sirina) return []
+    const zid = plan.find((p) => p.mjesto === 0)?.red
+    const krak = plan.find((p) => p.mjesto === strana)?.red
+    const ima = [strana === 3 ? zid?.[0] : zid?.at(-1), krak?.[0]].some((x) => x?.gore === 'viseci')
+    return [{ vrsta: sirina < NAJUZE ? 'popuna' : 'vrata', sirina, gore: ima ? 'viseci' : 'nista' }]
+  }
   const ugao: SaSlike = { vrsta: 'ugaoni', sirina: UGAO, gore: 'viseci' }
   const nizovi: Niz[] = []
   const otvori: Otvor[] = []
   for (const { red, ...p } of plan) {
     const glavni = p.mjesto === 0
     const uglova = glavni ? Number(ugaoLijevo) + Number(ugaoDesno) : 0
-    const e = naDuzinu(okoPloce(red, glavni && !ugaoLijevo, glavni && !ugaoDesno), p.duzina - uglova * UGAO)
+    const krak = p.mjesto === 1 || p.mjesto === 3
+    const mjesta = p.duzina - uglova * (UGAO + naZidu) - (krak ? naKraku : 0)
+    const e = naDuzinu(okoPloce(red, glavni && !ugaoLijevo, glavni && !ugaoDesno), mjesta)
     if (!e) return null
-    const donji = glavni ? [...(ugaoLijevo ? [ugao] : []), ...e, ...(ugaoDesno ? [ugao] : [])] : e
+    const donji = glavni
+      ? [...(ugaoLijevo ? [ugao, ...uz(naZidu, 3)] : []), ...e, ...(ugaoDesno ? [...uz(naZidu, 1), ugao] : [])]
+      : [...(krak ? uz(naKraku, p.mjesto) : []), ...e]
     if (p.mjesto !== 'ostrvo') otvori.push(...prozorIznad(donji, p.pocetak, p.mjesto))
     nizovi.push({ ...p, donji, gornji: [] })
   }
   let k = saGornjim({ ...osnova, otvori, nizovi })
+  if (!popravi && provjeri(k).length) return null
   for (let i = 0; i < 8; i++) {
     const g = provjeri(k)[0]
     if (!g) break

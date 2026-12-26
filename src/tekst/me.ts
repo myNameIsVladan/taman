@@ -837,7 +837,7 @@ export const me = {
     nasa: 'Složeno u 3D-u',
     duzina: 'Dužina vašeg zida',
     npr: 'npr. 3,6 m',
-    duzinaOpis: 'Ako je ne upišete, dužinu procjenjujemo sa slike.',
+    duzinaOpis: 'Ako je ne upišete, dužinu procjenjujemo sa slike. Za ugaonu kuhinju upišite duži zid.',
     losaDuzina: 'Upišite dužinu od 1,8 m do 6 m.',
     saglasnost:
       'Slažem se da se slika pošalje servisu OpenAI, u SAD, da bi se pročitala. Kod njih se može zadržati do 30 dana. Mi je ne čuvamo.',
@@ -854,6 +854,7 @@ export const me = {
     priblizno: 'Nemamo isto, pa smo uzeli najbliže: {sta}.',
     iznova: 'Raspored sa slike ne staje na ovaj zid, pa smo ga složili drugačije.',
     bezDijela: 'Jedan dio kuhinje sa slike smo izostavili, jer takav oblik ne pravimo.',
+    odsjeceno: 'Dio kuhinje na ivici slike nismo složili, jer se ne vidi dokle ide.',
     nijeCijela: 'Na slici se ne vidi cijela kuhinja, pa smo ostatak pretpostavili.',
     otvorite: 'Otvorite u konfiguratoru',
     naZid: 'Stavite je na moju fotografiju',

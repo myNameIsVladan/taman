@@ -161,6 +161,18 @@ export const materijali: Materijal[] = [
     uPonudi: true,
     opis: { me: 'Uspravne, sjajne, svaka malo drugačija.', en: 'Upright and glossy, each slightly different.' },
   },
+  {
+    id: 'obloga-dekor',
+    ime: { me: 'Dekor hrasta', en: 'Oak decor' },
+    grupa: 'obloga',
+    vrsta: { me: 'laminat', en: 'laminate' },
+    nivo: 1,
+    uPonudi: true,
+    opis: {
+      me: 'Isto drvo kao na radnoj ploči. Lako se briše.',
+      en: 'The same wood as the worktop. Wipes clean.',
+    },
+  },
   // podovi
   {
     id: 'pod-hrast',

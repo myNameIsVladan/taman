@@ -7,6 +7,8 @@ import { zahtjevUzor } from './zahtjev.ts'
 
 const ai: SlikaAi = {
   slika: 'kuhinja',
+  raspored: '',
+  odsjeceno: false,
   cijela: true,
   glavni: [
     { vrsta: 'frizider', sirina: 60, gore: 'nista' },

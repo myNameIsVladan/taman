@@ -42,6 +42,7 @@ test('kuhinja sa slike: pročita se, kaže šta je približno i otvara se u konf
         iznova: true,
         bezDijela: false,
         cijela: false,
+        odsjeceno: true,
         priblizno: ['boja', 'rucka'],
         preostalo: 4,
       },

@@ -26,6 +26,7 @@ const FOTO = {
   'obloga-kamen': 'kamen',
   'obloga-travertin': 'travertin',
   'obloga-tamni': 'tamni',
+  'obloga-dekor': 'dekor',
   plocice: 'plocice',
   'pod-hrast': 'pod',
   'pod-tamni': 'podtamni',
@@ -44,7 +45,13 @@ const NA = {
     pogled: 'izbliza',
   }),
   obloga: (id) => ({
-    k: { 'obloga-kamen': 'plava', 'obloga-travertin': 'hrast', 'obloga-tamni': 'tamna', plocice: 'maslinasta' }[id],
+    k: {
+      'obloga-kamen': 'plava',
+      'obloga-travertin': 'hrast',
+      'obloga-tamni': 'tamna',
+      'obloga-dekor': 'bijela',
+      plocice: 'maslinasta',
+    }[id],
     izbor: { obloga: id },
     noc: 1,
     pogled: 'izbliza',

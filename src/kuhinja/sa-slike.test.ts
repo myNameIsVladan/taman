@@ -79,13 +79,41 @@ describe('kuhinja sa slike', () => {
       'rerna',
     ])
   })
-  it('L sa ostrvom nemamo, i to se kaže', () => {
-    const r = izSlike({
-      redovi: redovi({ glavni: red, desni: [e('ladice', 90)], ostrvo: [e('ladice', 180, 'nista')] }),
-      izbor,
-    })
-    ispravna(r)
-    expect(r?.bezDijela).toBe(true)
+  it('dug niz sa strane, a rerna i frižider u dnu: L ostaje kao na slici, redoslijed isti', () => {
+    const visoki = [e('rerna', 60, 'nista'), e('frizider', 60, 'nista')]
+    const strana = [e('sudopera', 80), e('masina', 60), e('vrata', 60), e('ploca', 80)]
+    for (const lijevi of [strana, [e('masina', 60), e('sudopera', 80), e('vrata', 60), e('ploca', 80)]]) {
+      const r = izSlike({ redovi: redovi({ glavni: visoki, lijevi }), izbor })
+      const k = ispravna(r)
+      expect([k.oblik, r?.iznova, r?.bezDijela]).toEqual(['L', false, false])
+      const vrste = (m: number) => k.nizovi.find((n) => n.mjesto === m)?.donji.map((x) => x.vrsta) ?? []
+      expect(vrste(0).filter((v) => v === 'rerna' || v === 'frizider')).toEqual(['rerna', 'frizider'])
+      expect(vrste(3)).toEqual(lijevi.map((x) => x.vrsta))
+      expect(k.nizovi[0]?.gornji[0]?.vrsta).toBe('ugaoni')
+    }
+    // upisana dužina je duži zid, a to je ovdje krak
+    const k = ispravna(izSlike({ redovi: redovi({ glavni: visoki, lijevi: strana }), izbor }, 420))
+    expect((k.nizovi.find((n) => n.mjesto === 3)?.duzina ?? 0) + 90).toBe(420)
+  })
+  it('uski element uz ugao ne dobija viseći kojeg na slici nema', () => {
+    const lijevi = [
+      e('masina', 60, 'nista'),
+      e('sudopera', 60, 'nista'),
+      e('vrata', 60, 'nista'),
+      e('ploca', 60, 'nista'),
+    ]
+    const k = ispravna(izSlike({ redovi: redovi({ glavni: [e('rerna', 60, 'nista')], lijevi }), izbor }))
+    expect(k.nizovi.flatMap((n) => n.gornji).every((x) => x.vrsta === 'praznina')).toBe(true)
+  })
+  it('L sa ostrvom nemamo: zidovi ostaju, izostaje ostrvo, i to se kaže', () => {
+    const visoki = [e('rerna', 60, 'nista'), e('ostava', 60, 'nista')]
+    const ostrvo = [e('ladice', 90, 'nista'), e('ploca', 90, 'nista')]
+    const bez = red.filter((x) => x.vrsta !== 'ploca-rerna')
+    const r = izSlike({ redovi: redovi({ glavni: bez, desni: visoki, ostrvo }), izbor })
+    const k = ispravna(r)
+    expect([k.oblik, r?.bezDijela]).toEqual(['L', true])
+    // ploča sa ostrva ne nestaje
+    expect(k.nizovi.flatMap((n) => n.donji).filter((x) => x.vrsta === 'ploca')).toHaveLength(1)
   })
   it('i loše pročitana slika daje ispravnu kuhinju', () => {
     const vrste = [

@@ -10,10 +10,10 @@ Pregledač prije slanja smanji i ponovo zapiše fotografiju, čime nestaju lokac
 Odgovor 200: `{ "slika": "<webp, base64>", "preostalo": 1 }`
 
 ## `POST /api/prepoznaj`
-`multipart/form-data`: `slika` (JPEG, iste granice), `saglasnost=da`, `duzina` (cio broj cm, 180–600; izostaje kad je kupac ne zna).
+`multipart/form-data`: `slika` (JPEG, iste granice), `saglasnost=da`, `duzina` (cio broj cm, 180–600, najduži zid; izostaje kad je kupac ne zna).
 
-Odgovor 200: `{ "zapis": "…", "iznova": false, "bezDijela": false, "cijela": true, "priblizno": ["boja"], "preostalo": 4 }`
-- `iznova`: raspored sa slike nije mogao da ostane; `bezDijela`: dio kuhinje je izostavljen; `cijela`: vidi li se kuhinja cijela; `priblizno`: polja za koja u katalogu nema dobre zamjene.
+Odgovor 200: `{ "zapis": "…", "iznova": false, "bezDijela": false, "cijela": true, "odsjeceno": false, "priblizno": ["boja"], "preostalo": 4 }`
+- `iznova`: raspored sa slike nije mogao da ostane; `bezDijela`: dio kuhinje je izostavljen; `cijela`: vidi li se kuhinja cijela; `odsjeceno`: na ivici slike viri dio koji nije složen; `priblizno`: polja za koja u katalogu nema dobre zamjene.
 - AI vraća samo vrste elemenata, širine i oznake; server slaže kuhinju i provjerava pravila (FR-087).
 
 ## `POST /api/savjetnik`

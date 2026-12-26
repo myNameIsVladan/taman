@@ -94,6 +94,7 @@ type Odgovor = {
   iznova?: boolean
   bezDijela?: boolean
   cijela?: boolean
+  odsjeceno?: boolean
   priblizno?: Polje[]
   preostalo?: number
   greska?: string
@@ -152,7 +153,11 @@ for (const d of svi('[data-ponovo]'))
 
 // ---------- rezultat ----------
 function gotovo(k: Kuhinja, o: Odgovor, procjena: boolean, moj: number) {
-  const zid = b.metar(k.nizovi.find((n) => n.mjesto === 0)?.duzina ?? 0)
+  // kod ugaone kuhinje oba zida, svaki do ugla
+  const zid = k.nizovi
+    .filter((n) => n.mjesto !== 'ostrvo')
+    .map((n) => b.metar(n.pocetak + n.duzina))
+    .join(' + ')
   const c = cijena(k)
   const boje = [...new Set([imeIzbora(j, 'boja', k.izbor.boja), imeIzbora(j, 'boja', k.izbor.bojaGore)])]
   const redovi: [string, string][] = [
@@ -171,7 +176,8 @@ function gotovo(k: Kuhinja, o: Odgovor, procjena: boolean, moj: number) {
     o.priblizno?.length ? popuni(T.priblizno, { sta: o.priblizno.map((f) => r.malo(t.polja[f])).join(', ') }) : '',
     o.iznova ? T.iznova : '',
     o.bezDijela ? T.bezDijela : '',
-    o.cijela === false ? T.nijeCijela : '',
+    o.odsjeceno ? T.odsjeceno : '',
+    o.cijela === false && !o.odsjeceno ? T.nijeCijela : '',
   ].filter(Boolean)
   nadji('[data-napomene]').replaceChildren(...napomene.map((x) => el('li', {}, x)))
   for (const a of svi<HTMLAnchorElement>('[data-na]')) a.href = adresa(j, a.dataset.na ?? '', k)

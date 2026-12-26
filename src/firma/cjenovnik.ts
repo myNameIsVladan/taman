@@ -30,7 +30,7 @@ export const cjenovnik: Cjenovnik = {
   boja: { kreda: 1, maslina: 1.29, antracit: 1.29, plava: 1.36, orah: 1.83, hrast: 1.83 },
   front: { ravni: 1, ramovani: 1.16, rebrasti: 1.22, staklo: 1.35 },
   ploca: { dekor: 85, kamen: 295, tamni: 330, travertin: 340 },
-  obloga: { plocice: 60, 'obloga-kamen': 155, 'obloga-tamni': 190, 'obloga-travertin': 200 },
+  obloga: { plocice: 60, 'obloga-dekor': 70, 'obloga-kamen': 155, 'obloga-tamni': 190, 'obloga-travertin': 200 },
   rucka: { crna: 12, mesing: 36, zlijeb: 50 },
   ladica: 42,
   mehanizam: { flase: 75, otpad: 95, izvlacna: 290, podizna: 85 },

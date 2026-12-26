@@ -258,6 +258,7 @@ Kupac doda sliku kuhinje koja mu se sviđa i dobije sličnu u konfiguratoru, sa 
 - **FR-085**: Neuspio pokušaj MORA dati razumljiv razlog i ne računa se u dnevni broj korisnika.
 - **FR-086**: Korisnik MOŽE uz fotografiju prostora dodati i sliku kuhinje; tada na zid ide ona, a stranica MORA reći da je slična i da mjere nisu tačne.
 - **FR-087**: Kuhinja pročitana sa slike MORA imati samo stavke iz kataloga, proći provjeru kuhinje i otvoriti se u konfiguratoru sa cijenom iz cjenovnika.
+- **FR-087a**: Zidovi sa slike MORAJU ostati kako su na slici (isti oblik, ista strana, isti redoslijed); dio koji samo viri na ivici slike se ne slaže i to se kaže, a uz ugaonu kuhinju izostaje ostrvo, nikad zid.
 - **FR-088**: Stranica MORA reći da kuhinja nije ista kao na slici i navesti šta je uzeto kao najbliže, izostavljeno ili pretpostavljeno.
 - **FR-090**: Savjetnik MORA razumjeti želju napisanu običnim riječima, na oba jezika.
 - **FR-091**: Prijedlog savjetnika MORA sadržati samo stavke iz kataloga, proći provjeru kuhinje i moći da se primijeni jednim dodirom.
@@ -362,6 +363,7 @@ Početna pravila; majstor ih potvrđuje prije upotrebe sa pravim kupcima.
 - [P10] Glavna kuhinja se radi do kraja prije ostalih pet, pa se kvalitet odobrava na jednoj.
 
 ## Razjašnjenja
+- 2026-12-26: Vladanova proba sa slikom sa interneta dala je pogrešan oblik i ostrvo kojeg nema; dodat FR-087a i zidna obloga „Dekor hrasta“.
 - 2026-12-26: Dodaju se slika kuhinje na zid kupca i kuhinja sa slike u 3D-u (Vladan: „Da, obje“). Gotov 3D model iz slike je odbačen: nema elemenata koji se mijenjaju, mjera ni cijene.
 - 2026-12-25: Sajt se pravi u dvije verzije izgleda, A „Radni list“ i B „Dan kod kuće“ (Vladan: „idemo sa oba, napravi obije verzije“). *Zamijenjeno sljedećom odlukom.*
 - 2026-12-25: Gradi se samo izgled A „Radni list“ (Vladan: „samo cemo a verziju raditi, ne mora b“). Izgled B ostaje kao prototip.

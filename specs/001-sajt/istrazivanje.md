@@ -74,6 +74,8 @@ Ulazni dio slike je procjena i mjeri se na prvim pravim pozivima. Potrošnja se 
 
 **Kuhinja sa slike, izmjereno 26. 12. 2026.** Slika na zid kupca: 0,050–0,060 $ i 10–12 s (dvije probe: stara kuhinja i prazna soba). Čitanje u 3D: 0,001–0,002 $ i 8–13 s, `gpt-6-luna` sa srednjim naporom (nizak je bio brži, ali je griješio u redoslijedu i visećima). Osam naših slika: oblik, boje i visoki elementi su pogođeni, a ponekad promaši vrstu fronta ispod ploče ili širinu elementa. Tuđe fotografije nisu slate. Ukupno do sada 0,53 $ od odobrenog 1 $.
 
+**Poslije Vladanove probe (26. 12. 2026).** Kuhinja u obliku slova L slikana sa strane pročitana je kao zid sa ostrvom. Uzrok: uputstvo je tražilo „glavni zid“, a slaganje je uz ostrvo izbacivalo krak. Sada model prvo riječima razmjesti zidove onako kako stoje na slici. Ista slika tri puta zaredom: isti oblik, isti zidovi, bez ostrva; još pet naših slika bez pogrešnog oblika. Cijena 0,0014–0,0033 $, 9–15 s. Ostaje: siva boja fronta ispada tamnija, jer je najbliža u ponudi antracit.
+
 **Šta piše kupcu prije slanja:** fotografija ide OpenAI-ju u SAD; ne koristi se za obuku modela; OpenAI je može čuvati do 30 dana radi provjere zloupotrebe, a duže samo ako njihova provjera posumnja na zlostavljanje djece; kod nas se ne čuva. Potpuno isključenje tog zadržavanja postoji samo uz posebno odobrenje OpenAI-ja, pa ga ne obećavamo.
 
 **Odbačeno.** `gpt-image-2.6-sunburst` (ista cijena, namijenjen preciznim doradama; probaće se samo ako Flare ne drži raspored kuhinje); besplatni Codex/ChatGPT nalog za posjetioce (uslovi to ne dozvoljavaju).

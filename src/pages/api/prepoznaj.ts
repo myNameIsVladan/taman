@@ -32,9 +32,9 @@ export const POST: APIRoute = async (c) => {
         return greska('nije_kuhinja')
       }
       r.uspjelo(cijena)
-      const { iznova, bezDijela, cijela, priblizno } = o
+      const { iznova, bezDijela, cijela, odsjeceno, priblizno } = o
       const preostalo = limit.stanje(adresa).citanja
-      return json({ zapis: zapisi(o.kuhinja), iznova, bezDijela, cijela, priblizno, preostalo })
+      return json({ zapis: zapisi(o.kuhinja), iznova, bezDijela, cijela, odsjeceno, priblizno, preostalo })
     } catch (e) {
       r.nijeUspjelo(e instanceof Neuspjeh ? e.cijena : null)
       zapisiGresku('prepoznaj', e)

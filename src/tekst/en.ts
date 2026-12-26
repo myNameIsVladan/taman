@@ -841,7 +841,8 @@ export const en: Tekst = {
     nasa: 'Built in 3D',
     duzina: 'Length of your wall',
     npr: 'e.g. 3.6 m',
-    duzinaOpis: 'If you leave it empty, we estimate the length from the picture.',
+    duzinaOpis:
+      'If you leave it empty, we estimate the length from the picture. For a corner kitchen, enter the longer wall.',
     losaDuzina: 'Enter a length from 1.8 m to 6 m.',
     saglasnost:
       'I agree that the picture is sent to OpenAI, in the USA, to be read. They may keep it for up to 30 days. We do not keep it.',
@@ -858,6 +859,7 @@ export const en: Tekst = {
     priblizno: 'We do not have the same, so we took the closest: {sta}.',
     iznova: 'The layout in the picture does not fit this wall, so we arranged it differently.',
     bezDijela: 'We left out one part of the kitchen, because we do not make that shape.',
+    odsjeceno: 'We left out the part at the edge of the picture, because it does not show where it ends.',
     nijeCijela: 'The picture does not show the whole kitchen, so we assumed the rest.',
     otvorite: 'Open in the planner',
     naZid: 'Put it in my photo',
