@@ -366,3 +366,110 @@ test('@3d dok se element uređuje na telefonu, dugmad su ispod slike i ne pokriv
   await page.click('[data-radi=gotovo]')
   expect(Math.abs((await visina()) - prije)).toBeLessThan(2)
 })
+
+test('dužina se upisuje i u metrima', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite')
+  const p = page.locator('#duz-0')
+  for (const [upis, cm] of [
+    ['4,05', '405'],
+    ['3,5 m', '350'],
+    ['3', '300'],
+    ['412 cm', '412'],
+  ] as const) {
+    await p.fill(upis)
+    await p.press('Enter')
+    await expect(p).toHaveValue(cm)
+    expect((await kuhinja(page)).nizovi[0]?.duzina).toBe(Number(cm))
+  }
+})
+
+test('promjena cijene se kratko pokaže uz cijenu', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite?od=orah')
+  const e = page.locator('[data-promjena]')
+  await expect(e).not.toHaveClass(/da/)
+  await page.click('[data-polje=boja] [data-v=plava]')
+  await expect(e).toHaveClass(/da/)
+  await expect(e).toHaveText(/^−[\d.]+ €$/)
+  await expect(e).not.toHaveClass(/da/, { timeout: 5000 })
+})
+
+test('vodič: tri koraka, prođe i kad kupac sam uradi korak, i ne vraća se', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite')
+  const v = page.locator('#vodic')
+  await expect(v).toContainText('1 od 3')
+  await page.fill('#duz-0', '390')
+  await page.locator('#duz-0').press('Enter')
+  await expect(v).toContainText('2 od 3')
+  await v.locator('[data-v-dalje]').click()
+  await expect(v).toContainText('3 od 3')
+  await v.locator('[data-v-dalje]').click()
+  await expect(v).toBeHidden()
+  await page.reload()
+  await expect(page.locator('#duz-0')).toHaveValue(/\d/)
+  await expect(v).toBeHidden()
+  await page.locator('button[data-vodic]').click()
+  await expect(v).toContainText('1 od 3')
+  await v.locator('[data-v-preskoci]').click()
+  await expect(v).toBeHidden()
+})
+
+test('„Zamijeni“ i „Dodaj“ uz svaki naziv imaju sličicu', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite?od=orah')
+  await page.locator('[data-mijenjaj]').click()
+  for (const radi of ['zamijeni', 'dodaj']) {
+    await page.click(`[data-radi=${radi}]`)
+    const d = page.locator('#alat-izbor button')
+    const n = await d.count()
+    expect(n).toBeGreaterThan(4)
+    await expect(page.locator('#alat-izbor svg')).toHaveCount(n)
+    for (const s of await d.allInnerTexts()) expect(s.trim()).not.toBe('')
+    expect(await page.locator('#alat-izbor svg').evaluateAll((x) => x.every((e) => e.children.length > 0))).toBe(true)
+  }
+})
+
+test('budžet: pokaže gdje se štedi, primijeni i stane, a „Vrati“ vraća sve odjednom', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite?od=orah')
+  const prije = await cijena(page)
+  await page.click('[data-otvori-cijenu]')
+  const p = page.locator('[data-budzet]')
+  await p.fill('abc')
+  await p.press('Enter')
+  await expect(p).toHaveAttribute('aria-invalid', 'true')
+  await p.fill('9000')
+  await p.press('Enter')
+  await expect(p).not.toHaveAttribute('aria-invalid', 'true')
+  await expect(page.locator('[data-b-naslov]')).toHaveText('Ovako staje u budžet')
+  expect(await page.locator('[data-b-spisak] li').count()).toBeGreaterThan(0)
+  const r = await new AxeBuilder({ page }).include('#racun').analyze()
+  expect(r.violations.map((v) => v.id)).toEqual([])
+  await page.click('[data-b-sve]')
+  await expect(page.locator('[data-b-kratko]')).toHaveText('U budžetu')
+  const najvise = Number((await cijena(page))?.split('–')[1]?.replace(/\D/g, ''))
+  expect(najvise).toBeLessThanOrEqual(9000)
+  if (await page.locator('#racun').isVisible()) await page.keyboard.press('Escape')
+  await page.click('[data-vrati]')
+  expect(await cijena(page)).toBe(prije)
+})
+
+test('@3d ostrvo se ne crta dok je izabran element iza njega, a vrati se na „Gotovo“', async ({ page }) => {
+  const greske = slusaj(page)
+  await page.goto('/napravite?od=orah')
+  await spremno(page)
+  const crtez = page.locator('#ostrvo-crtez')
+  await expect(crtez).toHaveAttribute('d', '')
+  await page.locator('[data-mijenjaj]').click()
+  await expect(crtez).toHaveAttribute('d', /^M/)
+  await page.click('[data-radi=gotovo]')
+  await expect(crtez).toHaveAttribute('d', '')
+  // element samog ostrva se vidi
+  await page.selectOption('#izbor-zida', 'ostrvo', { force: true })
+  await page.locator('[data-mijenjaj]').click()
+  await page.waitForTimeout(800)
+  await expect(crtez).toHaveAttribute('d', '')
+  expect(greske).toEqual([])
+})

@@ -27,7 +27,8 @@ const boja = (p: Page) =>
     return [...x.getImageData(0, 0, 24, 24).data]
   })
 const kadrovi: [number, string][] = [
-  [0.05, 'Prvo povučemo liniju.'],
+  [0, 'Kuhinja po mjeri.'],
+  [0.12, 'Prvo povučemo liniju.'],
   [0.25, 'Onda crtamo oko vaših navika.'],
   [0.45, 'Jedno stablo, bez prekida.'],
   [0.65, 'Umjesto ručke, žlijeb.'],
@@ -52,12 +53,12 @@ test('uvod: isti red kadrova naprijed i nazad, dugme uvijek tu, metar do 4,20 m'
       if (boje[s]) expect(b).toBe(boje[s])
       boje[s] = b
     }
-  expect(new Set(Object.values(boje)).size).toBe(6)
+  expect(new Set(Object.values(boje)).size).toBe(7)
   await dio(page, 1)
   await expect(page.locator('.kuka b')).toHaveText('4,20 m')
   const ekrana = await page.evaluate(() => (document.querySelector('.uvod') as HTMLElement).offsetHeight / innerHeight)
   expect(ekrana - 1).toBeGreaterThanOrEqual(4)
-  expect(ekrana - 1).toBeLessThanOrEqual(6)
+  expect(ekrana).toBeLessThanOrEqual(5)
 })
 
 test('preskakanje uvoda vodi pravo na tri ulaza', async ({ page }) => {
@@ -75,7 +76,7 @@ test('uz smanjeno kretanje tri mirne slike sa istim tekstom', async ({ page }) =
   const slike = page.locator('.mirno figure')
   await expect(slike).toHaveCount(3)
   await expect(slike.first().locator('img')).toBeVisible()
-  const tekst = (await slike.allInnerTexts()).join(' ')
+  const tekst = await page.locator('.mirno').innerText()
   for (const [, s] of kadrovi) expect(tekst).toContain(s)
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map((v) => v.id)).toEqual([])
@@ -221,4 +222,20 @@ test('na sporom 4G prva slika do 2,5 s, a cijeli uvod do 5 MB', async ({ page })
   expect(m.slika).toBeLessThan(2500)
   expect(bajtova).toBeLessThan(5e6)
   expect(m.pomak).toBeLessThan(0.02)
+})
+
+test('budžet na početnoj: uz svaku kuhinju piše da li staje, i isti iznos čeka u konfiguratoru', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.sest [data-u-budzetu]:visible')).toHaveCount(0)
+  await page.fill('[data-budzet]', '5000')
+  await page.locator('[data-budzet]').blur()
+  await expect(page.locator('[data-budzet]')).toHaveValue('5.000')
+  const natpisi = page.locator('.sest [data-u-budzetu]')
+  await expect(natpisi).toHaveCount(6)
+  const svi = (await natpisi.allTextContents()).join()
+  expect(svi).toContain('staje u budžet')
+  expect(svi).toContain('€ preko budžeta')
+  await page.goto('/napravite')
+  await expect(page.locator('[data-budzet]')).toHaveValue('5.000')
+  await expect(page.locator('[data-b-kratko]')).toContainText('Preko')
 })

@@ -49,7 +49,7 @@ const mjere = [
         <h2 tabindex="-1">{k.p2}</h2>
         <form data-mjere novalidate>
           {mjere.map(([ime, natpis]) => (
-            <label><span>{natpis}</span><input name={ime} inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby={`g-${ime}`} data-od={GRANICE[ime][0]} data-do={GRANICE[ime][1]}><i>cm</i></label>
+            <label><span>{natpis}</span><input name={ime} inputmode="decimal" maxlength="9" autocomplete="off" aria-describedby={`g-${ime}`} data-od={GRANICE[ime][0]} data-do={GRANICE[ime][1]}><i>cm</i></label>
             <p class="greska" id={`g-${ime}`} role="status"></p>
           ))}
           <button class="skriv" tabindex="-1" aria-hidden="true">{k.dalje}</button>

@@ -52,7 +52,7 @@ const imeOd = (p: Polje, id: string) =>
     <section id="scena" aria-label={k.scena}>
       <canvas id="platno" role="img" aria-label={k.platno}></canvas>
       <svg id="veliki" class="sakrij" role="img"></svg>
-      <svg class="mj" aria-hidden="true"><path id="kota" /><path id="obris" /></svg>
+      <svg class="mj" aria-hidden="true"><path id="ostrvo-crtez" /><path id="kota" /><path id="obris" /></svg>
       <div id="mjera" class="mj" aria-hidden="true"></div>
       <button id="rucka" class="mj" type="button" role="slider"></button>
       <button id="tacka" class="mj" type="button" hidden><span aria-hidden="true">!</span></button>
@@ -65,7 +65,7 @@ const imeOd = (p: Polje, id: string) =>
         <div class="alat-ime"><b data-el-ime></b><span data-el-staje></span></div>
         <div class="alat-mjera">
           <button type="button" data-radi="uze" aria-label={k.uze}><span aria-hidden="true">−</span></button>
-          <label><input data-sirina inputmode="numeric" maxlength="3" autocomplete="off" /><span aria-hidden="true">cm</span></label>
+          <label><input data-sirina inputmode="decimal" maxlength="6" autocomplete="off" /><span aria-hidden="true">cm</span></label>
           <button type="button" data-radi="sire" aria-label={k.sire}><span aria-hidden="true">+</span></button>
         </div>
         <div class="alat-red">
@@ -110,6 +110,11 @@ const imeOd = (p: Polje, id: string) =>
       <svg data-tlocrt role="img" aria-label={k.tlocrt}></svg>
     </section>
     <section class="izbor" aria-label={k.izbor}>
+      <section id="vodic" aria-label={k.vodic} hidden>
+        <p aria-live="polite"><small data-v-broj></small><span data-v-tekst></span></p>
+        <button type="button" data-v-preskoci>{k.preskoci}</button>
+        <button type="button" data-v-dalje>{k.dalje}</button>
+      </section>
       <div class="lista">
         <fieldset class="f-w"><legend>{k.duzina}</legend><div data-duzine></div></fieldset>
         {grupe.map(({ polje, cijena, cetiri }) => (
@@ -156,18 +161,29 @@ const imeOd = (p: Polje, id: string) =>
           <p class="nap">{k.bezMarke}</p>
         </fieldset>
         <details class="sp"><summary>{k.spisak}</summary><div data-spisak></div></details>
-        <button class="veza" type="button" data-kopiraj>{k.kopirajte}</button>
+        <div class="alatke">
+          <button class="veza" type="button" data-kopiraj>{k.kopirajte}</button>
+          <button class="veza" type="button" data-vodic>{k.vodic}</button>
+        </div>
         <a class="dug tel" href={put(j, 'moja-kuhinja')} data-moja-veza>{t.meni.moja}</a>
       </div>
       <div class="racun-okvir">
         <div id="racun" hidden>
+          <form data-budzet-forma>
+            <label class="b-red" for="budzet"><span>{k.budzet}</span><input id="budzet" type="text" data-budzet inputmode="numeric" maxlength="10" autocomplete="off" placeholder="5.000" aria-describedby="b-stanje"><i>€</i></label>
+            <p id="b-stanje" data-b-stanje role="status"></p>
+            <h2 data-b-naslov hidden></h2>
+            <ul data-b-spisak></ul>
+            <button class="dug b-sve" type="button" data-b-sve hidden>{k.primijeniSve}</button>
+          </form>
+          <h2>{k.uCijeni}</h2>
           <dl data-stavke></dl>
           <label><input type="checkbox" data-sa-uredjajima><span data-klasa-ime></span><span data-uredjaji></span></label>
           <h2>{k.sta}</h2>
           <ul data-razlike></ul>
           <p>{k.ogledna}</p>
         </div>
-        <button class="cij" type="button" data-otvori-cijenu aria-expanded="false" aria-controls="racun"><small><span>{k.okvirno}</span><u>{k.stavke}</u></small><b data-cijena>…</b></button>
+        <button class="cij" type="button" data-otvori-cijenu aria-expanded="false" aria-controls="racun"><small><span>{k.okvirno}</span><u data-b-kratko>{k.stavke}</u></small><b data-cijena>…</b><em data-promjena role="status"></em></button>
         <a class="dug" href={put(j, 'moja-kuhinja')} data-moja-veza>{t.meni.moja}</a>
       </div>
     </section>

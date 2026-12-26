@@ -160,9 +160,9 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 ## Zahtjevi
 
 ### Uvod, ulazi i jezik
-- **FR-001**: Početna MORA odmah pokazati prvu sliku, ime brenda i dugme „Napravite svoju“.
+- **FR-001**: Početna MORA odmah pokazati prvu sliku, ime brenda, dugme „Napravite svoju“ i rečenicu šta se nudi: „Kuhinja po mjeri. Napravite je i odmah vidite okvirnu cijenu.“ *(Dopunjeno 26. 12. 2026.)*
 - **FR-002**: Dugme „Napravite svoju“ MORA biti dostupno tokom cijelog uvoda.
-- **FR-003**: Uvod MORA pokazati pet kadrova iz koncepta (linija, crtež, orah i kamen, veče, jutro) vezanih za skrol, dužine četiri do šest ekrana.
+- **FR-003**: Uvod MORA pokazati pet kadrova iz koncepta (linija, crtež, orah i kamen, veče, jutro) vezanih za skrol, dužine četiri do pet ekrana. *(Skraćeno sa šest 26. 12. 2026.)*
 - **FR-004**: Posjetilac MORA moći da preskoči uvod.
 - **FR-005**: Uz smanjeno kretanje uvod MORA biti zamijenjen sa tri mirne slike istog sadržaja.
 - **FR-006**: Početna MORA ponuditi tri ulaza: „Znam svoje mjere“, „Hoću gotovu kuhinju“ i „Ne znam šta želim“.
@@ -171,7 +171,7 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 
 ### Prilagođavanje kuhinje
 - **FR-010**: Svaka od šest kuhinja MORA moći da bude polazna tačka.
-- **FR-011**: Korisnik MORA moći da zada dužinu zida povlačenjem linije (korak 5 cm) i upisom (tačnost 1 cm).
+- **FR-011**: Korisnik MORA moći da zada dužinu zida povlačenjem linije (korak 5 cm) i upisom (tačnost 1 cm). Upis se prima i u metrima („4,2“, „3,5 m“). Isto važi za mjere u četiri koraka. *(Dopunjeno 26. 12. 2026.)*
 - **FR-012**: Zbir širina elemenata i popune MORA biti tačno jednak dužini zida.
 - **FR-013**: Korisnik MORA moći da mijenja: front (ravni u melaminu, mat laku i furniru; ramovani; rebrasti; staklo sa svjetlom), boju, ručkicu ili kuhinju bez ručkica, radnu ploču i zidnu oblogu.
 - **FR-014**: Korisnik MORA moći da mijenja pod, boju zida i ambijent prostora.
@@ -183,6 +183,8 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 - **FR-021**: Cijena MORA obuhvatiti elemente, radnu ploču, okov i montažu; uređaji su poseban red koji se može isključiti.
 - **FR-022**: Sajt MORA pokazati tri izbora koji cijenu najviše mijenjaju, sa iznosom razlike.
 - **FR-023**: Svaka cijena MORA biti raspon označen kao okviran i ogledan dok je firma ne potvrdi.
+- **FR-024**: Korisnik MORA moći da upiše budžet, na početnoj i u konfiguratoru. Sajt kaže da li kuhinja staje po gornjoj procjeni, koliko je preko, koje izmjene je spuštaju u budžet i šta još staje; sve se primjenjuje jednim dodirom i vraća jednim „Vrati“. Kad ni sve izmjene nisu dovoljne, to se jasno kaže. Iznos ostaje samo u uređaju. *(Dodato 26. 12. 2026.)*
+- **FR-025**: Poslije svake izmjene uz cijenu se MORA kratko pokazati za koliko se promijenila. *(Dodato 26. 12. 2026.)*
 
 ### Vođeno pravljenje
 - **FR-030**: Vođeni put MORA imati četiri koraka: oblik, zidovi, oprema, voda i struja.
@@ -202,6 +204,8 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 - **FR-044**: Uz upozorenje MORA stajati „Ispravi“ ili, ako to nije moguće, uputstvo šta uraditi. Ispravka ne smije napraviti novu grešku.
 - **FR-045**: Korisnik MORA moći da promijeni širinu svakog elementa, donjeg i visećeg, na 1 cm. Uređaji i elementi sa gotovim mehanizmom biraju se u širinama u kojima se prave. Zbir ostaje jednak dužini zida: razliku preuzima susjed, a sajt kaže koji i na koju mjeru. *(Dodato 26. 12. 2026. na Vladanov zahtjev.)*
 - **FR-047**: Viseći MORAJU moći da mijenjaju mjesta među sobom (dugmad, miš, tastatura). Napa, ugaoni, prozor i visoki element stoje, a preko njih se zamijene dva elementa. Viseći koje je korisnik uredio ostaju u istom redoslijedu kad se donji promijene, osim kad se zid drugačije podijeli; tada sajt to kaže. Dodir visokog elementa uvijek bira taj element. Kad dugme ne može ništa da uradi, na dodir kaže zašto. *(Dodato 26. 12. 2026. na Vladanov zahtjev.)*
+- **FR-048**: Ostrvo NE SMIJE da zakloni element koji se uređuje: dok je izabran element iza njega, ostrvo je samo tanak crtež. *(Dodato 26. 12. 2026.)*
+- **FR-049**: Pri prvom otvaranju konfiguratora MORA se pokazati vodič u tri koraka koji ne pokriva kuhinju, može da se preskoči i ponovo pozove, a pređe dalje i kad korisnik sam uradi korak. U „Zamijeni“ i „Dodaj“ svaki element ima i sličicu. *(Dodato 26. 12. 2026.)*
 - **FR-046**: Osim osnovnih, MORAJU postojati: uljarnik (izvlačni za flaše), izvlačne kante za smeće, otvorene police (donje i gornje), ladica sa vratima, tri ladice, izvlačna ostava, visoki element za usisivač i metle, viseći sa vratima na podizanje i popuna. *(Dodato 26. 12. 2026.)*
 
 ### Doživljaj

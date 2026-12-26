@@ -27,6 +27,7 @@ import { crtajPrazanZid, type PrazanZid } from '../nacrt/prazan.ts'
 import { crtajTlocrt, poObliku } from '../nacrt/tlocrt.ts'
 import { crtajZid } from '../nacrt/zid.ts'
 import { javi } from '../ponasanje/javi.ts'
+import { uCentimetre } from '../ponasanje/mjera.ts'
 import { ostava } from '../ponasanje/ostava.ts'
 import { korakTipke, povuci } from '../ponasanje/povuci.ts'
 import { oznaci, radioTipke } from '../ponasanje/radio.ts'
@@ -327,12 +328,11 @@ nadji('[data-predji]').addEventListener('click', (e) => {
 radioTipke()
 
 // ---------- 2. prostor ----------
-const broj = (p: HTMLInputElement) => Number(p.value.replace(/\D/g, '') || Number.NaN)
 for (const p of svi<HTMLInputElement>('[data-mjere] input')) {
   const g = nadji(`#g-${p.name}`)
   const [od, doo] = GRANICE[p.name as keyof Prostor]
   const uzmi = (kraj: boolean) => {
-    const v = broj(p)
+    const v = uCentimetre(p.value, kraj)
     const dobro = v >= od && v <= doo
     // greška se piše tek kad kupac završi upis
     if (dobro || kraj) {
@@ -345,7 +345,10 @@ for (const p of svi<HTMLInputElement>('[data-mjere] input')) {
     else crtaj()
   }
   p.addEventListener('input', () => uzmi(false))
-  p.addEventListener('change', () => uzmi(true))
+  p.addEventListener('change', () => {
+    uzmi(true)
+    if (!p.hasAttribute('aria-invalid')) p.value = String(s.prostor[p.name as keyof Prostor])
+  })
 }
 nadji('[data-mjere]').addEventListener('submit', (e) => {
   e.preventDefault()
@@ -405,11 +408,15 @@ function otvoriLista() {
       zid.value = String(o.zid)
       zid.addEventListener('change', () => promijeni({ zid: Number(zid.value) as Zid }))
       const polja = POLJA.filter(([f]) => o.vrsta === 'prozor' || f === 'od' || f === 'sirina').map(([f, n]) => {
-        const p = el('input', { inputmode: 'numeric', maxlength: '3', autocomplete: 'off' })
+        const p = el('input', { inputmode: 'decimal', maxlength: '9', autocomplete: 'off' })
         p.value = String(o[f])
         p.addEventListener('input', () => {
-          const v = broj(p)
+          const v = uCentimetre(p.value)
           if (!Number.isNaN(v)) promijeni({ [f]: v })
+        })
+        p.addEventListener('change', () => {
+          const v = uCentimetre(p.value)
+          if (!Number.isNaN(v)) p.value = String(v)
         })
         return el('label', {}, n, p)
       })

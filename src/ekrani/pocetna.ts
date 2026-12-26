@@ -8,10 +8,13 @@ import type { Kuhinja } from '../kuhinja/model.ts'
 import { slozi } from '../kuhinja/raspored/oblici.ts'
 import { imeKuhinje } from '../nacrt/sadrzaj.ts'
 import { crtajZid } from '../nacrt/zid.ts'
+import { NAJMANJI, procitajBudzet, upisiBudzet } from '../ponasanje/budzet.ts'
+import { uEvre } from '../ponasanje/mjera.ts'
 import { ostava, smanjeno } from '../ponasanje/ostava.ts'
 import { korakTipke, povuci } from '../ponasanje/povuci.ts'
 import { brojevi } from '../tekst/brojevi.ts'
 import { type Jezik, put, tekst } from '../tekst/index.ts'
+import { popuni } from '../tekst/recenice.ts'
 import { pokreniUvod } from '../uvod/uvod.ts'
 import { nadji, svi, ucrtaj } from './dom.ts'
 
@@ -197,3 +200,28 @@ ton.addEventListener('change', predlozi)
 ko.addEventListener('change', predlozi)
 // pregledač poslije povratka vrati izbor u poljima, pa i prijedlog mora da ga prati
 predlozi()
+
+// ---------- budžet uz šest kuhinja; isti iznos čeka i u konfiguratoru ----------
+const poljeBudzeta = nadji<HTMLInputElement>('[data-budzet]')
+const uporedi = (m: number | null) => {
+  let staje = 0
+  for (const x of svi('.sest li')) {
+    const [od, doo] = [Number(x.dataset.od), Number(x.dataset.do)]
+    const e = nadji('[data-u-budzetu]', x)
+    e.hidden = m === null
+    x.toggleAttribute('data-preko', m !== null && od > m)
+    if (m === null) continue
+    if (doo <= m) staje++
+    e.textContent = doo <= m ? T.staje : od <= m ? T.naGranici : popuni(T.preko, { x: b.evra(od - m) })
+  }
+  poljeBudzeta.value = m === null ? '' : b.broj(m)
+  return staje
+}
+uporedi(procitajBudzet())
+poljeBudzeta.addEventListener('change', () => {
+  const x = uEvre(poljeBudzeta.value)
+  const m = x >= NAJMANJI && x < 1e6 ? Math.round(x) : null
+  upisiBudzet(m)
+  const n = uporedi(m)
+  nadji('[data-budzet-glas]').textContent = m === null ? '' : popuni(T.stajeIh, { n })
+})

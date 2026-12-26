@@ -21,7 +21,7 @@ import {
   ZID0,
 } from './materijali.ts'
 import { otvori, pomjeri, postaviNa, stanjeOd } from './otvaranje.ts'
-import { kutije, type Okvir, okviri, sobaOd, uSobu, vrhKuhinje } from './prostor.ts'
+import { DUB, kutije, type Okvir, OSTRVO_IZA, okviri, PLOCA_V, sobaOd, uSobu, vrhKuhinje } from './prostor.ts'
 import { type Hod, korak, OCI, type Prostor, pocetak, type Smjer, slobodno, TIPKE } from './setnja.ts'
 import { type ImeZida, napraviSobu } from './soba.ts'
 import type { Nebo, Vektor } from './svjetlo.ts'
@@ -462,12 +462,45 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     kam.lookAt(kon.target)
   }
 
+  // ---------- ostrvo ispred izabranog elementa ----------
+  let istaknut: { niz: number; el: number } | null = null
+  let skriven = -1
+  /** Redni broj ostrva kad stoji između kamere i donjeg elementa koji se uređuje, inače -1. */
+  const zaklanja = () => {
+    const okv = istaknut ? O[istaknut.niz] : undefined
+    const e = okv?.donji.find((q) => q.i === istaknut?.el)
+    const j = O.findIndex((q) => q.ostrvo)
+    const ostrvo = O[j]
+    if (hod || !okv || !e || !ostrvo || okv === ostrvo) return -1
+    const kutija = new THREE.Box3().setFromPoints([
+      new THREE.Vector3(...uSobu(ostrvo, 0, 0, -OSTRVO_IZA)),
+      new THREE.Vector3(...uSobu(ostrvo, ostrvo.duzina, PLOCA_V, DUB)),
+    ])
+    const pogodak = new THREE.Vector3()
+    const pogled = new THREE.Ray(kam.position)
+    for (const x of [0.1, 0.5, 0.9])
+      for (const y of [0.2, 0.5, 0.8]) {
+        const cilj = new THREE.Vector3(...uSobu(okv, e.a + (e.b - e.a) * x, y, DUB + 0.02))
+        pogled.lookAt(cilj)
+        if (pogled.intersectBox(kutija, pogodak) && pogodak.distanceTo(kam.position) < cilj.distanceTo(kam.position))
+          return j
+      }
+    return -1
+  }
+  const sakrijOstrvo = (koje: number) => {
+    skriven = koje
+    kuh.children.forEach((n, i) => {
+      n.visible = i !== koje
+    })
+  }
+
   // ---------- dodir ----------
   const zrak = new THREE.Raycaster()
   const pogodi = (x: number, y: number) => {
     const r = platno.getBoundingClientRect()
     zrak.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), kam)
-    const h = zrak.intersectObject(kuh, true).find((q) => (q.object as THREE.Mesh).visible)
+    const vidi = (m: THREE.Object3D | null): boolean => !m || (m.visible && vidi(m.parent))
+    const h = zrak.intersectObject(kuh, true).find((q) => vidi(q.object))
     if (!h) return null
     let g: THREE.Object3D | null = h.object
     while (g && !stanjeOd(g).vrsta) g = g.parent
@@ -648,6 +681,7 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     if (zivo) prekini = 0
     if (prekini >= kadrova) return
     const i = prekini++
+    if (!i) sakrijOstrvo(zaklanja())
     crtaj(i, platno.clientWidth, platno.clientHeight, dt)
     if (!i) o.prati?.(projekcija)
     brzina.kadar++
@@ -675,6 +709,7 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     const staro = { d: danas, p: kam.position.clone(), c: kon.target.clone(), f: kam.fov, r: rub }
     const stanja = pokretni.map((g) => stanjeOd(g).t)
     punoSunce = vjerno
+    sakrijOstrvo(-1)
     pustiDan(noc)
     kuh.visible = !prazno
     const lad = pogled === 'ladica' ? punaLadica() : undefined
@@ -752,6 +787,14 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
       izmjeri()
       idi('cijela', 0.6)
     },
+    /** Donji element koji se uređuje: ostrvo ispred njega se tada ne crta. */
+    istakni(g: { niz: number; el: number } | null) {
+      if (g?.niz === istaknut?.niz && g?.el === istaknut?.el) return
+      istaknut = g
+      prekini = 0
+    },
+    /** Redni broj niza koji se trenutno ne crta, ili -1. */
+    skriven: () => skriven,
     setnja,
     dan: pustiDan,
     slikaj,

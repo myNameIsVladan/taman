@@ -36,6 +36,27 @@
   .poc .t p.vel {
     margin: 0;
   }
+  .poc .ponuda p:not(.vel) {
+    margin-top: 16px;
+    font-size: clamp(20px, 1.7vw, 25px);
+    line-height: 1.25;
+    max-width: 26ch;
+  }
+  .poc .mirno .ponuda .vel {
+    margin: 0;
+    font-size: clamp(44px, 6vw, 84px);
+  }
+  .poc .sest .u-budzetu {
+    color: var(--kreda-t);
+    font-weight: 600;
+  }
+  .poc .sest [data-preko] .u-budzetu {
+    color: var(--tiho);
+    font-weight: 400;
+  }
+  .poc .sirok .b-red {
+    margin-top: 18px;
+  }
   .uvod-dno {
     display: flex;
     flex-direction: column;
@@ -121,6 +142,14 @@
       flex-direction: row;
       gap: 0 22px;
       transition: opacity 0.16s;
+    }
+    .poc .t.ponuda .vel {
+      font-size: clamp(40px, 11.6vw, 58px);
+    }
+    .poc .t.ponuda p:not(.vel) {
+      margin-top: 8px;
+      font-size: 19px;
+      max-width: none;
     }
     [data-kraj] .uvod-dno {
       opacity: 0;

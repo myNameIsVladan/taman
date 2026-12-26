@@ -118,6 +118,8 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 - [X] T061e [US6] Detaljan zid (`src/nacrt/detalj.ts`) i oznake u spisku za kupca, i listovi za majstora u `src/nacrt/majstor.ts`
 - [X] T061f [US6] Izbor „Za vas“ i „Za majstora“ na strani nacrta, dva PDF-a
 - [X] T061g [US1] Viseći mijenjaju mjesta, šire se i pored visokog i nape, izbor visokog elementa u 3D-u, dugmad širine na 5 cm (`src/kuhinja/uredi.ts`, `src/ekrani/napravite.ts`)
+- [X] T061h [US1] Prvi ekran kaže šta se nudi, kraći uvod, mjere u metrima (`src/pages/[...jezik]/index.astro`, `src/ponasanje/mjera.ts`)
+- [X] T061i [US1] Budžet, promjena cijene, sličice elemenata, vodič, ostrvo ne zaklanja izabrani element (`src/kuhinja/budzet.ts`, `src/nacrt/slicica.ts`, `src/ekrani/vodic.ts`, `src/3d/scena.ts`)
 
 **Kontrolna tačka (Vladan):** odobrenje glavne kuhinje. Ostalih pet ne počinje prije toga.
 
@@ -211,6 +213,7 @@ MVP je kraj faze 3: kupac unese mjere, dobije kuhinju, mijenja je i vidi cijenu.
 | FR-054 | T023 |
 | FR-060, FR-061 | T055, T056, T057 |
 | FR-047 | T061g |
+| FR-024, FR-025, FR-048, FR-049 | T061i |
 | FR-067, FR-068 | T061d, T061e, T061f |
 | FR-062 | T012, T019, T058, T061 |
 | FR-063 | T060 |

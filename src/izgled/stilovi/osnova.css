@@ -131,7 +131,7 @@ canvas {
 
 /* uvod: slika leži na listu, metar ispod nje mjeri koliko se odmaklo */
 .uvod {
-  height: 600vh;
+  height: 500vh;
   position: relative;
 }
 .kadar {
@@ -1153,4 +1153,37 @@ svg.mj {
   .nazad {
     display: none;
   }
+}
+
+/* polje za budžet: isto na početnoj i u konfiguratoru */
+.b-red {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+}
+.b-red span {
+  flex: 1;
+  font-weight: 600;
+}
+.b-red input,
+#racun .b-red input {
+  width: 116px;
+  height: 46px;
+  margin: 0;
+  border: 1.5px solid var(--slovo);
+  border-radius: 0;
+  background: #fff;
+  padding: 0 10px;
+  font: inherit;
+  font-weight: 600;
+  text-align: right;
+}
+.b-red i {
+  font-style: normal;
+  color: var(--tiho);
+}
+.b-red ::placeholder {
+  color: #6b7478;
+  font-weight: 400;
 }

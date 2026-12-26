@@ -1,6 +1,8 @@
 // Konfigurator: jedna kuhinja u istoriji, a sve na ekranu se računa iz nje.
-import { LIN, okviri, PLOCA_V, vrhKuhinje } from '../3d/prostor.ts'
+import { DUB, LIN, OSTRVO_IZA, okviri, PLOCA_V, vrhKuhinje } from '../3d/prostor.ts'
 import type { Dodir, Projekcija, Scena } from '../3d/scena.ts'
+import { oprema } from '../firma/uredjaji.ts'
+import { type Mjera, staJos, ustede } from '../kuhinja/budzet.ts'
 import { cijena, na50, type Polje, razlike } from '../kuhinja/cijena.ts'
 import { ispravi } from '../kuhinja/ispravke.ts'
 import { Istorija } from '../kuhinja/istorija.ts'
@@ -42,9 +44,12 @@ import {
   zamjene,
 } from '../kuhinja/uredi.ts'
 import { imeIzbora, sadrzaj } from '../nacrt/sadrzaj.ts'
+import { slicica } from '../nacrt/slicica.ts'
 import { crtajTlocrt } from '../nacrt/tlocrt.ts'
 import { type CrtezZida, crtajZid } from '../nacrt/zid.ts'
+import { NAJMANJI, procitajBudzet, upisiBudzet } from '../ponasanje/budzet.ts'
 import { javi } from '../ponasanje/javi.ts'
+import { uCentimetre, uEvre } from '../ponasanje/mjera.ts'
 import { ostava, smanjeno } from '../ponasanje/ostava.ts'
 import { korakTipke, PRAG, povuci } from '../ponasanje/povuci.ts'
 import { oznaci, radioTipke } from '../ponasanje/radio.ts'
@@ -53,6 +58,7 @@ import { type Jezik, put, tekst } from '../tekst/index.ts'
 import { popuni, recenice, slijeva } from '../tekst/recenice.ts'
 import { el, nadji, svi, tabela, ucrtaj, ugaseno, ugasi } from './dom.ts'
 import { izLinka, kopiraj, ogledna, polazna } from './ulaz.ts'
+import { vodic } from './vodic.ts'
 
 const j = (document.body.dataset.jezik ?? 'me') as Jezik
 const t = tekst(j)
@@ -71,6 +77,7 @@ const I = new Istorija(link?.k ?? odabrana ?? sacuvana ?? ogledna, spremiste)
 const pocetnaPoruka = link?.poruka || (sacuvana ? T.nastavak : '')
 
 let S: Scena | null = null
+const V = vodic([T.v1, T.v2, T.v3], { korak: T.vodicKorak, dalje: T.dalje, gotovo: T.gotovo })
 let zid: Mjesto = I.sada.nizovi[0]?.mjesto ?? 0
 let iz: Gdje | null = null
 let greske: Upozorenje[] = []
@@ -178,6 +185,8 @@ function panel() {
 
   // cijena
   nadji('[data-cijena]').textContent = b.raspon(c)
+  promjenaCijene(c.ukupno)
+  if (!vuce) budzet()
   const tekstovi = sadrzaj(kuh, j)
   nadji('[data-stavke]').replaceChildren(
     ...tekstovi.stavke.map(([ime, iznos]) => el('div', {}, el('dt', {}, ime), el('dd', {}, iznos))),
@@ -207,6 +216,101 @@ function panel() {
   )
 }
 
+let prosla: number | null = null
+let satPromjene = 0
+/** Kratko uz cijenu: koliko je posljednji izbor promijenio. Dok traje povlačenje, mjeri se od njegovog početka. */
+function promjenaCijene(ukupno: number) {
+  const d = prosla === null ? 0 : na50(ukupno - prosla)
+  if (!vuce || prosla === null) prosla = ukupno
+  const e = nadji('[data-promjena]')
+  if (!d) {
+    if (vuce) e.classList.remove('da')
+    return
+  }
+  e.textContent = b.razlika(d)
+  e.classList.add('da')
+  clearTimeout(satPromjene)
+  satPromjene = window.setTimeout(() => e.classList.remove('da'), 3200)
+}
+
+// ---------- budžet ----------
+let mojBudzet = procitajBudzet()
+const poljeBudzeta = nadji<HTMLInputElement>('[data-budzet]')
+const imeMjere = (x: Mjera) => {
+  if (x.polje === 'led') return `${t.polja.led}: ${r.malo(x.na === 'da' ? T.traka : T.bezSvjetla)}`
+  if (x.polje === 'klasa') {
+    const klasa = oprema.klase.find((q) => q.id === x.na)?.ime[j] ?? x.na
+    return popuni(T.klasaRed, { klasa: r.malo(klasa) })
+  }
+  if (x.polje === 'ladice') return T.bezLadica
+  if (x.polje === 'ostrvo') return T.bezOstrva
+  if (x.polje === 'uredjaji') return T.sviUredjaji
+  return `${t.polja[x.polje]}: ${r.malo(imeIzbora(j, x.polje, x.na))}`
+}
+function budzet() {
+  const c = cijena(k())
+  const [stanje_, naslov, spisak, sve] = ['stanje', 'naslov', 'spisak', 'sve'].map((x) => nadji(`[data-b-${x}]`))
+  if (!stanje_ || !naslov || !spisak || !sve) return
+  const m = mojBudzet
+  const preko = m === null ? 0 : c.do - m
+  if (document.activeElement !== poljeBudzeta) poljeBudzeta.value = m === null ? '' : b.broj(m)
+  nadji('[data-b-kratko]').textContent =
+    m === null ? T.stavke : preko > 0 ? popuni(T.prekoKratko, { x: b.evra(na50(preko)) }) : T.uBudzetu
+  spisak.replaceChildren()
+  naslov.hidden = sve.hidden = true
+  if (m === null) {
+    stanje_.textContent = T.budzetOpis
+    return
+  }
+  if (preko <= 0) {
+    const ostaje = na50(-preko)
+    stanje_.textContent = ostaje ? popuni(T.budzetStaje, { x: b.evra(ostaje) }) : T.budzetTaman
+    const jos = staJos(k(), m)
+    naslov.hidden = !jos.length
+    naslov.textContent = T.stajeJos
+    spisak.append(
+      ...jos.map((x) => {
+        const d = el('button', { type: 'button' }, el('span', {}, imeMjere(x)), el('b', {}, b.razlika(x.iznos)))
+        d.addEventListener('click', () => postavi(x.kuhinja))
+        return el('li', {}, d)
+      }),
+    )
+    return
+  }
+  const u = ustede(k(), m)
+  stanje_.textContent = popuni(T.budzetPreko, { x: b.evra(c.do), y: b.evra(na50(preko)) })
+  if (!u.staje) stanje_.textContent += ` ${popuni(T.budzetNikad, { x: b.evra(cijena(u.kuhinja).do) })}`
+  if (!u.koraci.length) return
+  naslov.hidden = sve.hidden = false
+  naslov.textContent = u.staje ? T.ustedaStaje : T.ustedaNajvise
+  spisak.append(
+    ...u.koraci.map((x) => el('li', {}, el('div', {}, el('span', {}, imeMjere(x)), el('b', {}, b.razlika(x.iznos))))),
+  )
+  sve.onclick = () => {
+    iz = null
+    postavi(u.kuhinja, { kadar: u.koraci.some((x) => x.polje === 'ostrvo') })
+    dugmeRacuna.focus()
+  }
+}
+poljeBudzeta.addEventListener('change', () => {
+  const x = uEvre(poljeBudzeta.value)
+  const lose = poljeBudzeta.value.trim() !== '' && !(x >= NAJMANJI && x < 1e6)
+  poljeBudzeta.toggleAttribute('aria-invalid', false)
+  if (lose) {
+    poljeBudzeta.setAttribute('aria-invalid', 'true')
+    nadji('[data-b-stanje]').textContent = T.budzetLose
+    return
+  }
+  mojBudzet = Number.isNaN(x) ? null : Math.round(x)
+  upisiBudzet(mojBudzet)
+  budzet()
+  poljeBudzeta.value = mojBudzet === null ? '' : b.broj(mojBudzet)
+})
+nadji('[data-budzet-forma]').addEventListener('submit', (e) => {
+  e.preventDefault()
+  poljeBudzeta.blur()
+})
+
 /** Podaci o zidu koji se uređuje. */
 function oZidu() {
   nadji<HTMLSelectElement>('#izbor-zida').value = String(zid)
@@ -228,8 +332,8 @@ function duzine() {
         const id = `duz-${n.mjesto}`
         const p = el('input', {
           id,
-          inputmode: 'numeric',
-          maxlength: '3',
+          inputmode: 'decimal',
+          maxlength: '9',
           autocomplete: 'off',
           'data-duz': String(n.mjesto),
           'aria-label': popuni(T.duzinaCm, { zid: r.mjesto(n.mjesto) }),
@@ -257,7 +361,7 @@ function duzine() {
   }
 }
 function upisDuzine(m: Mjesto, p: HTMLInputElement) {
-  const cm = Number(p.value.replace(/\D/g, ''))
+  const cm = uCentimetre(p.value, true)
   const [od, doo] = granice(k(), m)
   const greska = nadji(`#${p.id}-g`)
   const lose = (s: string) => {
@@ -281,6 +385,7 @@ function duzina(m: Mjesto, cm: number, o: Kako = { kadar: true }) {
   iz = null
   zid = m
   postavi(d.kuhinja, o)
+  V.uradjeno(0)
   const izostalo = d.promjene.find((x) => x.kod === 'izostavljeno')
   if (izostalo) javi(r.promjena(izostalo))
   return true
@@ -359,11 +464,14 @@ function izaberi(g: Gdje | null) {
   crtezi()
   S?.osvjezi()
   priblizi()
+  if (iz) V.uradjeno(1)
 }
 /** Na telefonu je dok se element uređuje slika viša, a pogled bliži. */
 const telefon = matchMedia('(max-width: 860px), (max-width: 960px) and (max-height: 480px)')
 function priblizi() {
-  if (!S || hoda()) return
+  if (!S) return
+  S.istakni(iz && !iz.gore && !hoda() ? { niz: brNiza(iz.mjesto), el: iz.i } : null)
+  if (hoda()) return
   const niz = iz ? okviri(k()).findIndex((o) => o.niz.mjesto === iz?.mjesto) : -1
   if (iz && telefon.matches && niz >= 0) {
     pogled = 'cijela'
@@ -403,9 +511,12 @@ function traka() {
   if (!meni) return
   alatIzbor.setAttribute('aria-label', meni === 'dodaj' ? T.desnoOd : T.umjesto)
   alatIzbor.replaceChildren(
-    ...(meni === 'dodaj' ? dodaci(k(), iz.mjesto) : Z).map((v) =>
-      el('button', { type: 'button', 'data-vrsta': v }, r.element(v)),
-    ),
+    ...(meni === 'dodaj' ? dodaci(k(), iz.mjesto) : Z).map((v) => {
+      const d = el('button', { type: 'button', 'data-vrsta': v })
+      d.innerHTML = slicica(k(), v, !!iz?.gore)
+      d.append(el('span', {}, r.element(v)))
+      return d
+    }),
   )
 }
 // širina: upis i strelice na centimetar, a dugmad na sljedećih punih 5 cm
@@ -456,7 +567,7 @@ function zasto(radi: string): string {
   return `${popuni(T.najsire, { cm: e.sirina })} ${e.sirina < (moguce.at(-1) ?? 0) ? T.nemaOdakle : ''}`.trim()
 }
 const upisiSirinu = () => {
-  const cm = Number(poljeSirine.value.replace(/\D/g, ''))
+  const cm = uCentimetre(poljeSirine.value)
   if (cm) naSirinu(cm)
   const e = iz && elementNa(k(), iz)
   if (e) poljeSirine.value = String(e.sirina)
@@ -717,6 +828,7 @@ nadji('.izbor').addEventListener('click', (e) => {
   const d = g.dataset
   if (d.polje !== undefined) {
     if (kuh.izbor[d.polje as Polje] !== v) postavi(saIzborom(d.polje as Polje, v))
+    V.uradjeno(2)
   } else if (d.led !== undefined) {
     if (kuh.izbor.led !== (v === 'da')) postavi({ ...kuh, izbor: { ...kuh.izbor, led: v === 'da' } })
   } else if (d.ambijent !== undefined) {
@@ -758,6 +870,10 @@ dugmeRacuna.addEventListener('click', () => otvoriRacun(!!racun.hidden))
 document.addEventListener('pointerdown', (e) => {
   const c = e.target as Node
   if (!racun.hidden && !racun.contains(c) && !dugmeRacuna.contains(c)) otvoriRacun(false)
+})
+nadji('[data-vodic]').addEventListener('click', () => {
+  izaberi(null)
+  V.pokreni()
 })
 for (const d of svi('[data-kopiraj]'))
   d.addEventListener('click', () => {
@@ -805,6 +921,7 @@ const scenaEl = nadji('#scena')
 const platno = nadji<HTMLCanvasElement>('#platno')
 const kota = nadji<SVGPathElement>('#kota')
 const obris = nadji<SVGPathElement>('#obris')
+const sjena = nadji<SVGPathElement>('#ostrvo-crtez')
 const mjera = nadji('#mjera')
 const rucka = nadji<HTMLButtonElement>('#rucka')
 const hoda = () => tijelo.classList.contains('hoda')
@@ -853,6 +970,7 @@ function preko(p: Projekcija) {
       rucka.setAttribute(ime_, String(v))
   }
   obris.setAttribute('d', iz ? put_(uglovi(iz, p)) : '')
+  sjena.setAttribute('d', S && S.skriven() >= 0 ? ivice(S.skriven(), p) : '')
   const g = greske[0]?.elementi[0]
   if (g) {
     const t_ = uglovi(g, p)
@@ -867,6 +985,21 @@ function preko(p: Projekcija) {
   tlocrt()
 }
 const put_ = (t_: number[][]) => (t_.length ? `M${t_.map((q) => `${q[0]},${q[1]}`).join('L')}Z` : '')
+/** Ostrvo koje se ne crta da ne bi zaklonilo izabrani element ostaje kao tanak crtež. */
+function ivice(i: number, p: Projekcija): string {
+  const o = okviri(k())[i]
+  if (!o) return ''
+  const nivo = (y: number) =>
+    [
+      [0, -OSTRVO_IZA],
+      [o.duzina, -OSTRVO_IZA],
+      [o.duzina, DUB],
+      [0, DUB],
+    ].map(([u, v]) => p(i, u as number, y, v as number))
+  const [dno, ploca] = [nivo(0), nivo(PLOCA_V)]
+  if ([...dno, ...ploca].some((q) => q[2] > 1)) return ''
+  return put_(dno) + put_(ploca) + dno.map((q, n) => `M${q[0]},${q[1]}L${ploca[n]?.[0]},${ploca[n]?.[1]}`).join('')
+}
 /** Četiri ugla lica elementa na slici; prazno kad je iza kamere. */
 function uglovi(g: Gdje, p: Projekcija): number[][] {
   const okv = okviri(k())

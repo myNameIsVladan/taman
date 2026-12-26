@@ -23,6 +23,8 @@ const sest = kuhinje.map((k) => ({
   ime: k.ime[j],
   zid: zid(k),
   podaci: `${b.metar(zid(k))}, ${od(cijena(k.kuhinja).od)}`,
+  od: cijena(k.kuhinja).od,
+  do: cijena(k.kuhinja).do,
 }))
 const orah = sest.find((k) => k.id === 'orah') ?? sest[0]
 const orahOd = od(cijena(kuhinje.find((k) => k.id === 'orah')?.kuhinja ?? kuhinje[0].kuhinja).od)
@@ -39,8 +41,8 @@ const prvi = odgovori.find((o) => o.ton === 'topla' && o.ko === 'stan') ?? odgov
 const uKonfigurator = (id: string) => `${put(j, 'napravite')}?od=${id}`
 
 const recenice = [
-  { od: 0, do: 0.115, s: T.linija },
-  { od: 0.13, do: 0.335, s: T.crtez },
+  { od: 0.075, do: 0.165, s: T.linija },
+  { od: 0.18, do: 0.345, s: T.crtez },
   { od: 0.37, do: 0.57, s: T.stablo },
   { od: 0.6, do: 0.71, s: T.zlijeb },
   { od: 0.755, do: 0.925, s: T.svjetlo },
@@ -61,6 +63,7 @@ const koraci = [
     <section class="uvod" data-uvod data-mjera={b.metar(orah.zid)} data-kreda={firma.bojaLinije} aria-label={T.uvod}>
       <div class="kadar">
         <div class="rijeci">
+          <div class="t ponuda" data-od="0" data-do=".06"><p class="vel">{T.ponuda}</p><p>{T.ponudaOpis}</p></div>
           {recenice.map((r) => <p class="t" data-od={r.od} data-do={r.do}><span class="vel">{r.s}</span></p>)}
           <div class="t" data-od=".95" data-do="1">
             <p class="vel">{T.taman}</p>
@@ -83,6 +86,7 @@ const koraci = [
     </section>
 
     <section class="mirno" aria-label={T.uvod}>
+      <div class="ponuda"><p class="vel">{T.ponuda}</p><p>{T.ponudaOpis}</p></div>
       <figure>
         <figcaption class="vel">{T.linija} {T.crtez}</figcaption>
         <div class="mirna">
@@ -135,13 +139,16 @@ const koraci = [
       </article>
 
       <article class="ulaz" id="kuhinje">
-        <div class="opis sirok"><h3>{T.gotova}</h3><p>{T.gotovaOpis}</p></div>
+        <div class="opis sirok"><h3>{T.gotova}</h3><p>{T.gotovaOpis}</p>
+          <label class="b-red" for="budzet"><span>{T.budzet}</span><input id="budzet" type="text" data-budzet inputmode="numeric" maxlength="10" autocomplete="off" placeholder="5.000"><i>€</i></label>
+          <p class="skriv" role="status" data-budzet-glas></p>
+        </div>
         <ul class="sest sirok" aria-label={T.sest}>
           {sest.map((k) => (
-            <li style={`--m:${k.zid / 100}`}>
+            <li style={`--m:${k.zid / 100}`} data-od={k.od} data-do={k.do}>
               <a href={uKonfigurator(k.id)}>
                 <img src={`/slike/sest/${k.id}.webp`} alt="" loading="lazy" width={Math.round((k.zid / 100 + 0.15) * 300)} height="820">
-                <b>{k.ime}</b><span>{k.podaci}</span>
+                <b>{k.ime}</b><span>{k.podaci}</span><span class="u-budzetu" data-u-budzetu hidden></span>
               </a>
             </li>
           ))}
