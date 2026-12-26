@@ -24,7 +24,7 @@ const lazni = async (page: Page, o: { stanje?: object; slika?: Odg; savjetnik?: 
     const put = new URL(r.request().url()).pathname
     const [status, json] =
       put === '/api/stanje'
-        ? [200, { slike: 2, poruke: 10, ukljuceno: true, ...o.stanje }]
+        ? [200, { slike: 2, poruke: 10, citanja: 5, ukljuceno: true, ...o.stanje }]
         : put === '/api/slika' && o.slika
           ? o.slika
           : put === '/api/savjetnik' && o.savjetnik
@@ -44,22 +44,20 @@ test('fotografija: bez saglasnosti se ne šalje, a slika stiže uz original', as
   page.on('request', (r) => {
     if (r.url().endsWith('/api/slika')) poslato = r.postDataBuffer()
   })
-  await page.goto(`/fotografija#k=${zapisi(orah)}`)
-  await expect(page.locator('[data-ostalo]').first()).toHaveText('Danas možete da napravite još 2 slike.')
-  await expect(page.locator('[data-koja]')).toContainText('orah')
+  await page.goto(`/sa-slike#k=${zapisi(orah)}`)
+  await expect(page.locator('[data-ostalo]').first()).toHaveText('Danas vam je ostalo: slika 2, pretvaranja u 3D 5.')
+  await expect(page.locator('[data-mjesto=kuhinja] [data-sada]')).toContainText('iz konfiguratora: orah')
   await axe(page)
-  await page.click('[data-napravi]')
-  await expect(page.locator('[data-greska=foto]')).toHaveText(me.foto.fali)
-  await page.setInputFiles('#foto', SLIKA)
-  await expect(page.locator('[data-fajl-tekst]')).toHaveText(me.foto.drugaFoto)
-  await page.click('[data-napravi]')
+  await page.setInputFiles('#zid', SLIKA)
+  await expect(page.locator('[data-mjesto=zid] [data-fajl-tekst]')).toHaveText(me.slk.zidDrugi)
+  await page.click('[data-dalje]')
   await expect(page.locator('[data-greska=saglasnost]')).toHaveText(me.foto.faliSaglasnost)
   expect(poslato).toBeNull()
   await page.check('#saglasnost')
-  await page.click('[data-napravi]')
+  await page.click('[data-dalje]')
   await expect(stanje(page, 'gotovo')).toBeVisible()
   await expect(stanje(page, 'gotovo')).toContainText(me.foto.aiOznaka)
-  await expect(stanje(page, 'gotovo')).toContainText('Danas možete da napravite još 1 sliku.')
+  await expect(stanje(page, 'gotovo')).toContainText('slika 1,')
   // obje slike se vide i poklapaju se
   const mjere = await page
     .locator('[data-pp] img')
@@ -76,22 +74,22 @@ test('fotografija: bez saglasnosti se ne šalje, a slika stiže uz original', as
 test('fotografija: razlog kad ne uspije, pa ponovo', async ({ page }) => {
   await bez3d(page)
   await lazni(page, { slika: [422, { greska: 'nije_soba' }] })
-  await page.goto('/fotografija')
-  await page.setInputFiles('#foto', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('nije slika') })
-  await expect(page.locator('[data-greska=foto]')).toHaveText(me.foto.format)
+  await page.goto('/sa-slike')
+  await page.setInputFiles('#zid', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('nije slika') })
+  await expect(page.locator('[data-greska=zid]')).toHaveText(me.foto.format)
   // ikona se odbija, a umanjena slika iz pretrage prolazi uz napomenu
   const tacka = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
-  await page.setInputFiles('#foto', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from(tacka, 'base64') })
-  await expect(page.locator('[data-greska=foto]')).toContainText('samo 1 × 1 tačaka')
-  await page.setInputFiles('#foto', 'public/slike/uzorci/antracit.webp')
-  await expect(page.locator('[data-greska=foto]')).toContainText('300 × 200')
-  await expect(page.locator('[data-fajl-tekst]')).toHaveText(me.foto.drugaFoto)
-  await page.setInputFiles('#foto', SLIKA)
+  await page.setInputFiles('#zid', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from(tacka, 'base64') })
+  await expect(page.locator('[data-greska=zid]')).toContainText('samo 1 × 1 tačaka')
+  await page.setInputFiles('#zid', 'public/slike/uzorci/antracit.webp')
+  await expect(page.locator('[data-greska=zid]')).toContainText('300 × 200')
+  await expect(page.locator('[data-mjesto=zid] [data-fajl-tekst]')).toHaveText(me.slk.zidDrugi)
+  await page.setInputFiles('#zid', SLIKA)
   await page.check('#saglasnost')
-  await page.click('[data-napravi]')
+  await page.click('[data-dalje]')
   await expect(page.locator('[data-razlog]')).toHaveText(me.foto.nijeProstor)
   await expect(stanje(page, 'greska')).toContainText(me.foto.neRacuna)
-  await page.locator('[data-stanje=greska] [data-ponovo]').click()
+  await page.locator('[data-stanje=greska] [data-izbor]').click()
   await expect(stanje(page, 'izbor')).toBeVisible()
 })
 
@@ -103,7 +101,12 @@ for (const [ime, s, naslov] of [
   test(`fotografija, ${ime}: gotov tekst zahtjeva`, async ({ page }) => {
     await bez3d(page)
     await lazni(page, { stanje: s })
-    await page.goto('/fotografija')
+    await page.goto('/sa-slike')
+    await expect(page.locator('[data-ostalo]').first()).not.toBeEmpty()
+    await page.setInputFiles('#zid', SLIKA)
+    // bez AI-ja se ništa ne šalje, pa ni saglasnost ne treba
+    await page.click('[data-dalje]')
+    await expect(stanje(page, 'limit')).toBeVisible()
     await expect(stanje(page, 'limit').locator('h2')).toHaveText(naslov)
     if (ime === 'mjesečni limit') await expect(page.locator('[data-limit-opis]')).toContainText('od 1. 1. 2099')
     const z = await page.inputValue('#zahtjev')

@@ -73,6 +73,7 @@ const naBoji = kontrast(firma.bojaLinije, '#FFFFFF') >= 4.5 ? '#fff' : 'var(--sl
         <a class="znak" href={put(j)}>{firma.logo ? <img src={firma.logo} alt={firma.ime} height="28"> : firma.ime}</a>
         <nav aria-label={t.meni.glavni}>
           {meni.map((m) => <a href={m.adresa} aria-current={tu(m.s)}>{m.ime}</a>)}
+          <a class="istaknuto" href={put(j, 'sa-slike')} aria-current={tu('sa-slike')}>{t.meni.saSlike}</a>
         </nav>
         <a class="jezik" href={put(drugi, strana)} hreflang={tekst(drugi).jezik.oznaka} data-jezik-veza>{t.jezik.drugi}<span class="skriv" lang={tekst(drugi).jezik.oznaka}>, {t.jezik.prebaci}</span></a>
         <a class="dug" href={put(j, 'napravite')}>{t.meni.napravite}</a>
@@ -83,6 +84,7 @@ const naBoji = kontrast(firma.bojaLinije, '#FFFFFF') >= 4.5 ? '#fff' : 'var(--sl
         <nav aria-label={t.meni.meni}>
           {meni.map((m) => <a href={m.adresa} aria-current={tu(m.s)}>{m.ime}</a>)}
           <a href={put(j, 'koraci')}>{t.meni.koraci}</a>
+          <a class="istaknuto" href={put(j, 'sa-slike')}>{t.slk.naslov}</a>
         </nav>
         <a class="veza" href={put(drugi, strana)} hreflang={tekst(drugi).jezik.oznaka} data-jezik-veza>{t.jezik.drugiPun}</a>
       </dialog>

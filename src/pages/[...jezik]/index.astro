@@ -70,6 +70,7 @@ const koraci = [
             <dl><div><dt>{T.duzina}</dt><dd>{b.metar(orah.zid)}</dd></div><div><dt>{T.montaza}</dt><dd>{orahOd}</dd></div></dl>
           </div>
           <div class="uvod-dno">
+            <a class="dug sa-slikom" href={put(j, 'sa-slike')}>{T.odSlike}</a>
             <a class="veza" href={put(j, 'napravite')} data-nastavi-veza hidden>{T.nastavite}</a>
             <a class="veza" href="#krecete" data-preskoci>{T.preskoci}</a>
           </div>
@@ -115,6 +116,21 @@ const koraci = [
         <span>{T.posljednja} <b data-posljednja></b></span>
         <a class="veza" href={put(j, 'napravite')}>{T.nastavite}</a>
         <button type="button">{T.neSada}</button>
+      </div>
+
+      <div class="od-slike">
+        <h3>{T.imate}</h3>
+        <p>{T.odSlikeOpis}</p>
+        <ul>
+          {[
+            ['/slike/ai/ai-prije.webp', T.odSlikeZid],
+            ['/slike/cijela/maslinasta.webp', T.odSlikeKuh],
+            ['/slike/ai/ai-poslije.webp', T.odSlikeNovo],
+          ].map(([slika, ime]) => (
+            <li><img src={slika} alt="" width="1536" height="1024" loading="lazy"><span>{ime}</span></li>
+          ))}
+        </ul>
+        <a class="dug" href={put(j, 'sa-slike')}>{T.odSlike}</a>
       </div>
 
       <article class="ulaz">

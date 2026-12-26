@@ -70,7 +70,7 @@ Obrazloženja, mjerenja i izvori: `istrazivanje.md`.
 kuhinje-po-mjeri/
 ├─ src/
 │  ├─ pages/        [...jezik]/{index,kuhinje,kuhinje/[id],materijali,kako-radimo,
-│  │                koraci,napravite,moja-kuhinja,nacrt,uporedi,fotografija,privatnost} · 404
+│  │                koraci,napravite,moja-kuhinja,nacrt,uporedi,sa-slike,privatnost} · 404
 │  │                api/{slika,savjetnik,stanje}.ts
 │  ├─ kuhinja/      model · raspored · pravila · ispravke · cijena · spisak · link · istorija   (čista logika, testovi pored)
 │  ├─ nacrt/        tlocrt · zid · listovi (kupac) · majstor · pdf

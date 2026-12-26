@@ -124,6 +124,8 @@ Kupac ubaci fotografiju svoje stare kuhinje ili praznog prostora i dobije sliku 
 4. **Dato** fotografija koja ne prikazuje prostor ili usluga koja ne odgovara, **kad** pokušaj ne uspije, **onda** piše razlog i šta dalje, a pokušaj se ne oduzima od dnevnog broja. (FR-085)
 
 5. **Dato** slika kuhinje koja se kupcu sviđa, **kad** je doda uz fotografiju prostora, **onda** na njegov zid ide ta kuhinja umjesto one iz konfiguratora; bez nje sve radi kao i do sada. (FR-086)
+6. **Dato** jedna stranica za obje slike, **kad** kupac doda sliku zida, sliku kuhinje, obje ili nijednu, **onda** stranica prije slanja kaže šta će dobiti, a gdje nema njegove slike uzima našu. (FR-089)
+7. **Dato** slika kuhinje na zidu kupca, **kad** on to želi, **onda** je kao posljednji korak pretvara u 3D na istoj stranici, a do slike može da se vrati. (FR-089)
 
 ### US9: Razgovor sa AI savjetnikom (Prioritet: P3)
 Kupac svojim riječima kaže šta želi („svijetla, djeca, malo mjesta“) i dobije prijedlog koji jednim dodirom postaje njegova kuhinja.
@@ -260,6 +262,7 @@ Kupac doda sliku kuhinje koja mu se sviđa i dobije sličnu u konfiguratoru, sa 
 - **FR-087**: Kuhinja pročitana sa slike MORA imati samo stavke iz kataloga, proći provjeru kuhinje i otvoriti se u konfiguratoru sa cijenom iz cjenovnika.
 - **FR-087a**: Zidovi sa slike MORAJU ostati kako su na slici (isti oblik, ista strana, isti redoslijed); dio koji samo viri na ivici slike se ne slaže i to se kaže, a uz ugaonu kuhinju izostaje ostrvo, nikad zid. Soba MORA biti dovoljno široka da se kuhinja vidi sa strane: bar 4,2 m za ugaonu i za ostrvo, 3,6 m za kuhinju uz jedan zid, osim kad je kupac upisao taj zid.
 - **FR-088**: Stranica MORA reći da kuhinja nije ista kao na slici i navesti šta je uzeto kao najbliže, izostavljeno ili pretpostavljeno.
+- **FR-089**: Slika zida i slika kuhinje MORAJU biti na jednoj stranici, obje po želji. Uvijek se prvo pravi slika; bez ijedne kupčeve slike ona je iz našeg 3D-a i ne troši AI. Gotovu sliku kupac po želji pretvara u 3D, pa dodaje u konfigurator. Bez slike kuhinje 3D ne troši AI. Stranica MORA reći da se soba kupca ne prenosi u 3D, samo dužina zida.
 - **FR-090**: Savjetnik MORA razumjeti želju napisanu običnim riječima, na oba jezika.
 - **FR-091**: Prijedlog savjetnika MORA sadržati samo stavke iz kataloga, proći provjeru kuhinje i moći da se primijeni jednim dodirom.
 - **FR-092**: Cijenu prijedloga MORA računati isti cjenovnik kao u konfiguratoru, nikad AI.
@@ -363,6 +366,8 @@ Početna pravila; majstor ih potvrđuje prije upotrebe sa pravim kupcima.
 - [P10] Glavna kuhinja se radi do kraja prije ostalih pet, pa se kvalitet odobrava na jednoj.
 
 ## Razjašnjenja
+- 2026-12-26: Slika se pravi prva u svim slučajevima, i kad kupac doda samo kuhinju (Vladan: „zelim da prvo pravimo samo sliku, i onda… moze da izabere da pretvori u 3d i onda doda u konfigurator“). Uklanjanje sačuvane kuhinje je izbačeno za sada.
+- 2026-12-26: Stranice „Na vašoj fotografiji“ i „Kuhinja sa slike“ spojene su u jednu, a 3D je posljednji korak po želji (FR-089). Vladan: „da sve bude na jednom linku… opciono slika zida, opciono slika kuhinje, i onda… 3d kao poslednji korak ako korisnik zeli“.
 - 2026-12-26: Vladan: „lose prostor pravi, em je los ugao, em je preuzak prostor“. Širina sobe više nije dužina zadnjeg niza (FR-087a).
 - 2026-12-26: Vladanova proba sa slikom sa interneta dala je pogrešan oblik i ostrvo kojeg nema; dodat FR-087a i zidna obloga „Dekor hrasta“.
 - 2026-12-26: Dodaju se slika kuhinje na zid kupca i kuhinja sa slike u 3D-u (Vladan: „Da, obje“). Gotov 3D model iz slike je odbačen: nema elemenata koji se mijenjaju, mjera ni cijene.

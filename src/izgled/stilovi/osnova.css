@@ -1187,3 +1187,60 @@ svg.mj {
   color: #6b7478;
   font-weight: 400;
 }
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .vrh,
+  .vrh nav {
+    gap: clamp(8px, 2.4vw - 12px, 14px);
+  }
+  .vrh a {
+    white-space: nowrap;
+  }
+}
+/* ulaz sa slikom: da se ne traži */
+.vrh nav a.istaknuto,
+#meni nav a.istaknuto {
+  color: var(--kreda-t);
+  font-weight: 600;
+}
+.od-slike {
+  border-top: var(--l3) solid var(--kreda);
+  margin-top: var(--r3);
+  padding-top: 18px;
+}
+.od-slike > p {
+  color: var(--tiho);
+  max-width: 60ch;
+  margin-top: 8px;
+}
+.od-slike ul {
+  list-style: none;
+  padding: 0;
+  margin: var(--r2) 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--r2);
+}
+.od-slike li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  font-weight: 600;
+}
+.od-slike img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+@media (max-width: 860px) {
+  .od-slike ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .od-slike li:last-child {
+    grid-column: 1 / -1;
+  }
+  .od-slike .dug {
+    width: 100%;
+  }
+}

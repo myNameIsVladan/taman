@@ -88,7 +88,7 @@ export type Prepoznato = SaSlikeKuhinja & { cijela: boolean; odsjeceno: boolean;
 export function uKuhinju(o: SlikaAi, duzina: number | null): Prepoznato | null {
   if (o.slika !== 'kuhinja' || zbir(o.glavni) <= 0) return null
   // mirno svjetlo: boje se tada najlakše porede sa slikom
-  const izbor = { led: o.led, ambijent: 'sjever' } as Izbor
+  const izbor = { led: o.led, ambijent: 'jutro' } as Izbor
   for (const f of POLJA) izbor[f] = o[f]
   const { glavni, desni, lijevi, naspram, ostrvo } = o
   const r = izSlike({ redovi: { glavni, desni, lijevi, naspram, ostrvo }, izbor }, duzina)

@@ -47,47 +47,77 @@
     background: var(--kreda-t);
   }
 
-  /* slika kuhinje koja se kupcu sviđa, uz fotografiju prostora */
-  .uzor {
+  /* zid, kuhinja i šta se dobija */
+  .glava p {
+    max-width: 60ch;
+    margin-top: 8px;
+  }
+  .mjesta {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 4px 16px;
-    width: 100%;
-    padding: 12px 0;
-    border-block: 1px solid var(--crta);
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(320px, 0.95fr);
+    gap: var(--rub);
+    align-items: start;
+  }
+  .mjesto,
+  .mjesto-dalje {
+    display: grid;
+    gap: 12px;
     justify-items: start;
   }
-  .uzor > * {
-    grid-column: 2;
-    margin: 0;
-  }
-  .uzor img {
-    grid-column: 1;
-    grid-row: 1 / span 3;
-    width: 132px;
-    height: 100px;
+  .mjesto > img,
+  .mjesto-nacrt {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
   }
-  .uzor:not(:has(img:not([hidden]))) > * {
-    grid-column: 1 / -1;
-  }
-  .fajl-v {
-    position: relative;
-    min-height: 44px;
-    align-content: center;
-    cursor: pointer;
-  }
-  .fajl-v input {
-    position: absolute;
-    inset: 0;
+  .mjesto > [data-nacrt] {
     width: 100%;
-    opacity: 0;
-    cursor: pointer;
   }
-  .fajl-v:focus-within {
-    outline: 3px solid var(--kreda);
-    outline-offset: 3px;
+  .mjesto-nacrt {
+    display: block;
+    background: var(--list);
+    padding: 12px;
   }
+  .mjesto h2,
+  .mjesto-dalje h2 {
+    font-size: var(--t4);
+  }
+  .mjesto-dalje {
+    border-top: var(--l3) solid var(--kreda);
+    padding-top: 16px;
+  }
+  .mjesto-dalje .dug {
+    width: 100%;
+  }
+  .mjesto-dalje [data-ide] {
+    display: grid;
+    gap: 8px;
+  }
+  .foto [hidden] {
+    display: none;
+  }
+  @media (max-width: 1100px) {
+    .mjesta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mjesto-dalje {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 620px) {
+    .mjesta {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    .mjesto > img,
+    .mjesto-nacrt {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  .mjesto .greska:empty,
+  .mjesto .sit:empty,
+  .mjesto-dalje .greska:empty,
   .fo-t .greska:empty {
     display: none;
   }

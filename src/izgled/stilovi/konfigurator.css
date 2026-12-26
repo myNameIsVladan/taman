@@ -648,3 +648,9 @@
     }
   }
 }
+
+.lista > .sa-slikom {
+  width: 100%;
+  flex: none;
+  margin-bottom: var(--r2);
+}

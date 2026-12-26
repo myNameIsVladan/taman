@@ -205,3 +205,13 @@
     }
   }
 }
+
+.uvod-dno .sa-slikom {
+  margin-bottom: 8px;
+}
+@media (max-width: 860px), (max-width: 960px) and (max-height: 480px) {
+  /* na telefonu je dno uvoda tijesno; dugme je u meniju i u „Imate sliku?“ */
+  .uvod-dno .sa-slikom {
+    display: none;
+  }
+}

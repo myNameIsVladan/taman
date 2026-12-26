@@ -118,6 +118,7 @@ const imeOd = (p: Polje, id: string) =>
         <button type="button" data-v-dalje>{k.dalje}</button>
       </section>
       <div class="lista">
+        <a class="dug sa-slikom" href={put(j, 'sa-slike')}>{t.slk.naslov}</a>
         <fieldset class="f-w"><legend>{k.duzina}</legend><div data-duzine></div></fieldset>
         {grupe.map(({ polje, cijena, cetiri }) => (
           <fieldset data-grupa={polje}>
@@ -165,7 +166,6 @@ const imeOd = (p: Polje, id: string) =>
         <details class="sp"><summary>{k.spisak}</summary><div data-spisak></div></details>
         <div class="alatke">
           <a class="veza tel" href={put(j, 'koraci')} data-koraci-veza>{t.meni.koraci}</a>
-          <a class="veza" href={put(j, 'sa-slike')}>{t.slk.naslov}</a>
           <button class="veza" type="button" data-kopiraj>{k.kopirajte}</button>
           <button class="veza" type="button" data-vodic>{k.vodic}</button>
         </div>
