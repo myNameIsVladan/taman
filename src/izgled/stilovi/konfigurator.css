@@ -109,6 +109,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     width: max-content;
+    /* ista širina za svaki tekst, da − i + ne bježe ispod prsta */
+    min-width: min(100%, 580px);
     max-width: 100%;
     z-index: 3;
   }
@@ -193,6 +195,10 @@
   }
   #upozorenje small:empty {
     display: none;
+  }
+  /* traka elementa stoji preko dužine zida, pa bi se vidjela pola broja */
+  .mijenja #mjera {
+    opacity: 0;
   }
   .mijenja #upozorenje {
     top: auto;

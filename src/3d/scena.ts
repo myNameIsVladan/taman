@@ -1,7 +1,7 @@
 // 3D kuhinja: prima kuhinju, crta je u njenoj sobi i javlja šta je dodirnuto. Ne zna ništa o dugmadima ni o tekstu.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import type { Kuhinja } from '../kuhinja/model.ts'
+import { jeVisok, type Kuhinja } from '../kuhinja/model.ts'
 import { KROZ_STAKLO, svjetloDana, uDanu } from './dan.ts'
 import { halton, napraviIzlaz } from './dotjerivanje.ts'
 import { gradnjaZa, napraviNiz } from './elementi.ts'
@@ -492,11 +492,11 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     }
     const okv = O[niz]
     const u = okv ? (h.point.x - okv.o[0]) * okv.x[0] + (h.point.z - okv.o[2]) * okv.x[2] : 0
-    const gore = h.point.y > 1.44
+    const ispod = okv?.donji.find((q) => u >= q.a && u < q.b)
+    // visoki element je jedan komad do vrha, iznad njega nema visećeg
+    const gore = h.point.y > 1.44 && !(ispod && jeVisok(ispod.vrsta))
     const e =
-      dio === 'ploca' || dio === 'obloga'
-        ? undefined
-        : (gore ? okv?.gornji : okv?.donji)?.find((q) => u >= q.a && u < q.b)
+      dio === 'ploca' || dio === 'obloga' ? undefined : gore ? okv?.gornji.find((q) => u >= q.a && u < q.b) : ispod
     return { niz, el: e?.i ?? null, gore, dio }
   }
   let dolje: [number, number] | null = null

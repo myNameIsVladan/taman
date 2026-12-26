@@ -201,6 +201,7 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 - **FR-043**: Sajt MORA stalno provjeravati pravila iz odjeljka *Pravila kuhinje* i pokazati upozorenje na samom mjestu.
 - **FR-044**: Uz upozorenje MORA stajati „Ispravi“ ili, ako to nije moguće, uputstvo šta uraditi. Ispravka ne smije napraviti novu grešku.
 - **FR-045**: Korisnik MORA moći da promijeni širinu svakog elementa, donjeg i visećeg, na 1 cm. Uređaji i elementi sa gotovim mehanizmom biraju se u širinama u kojima se prave. Zbir ostaje jednak dužini zida: razliku preuzima susjed, a sajt kaže koji i na koju mjeru. *(Dodato 26. 12. 2026. na Vladanov zahtjev.)*
+- **FR-047**: Viseći MORAJU moći da mijenjaju mjesta među sobom (dugmad, miš, tastatura). Napa, ugaoni, prozor i visoki element stoje, a preko njih se zamijene dva elementa. Viseći koje je korisnik uredio ostaju u istom redoslijedu kad se donji promijene, osim kad se zid drugačije podijeli; tada sajt to kaže. Dodir visokog elementa uvijek bira taj element. Kad dugme ne može ništa da uradi, na dodir kaže zašto. *(Dodato 26. 12. 2026. na Vladanov zahtjev.)*
 - **FR-046**: Osim osnovnih, MORAJU postojati: uljarnik (izvlačni za flaše), izvlačne kante za smeće, otvorene police (donje i gornje), ladica sa vratima, tri ladice, izvlačna ostava, visoki element za usisivač i metle, viseći sa vratima na podizanje i popuna. *(Dodato 26. 12. 2026.)*
 
 ### Doživljaj

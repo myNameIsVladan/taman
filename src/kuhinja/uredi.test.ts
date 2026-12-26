@@ -3,11 +3,13 @@ import { kuhinje } from '../firma/kuhinje/index.ts'
 import { uGranicama } from './link.ts'
 import { type Kuhinja, zbir } from './model.ts'
 import { type Gdje, provjeri } from './pravila.ts'
+import { gornjiStaju, gornjiZa } from './raspored/niz.ts'
 import {
   dodaci,
   dodaj,
   elementNa,
   granice,
+  mozeNa,
   mozeUkloniti,
   nizNa,
   premjesti,
@@ -17,6 +19,7 @@ import {
   rucniGornji,
   saOstrvom,
   sirine,
+  sljedece,
   ukloni,
   zamijeni,
   zamjene,
@@ -201,5 +204,103 @@ describe('ostrvo', () => {
     expect(saOstrvom({ ...po('bijela'), prostor: { sirina: 270, dubina: 300, visina: 260 } }, true)).toHaveProperty(
       'razlog.kod',
     )
+  })
+})
+
+describe('viseći među sobom', () => {
+  const uzid = (donji: Kuhinja['nizovi'][0]['donji'], otvori: Kuhinja['otvori'] = []): Kuhinja => {
+    const osnova = po('orah')
+    const n = { mjesto: 0 as const, pocetak: 0, duzina: zbir(donji), donji, gornji: [] }
+    const k: Kuhinja = {
+      ...osnova,
+      oblik: 'zid',
+      otvori,
+      voda: { zid: 0, od: 100 },
+      struja: { zid: 0, od: 100 },
+      prostor: { ...osnova.prostor, sirina: n.duzina },
+      uredjaji: { ...osnova.uredjaji, vrste: ['frizider', 'ploca', 'napa'] },
+      nizovi: [n],
+    }
+    return { ...k, nizovi: [{ ...n, gornji: gornjiZa(k, n) }] }
+  }
+  const red = (k?: Kuhinja) => nizNa(k as Kuhinja, 0)?.gornji.map((e) => `${e.vrsta}${e.sirina}`)
+  const gore = (i: number): Gdje => ({ mjesto: 0, i, gore: true })
+  const k = uzid([
+    { vrsta: 'frizider', sirina: 60 },
+    { vrsta: 'ladice', sirina: 60 },
+    { vrsta: 'ladice', sirina: 40 },
+    { vrsta: 'ploca', sirina: 60 },
+    { vrsta: 'sudopera', sirina: 80 },
+  ])
+
+  it('susjedi se zamijene, i preko nape, a napa i mjesto iznad frižidera stoje', () => {
+    expect(red(k)).toEqual(['praznina60', 'viseci60', 'viseci40', 'napa60', 'viseci80'])
+    expect(red(premjesti(k, gore(1), 2)?.kuhinja)).toEqual(['praznina60', 'viseci40', 'viseci60', 'napa60', 'viseci80'])
+    expect(mozeNa(k, gore(1), 0)).toBe(false)
+    expect(mozeNa(k, gore(3), 2)).toBe(false)
+    const police = zamijeni(k, gore(2), 'police-gore')?.kuhinja as Kuhinja
+    expect(sljedece(police, gore(2), 1)).toBe(4)
+    const p = premjesti(police, gore(2), 4)
+    expect(red(p?.kuhinja)).toEqual(['praznina60', 'viseci60', 'viseci40', 'napa60', 'police-gore80'])
+    expect(p?.gdje).toEqual(gore(4))
+  })
+  it('svako ponuđeno mjesto u svakoj kuhinji čuva zbir, prozore i napu, i pamti izabrani element', () => {
+    let broj = 0
+    for (const { kuhinja } of kuhinje)
+      for (const n of kuhinja.nizovi)
+        for (const i of n.gornji.keys())
+          for (const na of n.gornji.keys()) {
+            const g = { mjesto: n.mjesto, i, gore: true }
+            const p = premjesti(kuhinja, g, na)
+            expect(!!p).toBe(mozeNa(kuhinja, g, na))
+            if (!p) continue
+            cijela(p.kuhinja)
+            const m = nizNa(p.kuhinja, n.mjesto)
+            expect(m && gornjiStaju(p.kuhinja, m, m.gornji)).toBe(true)
+            expect(elementNa(p.kuhinja, p.gdje)?.vrsta).toBe(n.gornji[i]?.vrsta)
+            broj++
+          }
+    expect(broj).toBeGreaterThan(20)
+  })
+  it('širi se i pored visokog i pored nape, a kad nema ko da preuzme ostaje prazno', () => {
+    expect(red(promijeniSirinu(k, gore(1), 70)?.kuhinja)).toEqual([
+      'praznina60',
+      'viseci70',
+      'viseci30',
+      'napa60',
+      'viseci80',
+    ])
+    expect(sirine(k, gore(4)).at(-1)).toBe(80)
+    const p = promijeniSirinu(k, gore(4), 60)
+    expect(red(p?.kuhinja)).toEqual(['praznina60', 'viseci60', 'viseci40', 'napa60', 'viseci60', 'praznina20'])
+    expect(red(promijeniSirinu(p?.kuhinja as Kuhinja, gore(4), 80)?.kuhinja)).toEqual(red(k))
+    expect(rucniGornji(promijeniSirinu(p?.kuhinja as Kuhinja, gore(4), 80)?.kuhinja as Kuhinja, 0)).toBe(false)
+  })
+  it('uređeni viseći ostaju kad se donji suzi', () => {
+    const p = premjesti(zamijeni(k, gore(2), 'police-gore')?.kuhinja as Kuhinja, gore(2), 1)?.kuhinja as Kuhinja
+    const q = promijeniSirinu(p, { mjesto: 0, i: 4 }, 100)
+    expect(q && elementNa(q.kuhinja, { mjesto: 0, i: 4 })?.sirina).toBe(100)
+    expect(nizNa(q?.kuhinja as Kuhinja, 0)?.gornji.map((e) => e.vrsta)).toEqual([
+      'praznina',
+      'police-gore',
+      'viseci',
+      'napa',
+      'viseci',
+    ])
+    cijela(q?.kuhinja as Kuhinja)
+  })
+  it('donji između uređaja može da se suzi, ostatak zatvara popuna uz zid', () => {
+    const s = uzid([
+      { vrsta: 'frizider', sirina: 60 },
+      { vrsta: 'sudopera', sirina: 80 },
+      { vrsta: 'frizider', sirina: 60 },
+    ])
+    const p = promijeniSirinu(s, { mjesto: 0, i: 1 }, 60)
+    expect(nizNa(p?.kuhinja as Kuhinja, 0)?.donji.map((e) => e.vrsta + e.sirina)).toEqual([
+      'frizider60',
+      'sudopera60',
+      'frizider60',
+      'popuna20',
+    ])
   })
 })

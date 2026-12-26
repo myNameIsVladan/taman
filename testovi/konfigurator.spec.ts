@@ -159,6 +159,47 @@ test('prevlačenje elementa na nacrtu mišem', async ({ page, isMobile }) => {
   expect(await redoslijed(page)).toBe(prije)
 })
 
+test('viseći mijenjaju mjesta: dugme, miš i tastatura', async ({ page, isMobile }) => {
+  await bez3d(page)
+  await page.goto('/napravite?od=orah')
+  const gornji = async () => (await kuhinja(page)).nizovi[0]?.gornji.map((e) => e.vrsta + e.sirina).join()
+  const prvi = page.locator('[data-nacrt] [data-gore="1"]')
+  await prvi.focus()
+  await page.keyboard.press('Enter')
+  const prije = await gornji()
+  await page.click('[data-radi=desno]')
+  const poslije = await gornji()
+  expect(poslije).not.toBe(prije)
+  await expect(page.locator('#javi')).toContainText('na zidu')
+  await page.click('[data-radi=lijevo]')
+  expect(await gornji()).toBe(prije)
+  await page.locator('[data-nacrt] [data-gore="1"]').focus()
+  await page.keyboard.press('Shift+ArrowRight')
+  expect(await gornji()).toBe(poslije)
+  // širi se i onaj do visokog elementa, i to na punih 5 cm
+  await page.click('[data-radi=sire]')
+  expect(Number(await page.inputValue('[data-sirina]')) % 5).toBe(0)
+  expect(await gornji()).not.toBe(poslije)
+  if (isMobile) return
+  await page.goto('/napravite?od=orah')
+  const q = await page.locator('[data-nacrt] [data-gore="1"]').boundingBox()
+  if (!q) throw new Error('nema visećeg')
+  await page.mouse.move(q.x + q.width / 2, q.y + q.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(q.x + q.width * 2, q.y + q.height / 2, { steps: 8 })
+  await page.mouse.up()
+  expect(await gornji()).toBe(poslije)
+})
+
+test('ugašeno dugme kaže zašto ne može', async ({ page }) => {
+  await bez3d(page)
+  await page.goto('/napravite?od=orah')
+  await page.locator('[data-nacrt] [data-el="5"]').focus()
+  await page.keyboard.press('Enter')
+  await page.locator('[data-radi=sire]').click({ force: true })
+  await expect(page.locator('#javi')).toContainText('60 cm')
+})
+
 test('bez 3D-a rade nacrt, spisak, cijena i link', async ({ page }) => {
   await bez3d(page)
   await page.goto('/napravite')
@@ -244,6 +285,30 @@ test('@3d u 3D-u: izabrani element se prevlači mišem, šetnja radi, pristupač
   await page.locator('.hod .dosta').click()
   await expect(page.locator('.hod')).toBeHidden()
   expect(greske).toEqual([])
+})
+
+test('@3d dodir gornjeg dijela visokog elementa bira taj element, a ne prazno mjesto', async ({ page }) => {
+  await page.goto('/napravite?od=orah')
+  await spremno(page)
+  await page.waitForTimeout(800)
+  type Slika = { projekcija(niz: number, u: number, y: number, v: number): [number, number, number] }
+  for (const otvoren of [false, true]) {
+    // na telefonu se kamera poslije „Gotovo“ još vraća
+    await page.waitForTimeout(1500)
+    const [x, y] = await page.evaluate((otvoren) => {
+      const S = (
+        window as unknown as { __konf: { scena(): Slika & { otvori(n: number, e: number): void } } }
+      ).__konf.scena()
+      if (otvoren) S.otvori(0, 5)
+      const b = document.querySelector('#platno')?.getBoundingClientRect() as DOMRect
+      const p = S.projekcija(0, 3.9, 1.9, 0.6)
+      return [b.left + p[0], b.top + p[1]] as const
+    }, otvoren)
+    await page.waitForTimeout(1200)
+    await page.mouse.click(x, y)
+    await expect(page.locator('[data-el-ime]')).toHaveText('Frižider')
+    await page.click('[data-radi=gotovo]')
+  }
 })
 
 test('@3d kad se 3D prekine usred rada, kuhinja ostaje na nacrtu', async ({ page }) => {

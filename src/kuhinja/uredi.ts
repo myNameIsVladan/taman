@@ -1,5 +1,5 @@
 // Izmjene koje kupac radi rukom: dužina zida, pomjeranje, dodavanje, zamjena i uklanjanje elementa.
-// Zbir širina ostaje tačno dužina niza (FR-012), a viseći uvijek prate donje.
+// Zbir širina ostaje tačno dužina niza (FR-012), a viseći prate donje dok ih kupac sam ne uredi.
 
 import { uGranicama } from './link.ts'
 import {
@@ -21,9 +21,10 @@ import {
   type Uredjaj,
   type VrstaDonjeg,
   type VrstaGornjeg,
+  zbir,
 } from './model.ts'
 import { type Gdje, provjeri } from './pravila.ts'
-import { gornjiStaju, gornjiZa, type Nacin } from './raspored/niz.ts'
+import { gornjiStaju, gornjiZa, type Komad, komadi, type Nacin } from './raspored/niz.ts'
 import { type Promjena, type Razlog, slozi, type Zahtjev } from './raspored/oblici.ts'
 
 export type Potez = { kuhinja: Kuhinja; gdje: Gdje }
@@ -48,17 +49,58 @@ const NOSI = new Set<string>([
 const samNosi = (v: VrstaDonjeg) => v !== 'ostava' && NOSI.has(v)
 const ukupno = (k: Kuhinja) => provjeri(k).length
 
+/** Dvije praznine jedna do druge su isto što i jedna. */
+const spojeno = (g: readonly Gornji[]) => {
+  const r: Gornji[] = []
+  for (const e of g) {
+    const z = r[r.length - 1]
+    if (e.vrsta === 'praznina' && z?.vrsta === 'praznina') z.sirina += e.sirina
+    else r.push({ ...e })
+  }
+  return JSON.stringify(r)
+}
 /** Viseći nisu onakvi kakve bi sajt sam složio, dakle kupac ih je mijenjao. */
 export const rucniGornji = (k: Kuhinja, m: Mjesto) => {
   const n = nizNa(k, m)
-  return !!n && m !== 'ostrvo' && JSON.stringify(n.gornji) !== JSON.stringify(gornjiZa(k, n))
+  return !!n && m !== 'ostrvo' && spojeno(n.gornji) !== spojeno(gornjiZa(k, n))
+}
+/** Gornji red podijeljen onim što stoji: između dva takva mjesta viseći se slobodno redaju. */
+const dionice = (k: Kuhinja, n: Niz, gornji: readonly Gornji[]) => {
+  const r: { e: Gornji[]; do: Gornji | null }[] = [{ e: [], do: null }]
+  for (const x of komadi(k, n, gornji)) {
+    const z = r[r.length - 1] as (typeof r)[number]
+    if (!x.stoji) z.e.push(x.e)
+    else {
+      z.do = x.e
+      r.push({ e: [], do: null })
+    }
+  }
+  return r
+}
+/** Viseći koje je kupac uredio zadrže redoslijed i vrstu i kad se donji promijene; null kad je zid drugačije podijeljen. */
+function prilagodi(k: Kuhinja, stari: Niz, novi: Niz, sami: Gornji[]): Gornji[] | null {
+  if (gornjiStaju(k, novi, stari.gornji)) return stari.gornji
+  const [moji, prije, sada] = [
+    dionice(k, stari, stari.gornji),
+    dionice(k, stari, gornjiZa(k, stari)),
+    dionice(k, novi, sami),
+  ]
+  const stoji = (d: typeof moji) => d.map((x) => x.do?.vrsta ?? '').join()
+  if (stoji(moji) !== stoji(sada) || stoji(prije) !== stoji(sada)) return null
+  const r = sada.flatMap((s, i) => {
+    const m = moji[i]?.e ?? []
+    const isto = spojeno(m) === spojeno(prije[i]?.e ?? [])
+    const e = isto || !m.length ? s.e : (uklopi(m, zbir(s.e)) ?? s.e)
+    return s.do ? [...e, s.do] : e
+  })
+  return gornjiStaju(k, novi, r) ? r : null
 }
 const saDonjim = (k: Kuhinja, n: Niz, donji: Donji[]): Kuhinja => {
   const novi: Niz = { ...n, donji }
   // viseći koje je kupac sam uredio ostaju dok god staju
   const stari = nizNa(k, n.mjesto)
-  novi.gornji =
-    rucniGornji(k, n.mjesto) && stari && gornjiStaju(k, novi, stari.gornji) ? stari.gornji : gornjiZa(k, novi)
+  const sami = gornjiZa(k, novi)
+  novi.gornji = (stari && rucniGornji(k, n.mjesto) && prilagodi(k, stari, novi, sami)) || sami
   return { ...k, nizovi: k.nizovi.map((x) => (x.mjesto === n.mjesto ? novi : x)) }
 }
 /** Spisak uređaja prati ono što je stvarno u kuhinji; napa se bira posebno. */
@@ -256,7 +298,7 @@ export function promijeniDuzinu(k: Kuhinja, m: Mjesto, zeljena: number): Duzina 
 const granica = (vrsta: string, gore: boolean): readonly number[] | null =>
   gore ? DOZVOLJENE_GORE[vrsta as VrstaGornjeg] : DOZVOLJENE[vrsta as VrstaDonjeg]
 
-/** Ostali preuzmu razliku; pozitivna znači da moraju da se suze. Null kad nemaju odakle. */
+/** Ostali preuzmu razliku; pozitivna znači da moraju da se suze. „r“ je ono što niko nije mogao da preuzme. */
 function nadoknadi<E extends Element>(e: readonly E[], i: number, razlika: number, gore: boolean, desnoPrvo: boolean) {
   const d = e.map((x) => ({ ...x }))
   let r = razlika
@@ -281,7 +323,14 @@ function nadoknadi<E extends Element>(e: readonly E[], i: number, razlika: numbe
     r -= x.sirina - s
     x.sirina = s
   }
-  return r ? null : d
+  return { d, r }
+}
+/** Dionica zauzme tačno zadatu dužinu; višak koji niko ne može da preuzme ostaje prazan. */
+function uklopi(e: readonly Gornji[], duzina: number): Gornji[] | null {
+  const { d, r } = nadoknadi(e, -1, zbir(e) - duzina, true, true)
+  if (r > 0) return null
+  if (r < 0) d.push({ vrsta: 'praznina', sirina: -r })
+  return sastavi(d, -1).d
 }
 const sastavi = <E extends Element>(d: E[], i: number) => {
   const pomak = d.slice(0, i).filter((x) => jeProlazan(x.vrsta) && !x.sirina).length
@@ -293,21 +342,54 @@ function saMjerom(k: Kuhinja, g: Gdje, vrsta: string, sirina: number): Potez | n
   const n = nizNa(k, g.mjesto)
   const e = elementNa(k, g)
   if (!n || !e) return null
-  const gore = !!g.gore
-  const izvor: Element[] = gore ? n.gornji : n.donji
+  if (vrsta === e.vrsta && sirina === e.sirina) return { kuhinja: k, gdje: g }
   const razlika = sirina - e.sirina
-  for (const desno of [true, false]) {
-    const m = nadoknadi(izvor, g.i, razlika, gore, desno)
-    if (!m) continue
-    m[g.i] = { vrsta, sirina } as Element<VrstaDonjeg>
-    const { d, i } = sastavi(m, g.i)
-    const gdje = { ...g, i }
-    if (!gore) return { kuhinja: uskladi(saDonjim(k, n, d as Donji[])), gdje }
-    if (gornjiStaju(k, n, d as Gornji[]))
-      return { kuhinja: { ...k, nizovi: k.nizovi.map((x) => (x === n ? { ...n, gornji: d as Gornji[] } : x)) }, gdje }
+  if (g.gore) {
+    // mjesto daju i uzimaju samo viseći do prve nape, ugla, prozora ili visokog elementa
+    const sve = komadi(k, n, n.gornji)
+    const x = sve.findIndex((q) => q.iz === g.i && !q.stoji)
+    if (x < 0) return null
+    const [a, b] = dionica(sve, x)
+    const i = x - a
+    const { d, r } = nadoknadi(
+      sve.slice(a, b).map((q) => q.e),
+      i,
+      razlika,
+      true,
+      true,
+    )
+    if (r > 0) return null
+    d[i] = { vrsta: vrsta as VrstaGornjeg, sirina }
+    // nema ko da se proširi: ostaje prazno, i to dalje od nape
+    const uzNapu = sve[b]?.e.vrsta === 'napa'
+    if (r < 0) d.splice(uzNapu ? i : i + 1, 0, { vrsta: 'praznina', sirina: -r })
+    const s = sastavi(d, r < 0 && uzNapu ? i + 1 : i)
+    return saGornjim(k, n, [...sve.slice(0, a).map((q) => q.e), ...s.d, ...sve.slice(b).map((q) => q.e)], a + s.i)
   }
-  return null
+  const { d, r } = nadoknadi(n.donji, g.i, razlika, false, true)
+  if (r > 0 || -r > POPUNA_DO) return null
+  d[g.i] = { vrsta: vrsta as VrstaDonjeg, sirina }
+  const s = sastavi(d, g.i)
+  // nema ko da se proširi: ostatak zatvara popuna uz zid ili uz ugao
+  if (r < 0) {
+    const [uz = 0] = mjestaPopune(s.d)
+    s.d.splice(uz, 0, { vrsta: 'popuna', sirina: -r })
+    if (uz <= s.i) s.i++
+  }
+  return { kuhinja: uskladi(saDonjim(k, n, s.d)), gdje: { ...g, i: s.i } }
 }
+/** Od kojeg do kojeg komada viseći mogu da se redaju oko komada x. */
+const dionica = (sve: readonly Komad[], x: number): [number, number] => {
+  const kraj = sve.findIndex((q, i) => i > x && q.stoji)
+  return [sve.findLastIndex((q, i) => i < x && q.stoji) + 1, kraj < 0 ? sve.length : kraj]
+}
+const saGornjim = (k: Kuhinja, n: Niz, gornji: Gornji[], i: number): Potez | null =>
+  gornjiStaju(k, n, gornji)
+    ? {
+        kuhinja: { ...k, nizovi: k.nizovi.map((x) => (x === n ? { ...n, gornji } : x)) },
+        gdje: { mjesto: n.mjesto, i, gore: true },
+      }
+    : null
 export function promijeniSirinu(k: Kuhinja, g: Gdje, sirina: number): Potez | null {
   const e = elementNa(k, g)
   if (!e || !Number.isInteger(sirina)) return null
@@ -338,14 +420,60 @@ export function promijenjeni(prije: Kuhinja, poslije: Potez): Element[] {
 // ---------- element ----------
 const pomican = (e: Element | undefined) => !!e && e.vrsta !== 'ugaoni' && e.vrsta !== 'praznina'
 
-/** Mjesta na koja element iz tog niza smije da sjedne; viseći se ne premještaju, prate donje. */
+/** Mjesta na koja element iz tog niza smije da sjedne. */
 export function mozeNa(k: Kuhinja, g: Gdje, na: number) {
+  if (g.gore) return !!premjestiGore(k, g, na)
   const d = nizNa(k, g.mjesto)?.donji
-  if (g.gore || !d || na < 0 || na >= d.length || na === g.i || !pomican(d[g.i])) return false
+  if (!d || na < 0 || na >= d.length || na === g.i || !pomican(d[g.i])) return false
   const [a, b] = na < g.i ? [na, g.i] : [g.i, na]
   return d.slice(a, b + 1).every(pomican)
 }
+/**
+ * Viseći se redaju među sobom, a napa, ugao, prozor i visoki element stoje. Preko njih se mijenja mjesto sa
+ * elementom sa druge strane, a širine mjesta ostaju.
+ */
+function premjestiGore(k: Kuhinja, g: Gdje, na: number): Potez | null {
+  const n = nizNa(k, g.mjesto)
+  if (!n || na === g.i || !pomican(n.gornji[g.i])) return null
+  const sve = komadi(k, n, n.gornji)
+  const x = sve.findIndex((q) => q.iz === g.i)
+  const slobodan = (q: Komad) => q.iz === na && !q.stoji
+  const y = na > g.i ? sve.findIndex(slobodan) : sve.findLastIndex(slobodan)
+  if (y < 0) return null
+  const red = sve.map((q) => q.e)
+  const [a, b] = dionica(sve, x)
+  if (y >= a && y < b) {
+    red.splice(y, 0, ...red.splice(x, 1))
+    return saGornjim(k, n, red, y)
+  }
+  const [moj, tamo] = [red[x] as Gornji, red[y] as Gornji]
+  const staje = (v: string, cm: number) => granica(v, true)?.includes(cm) ?? cm <= POPUNA_DO
+  if (tamo.vrsta === 'praznina') {
+    // u prazno ide svojom širinom, a uži je samo ako nema mjesta; u uzan ostatak pored prozora ne ide
+    const sirina = Math.min(moj.sirina, tamo.sirina)
+    if (sirina < Math.min(30, moj.sirina) || !staje(moj.vrsta, sirina)) return null
+    red[x] = { vrsta: 'praznina', sirina: moj.sirina }
+    const ostatak: Gornji[] = tamo.sirina > sirina ? [{ vrsta: 'praznina', sirina: tamo.sirina - sirina }] : []
+    const novi: Gornji = { vrsta: moj.vrsta, sirina }
+    red.splice(y, 1, ...(y > x ? [novi, ...ostatak] : [...ostatak, novi]))
+    return saGornjim(k, n, red, y > x ? y : y + ostatak.length)
+  }
+  // zamijene se vrste, a širine mjesta ostaju; dva ista različite širine ne bi ništa promijenila
+  if (moj.vrsta === tamo.vrsta && moj.sirina !== tamo.sirina) return null
+  if (!staje(moj.vrsta, tamo.sirina) || !staje(tamo.vrsta, moj.sirina)) return null
+  red[x] = { vrsta: tamo.vrsta, sirina: moj.sirina }
+  red[y] = { vrsta: moj.vrsta, sirina: tamo.sirina }
+  return saGornjim(k, n, red, y)
+}
+/** Prvo mjesto na tu stranu na koje element može; viseći pri tom preskaču napu i prozor. */
+export function sljedece(k: Kuhinja, g: Gdje, smjer: -1 | 1): number | null {
+  const n = nizNa(k, g.mjesto)
+  if (!g.gore || !n) return mozeNa(k, g, g.i + smjer) ? g.i + smjer : null
+  for (let na = g.i + smjer; na >= 0 && na < n.gornji.length; na += smjer) if (mozeNa(k, g, na)) return na
+  return null
+}
 export function premjesti(k: Kuhinja, g: Gdje, na: number): Potez | null {
+  if (g.gore) return premjestiGore(k, g, na)
   const n = nizNa(k, g.mjesto)
   if (!n || !mozeNa(k, g, na)) return null
   const d = [...n.donji]
@@ -410,8 +538,8 @@ export function dodaj(k: Kuhinja, g: Gdje, vrsta: VrstaDonjeg): Potez | null {
   if (vrsta === 'popuna') {
     const sa = n.donji.toSpliced(uz, 0, nov)
     const m = nadoknadi(sa, uz, nov.sirina, false, false)
-    if (!m) return null
-    const { d, i } = sastavi(m, uz)
+    if (m.r) return null
+    const { d, i } = sastavi(m.d, uz)
     return { kuhinja: saDonjim(k, n, d), gdje: { mjesto: g.mjesto, i } }
   }
   const redovi: { red: Donji[]; c: number; i: number }[] = []
@@ -433,10 +561,10 @@ export function dodaj(k: Kuhinja, g: Gdje, vrsta: VrstaDonjeg): Potez | null {
 
 /** Popuna nestaje samo kad susjed može da je preuzme. */
 const bezPopune = (n: Niz, i: number) => {
-  const m = nadoknadi(n.donji, i, -(n.donji[i] as Donji).sirina, false, true)
+  const { d: m, r } = nadoknadi(n.donji, i, -(n.donji[i] as Donji).sirina, false, true)
   // ako razliku preuzme druga popuna, ništa nije dobijeno
   const popuna = (d: readonly Donji[]) => d.reduce((s, e, q) => s + (q !== i && e.vrsta === 'popuna' ? e.sirina : 0), 0)
-  return m && popuna(m) === popuna(n.donji) ? m.toSpliced(i, 1) : null
+  return !r && popuna(m) === popuna(n.donji) ? m.toSpliced(i, 1) : null
 }
 export const mozeUkloniti = (k: Kuhinja, g: Gdje) => {
   const e = elementNa(k, g)

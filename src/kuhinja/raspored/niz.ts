@@ -296,6 +296,41 @@ function bezUskih(g: Gornji[]): Gornji[] {
   return r
 }
 
+/** Dijelovi zida na kojima viseći ne može da visi: prozori i visoki elementi. */
+const zauzetoGore = (k: Pick<Kuhinja, 'otvori'>, niz: Pick<Niz, 'mjesto' | 'pocetak' | 'donji'>): [number, number][] =>
+  niz.mjesto === 'ostrvo'
+    ? []
+    : [
+        ...prozoriNiza(k, niz.mjesto),
+        ...polozaji(niz, niz.donji)
+          .filter((e) => jeVisok(e.vrsta))
+          .map((e): [number, number] => [e.od, e.do]),
+      ]
+
+/** Komad gornjeg reda; „stoji“ su napa, ugaoni i mjesto koje drži prozor ili visoki element. */
+export type Komad = { e: Gornji; iz: number; stoji: boolean }
+/** Gornji red u komadima: praznina se dijeli tamo gdje prestaje prozor ili visoki, pa se slobodan dio može koristiti. */
+export function komadi(
+  k: Pick<Kuhinja, 'otvori'>,
+  niz: Pick<Niz, 'mjesto' | 'pocetak' | 'donji'>,
+  gornji: readonly Gornji[],
+): Komad[] {
+  const zauzeto = zauzetoGore(k, niz)
+  return polozaji(niz, gornji).flatMap(({ vrsta, sirina, i, od, do: doo }): Komad[] => {
+    if (vrsta !== 'praznina') return [{ e: { vrsta, sirina }, iz: i, stoji: vrsta === 'napa' || vrsta === 'ugaoni' }]
+    const rez = [...new Set([od, doo, ...zauzeto.flat().filter((x) => x > od && x < doo)])].sort((a, b) => a - b)
+    const r: Komad[] = []
+    for (let q = 1; q < rez.length; q++) {
+      const [a, b] = [rez[q - 1] as number, rez[q] as number]
+      const stoji = zauzeto.some(([c, d]) => preklapa(a, b, c, d))
+      const z = r[r.length - 1]
+      if (z && z.stoji === stoji) z.e.sirina += b - a
+      else r.push({ e: { vrsta, sirina: b - a }, iz: i, stoji })
+    }
+    return r
+  })
+}
+
 /** Da li viseći koje je kupac sam uredio i dalje staju: ne preko prozora i visokih, a napa iznad ploče. */
 export function gornjiStaju(
   k: Pick<Kuhinja, 'otvori'>,
@@ -304,10 +339,7 @@ export function gornjiStaju(
 ): boolean {
   if (niz.mjesto === 'ostrvo') return !gornji.length
   const dolje = polozaji(niz, niz.donji)
-  const zauzeto: [number, number][] = [
-    ...prozoriNiza(k, niz.mjesto),
-    ...dolje.filter((e) => jeVisok(e.vrsta)).map((e): [number, number] => [e.od, e.do]),
-  ]
+  const zauzeto = zauzetoGore(k, niz)
   const gore = polozaji(niz, gornji)
   const kraj = gore.at(-1)?.do ?? niz.pocetak
   if (kraj !== (dolje.at(-1)?.do ?? niz.pocetak)) return false

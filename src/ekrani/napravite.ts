@@ -7,7 +7,11 @@ import { Istorija } from '../kuhinja/istorija.ts'
 import { uLadicama } from '../kuhinja/ladice.ts'
 import { zapisi } from '../kuhinja/link.ts'
 import {
+  DOZVOLJENE,
+  DOZVOLJENE_GORE,
+  type Element as Element_,
   type Izbor,
+  jeProlazan,
   jeVisok,
   KLASE,
   type Kuhinja,
@@ -22,7 +26,6 @@ import {
   dodaj,
   elementNa,
   granice,
-  mozeNa,
   mozeUkloniti,
   nizNa,
   type Potez,
@@ -33,6 +36,7 @@ import {
   rucniGornji,
   saOstrvom,
   sirine,
+  sljedece,
   ukloni,
   zamijeni,
   zamjene,
@@ -388,8 +392,8 @@ function traka() {
   mjera_()
   nadji('[data-el-staje]', alat).textContent = e.vrsta === 'ladice' ? r.staje(uLadicama(e.sirina)) : ''
   const l = lijevoJe(iz)
-  ugasi(dugme('lijevo'), !mozeNa(k(), iz, iz.i + l))
-  ugasi(dugme('desno'), !mozeNa(k(), iz, iz.i - l))
+  ugasi(dugme('lijevo'), sljedece(k(), iz, l) === null)
+  ugasi(dugme('desno'), sljedece(k(), iz, l === 1 ? -1 : 1) === null)
   const Z = zamjene(k(), iz)
   ugasi(dugme('zamijeni'), !Z.length)
   ugasi(dugme('ukloni'), !mozeUkloniti(k(), iz))
@@ -404,7 +408,7 @@ function traka() {
     ),
   )
 }
-// širina: upis na centimetar ili korak na sljedeću moguću
+// širina: upis i strelice na centimetar, a dugmad na sljedećih punih 5 cm
 const poljeSirine = nadji<HTMLInputElement>('[data-sirina]', alat)
 let S_: number[] = []
 function mjera_() {
@@ -431,13 +435,25 @@ function naSirinu(cm: number) {
   if (S_.length > 6 && !S_.includes(cm) && cm > (S_[0] ?? 0) && cm < (S_.at(-1) ?? 0))
     cm = S_.reduce((a, x) => (Math.abs(x - cm) < Math.abs(a - cm) ? x : a))
   const p = promijeniSirinu(prije, iz, cm)
-  if (!p) return javi(`${T.neMozeSirina} ${mogucnosti()}`)
+  if (!p) return javi(S_.length > 1 ? `${T.neMozeSirina} ${mogucnosti()}` : zasto('sire'))
   primijeni(p)
   const ostali = promijenjeni(prije, p).map((x) => `${r.malo(r.element(x.vrsta))} ${x.sirina} cm`)
   reci(
     popuni(T.novaSirina, { sta: r.element(e.vrsta), cm }),
     ostali.length ? popuni(T.uzTo, { sta: ostali.join(', ') }) : '',
   )
+}
+/** Zašto je dugme ugašeno, kad se ipak dodirne. */
+function zasto(radi: string): string {
+  const e = iz && elementNa(k(), iz)
+  if (!iz || !e) return ''
+  if (radi === 'lijevo' || radi === 'desno') return T.neMozeDalje
+  if (radi === 'dodaj') return T.dodajGore
+  if (radi !== 'uze' && radi !== 'sire') return ''
+  const moguce = (iz.gore ? DOZVOLJENE_GORE[e.vrsta as VrstaGornjeg] : DOZVOLJENE[e.vrsta as VrstaDonjeg]) ?? []
+  if (moguce.length === 1) return popuni(T.stalnaSirina, { sta: r.element(e.vrsta), cm: e.sirina })
+  if (radi === 'uze') return popuni(T.najuze, { cm: e.sirina })
+  return `${popuni(T.najsire, { cm: e.sirina })} ${e.sirina < (moguce.at(-1) ?? 0) ? T.nemaOdakle : ''}`.trim()
 }
 const upisiSirinu = () => {
   const cm = Number(poljeSirine.value.replace(/\D/g, ''))
@@ -451,18 +467,19 @@ poljeSirine.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') upisiSirinu()
   else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
     e.preventDefault()
-    korakSirine(e.key === 'ArrowUp')
+    korakSirine(e.key === 'ArrowUp', 1)
   }
 })
-function korakSirine(sire: boolean) {
+function korakSirine(sire: boolean, korak = 5) {
   const e = iz && elementNa(k(), iz)
   if (!e) return
-  const cm = sire ? S_.find((x) => x > e.sirina) : S_.findLast((x) => x < e.sirina)
+  const dalje = sire ? S_.filter((x) => x > e.sirina) : S_.filter((x) => x < e.sirina).reverse()
+  const cm = dalje.find((x) => x % korak === 0) ?? dalje.at(-1)
   if (cm !== undefined) naSirinu(cm)
 }
-const pomjeriZa = (d: number) => {
-  if (!iz) return
-  const p = premjesti(k(), iz, iz.i + d)
+const pomjeriZa = (d: -1 | 1) => {
+  const na = iz && sljedece(k(), iz, d)
+  const p = iz && na !== null && premjesti(k(), iz, na)
   if (!p) return
   primijeni(p)
   recuGdje()
@@ -470,14 +487,18 @@ const pomjeriZa = (d: number) => {
 /** Poslije pomjeranja čitač čuje gdje je element sada. */
 const recuGdje = () => {
   if (!iz) return
-  const redom = slijeva(k(), iz.mjesto)
+  const gornji = (nizNa(k(), iz.mjesto)?.gornji ?? []).map((e, i) => ({ ...e, i }))
+  const redom = iz.gore
+    ? (iz.mjesto === 0 || iz.mjesto === 1 ? gornji : gornji.reverse()).filter((e) => !jeProlazan(e.vrsta))
+    : slijeva(k(), iz.mjesto)
   const i = redom.findIndex((x) => x.i === iz?.i)
   const e = redom[i]
   if (e) javi(popuni(T.sadaJe, { sta: r.element(e.vrsta), i: i + 1, n: redom.length }))
 }
 alat.addEventListener('click', (d) => {
   const c = (d.target as Element).closest<HTMLElement>('button')
-  if (!c || !iz || ugaseno(c)) return
+  if (!c || !iz) return
+  if (ugaseno(c)) return javi(zasto(c.dataset.radi ?? ''))
   const v = c.dataset.vrsta as VrstaDonjeg | VrstaGornjeg | undefined
   if (v) {
     const p = meni === 'dodaj' ? dodaj(k(), iz, v as VrstaDonjeg) : zamijeni(k(), iz, v)
@@ -495,7 +516,7 @@ alat.addEventListener('click', (d) => {
     izaberi(null)
     nadji('[data-mijenjaj]').focus()
   } else if (radi === 'lijevo') pomjeriZa(lijevoJe(iz))
-  else if (radi === 'desno') pomjeriZa(-lijevoJe(iz))
+  else if (radi === 'desno') pomjeriZa(lijevoJe(iz) === 1 ? -1 : 1)
   else if (radi === 'uze' || radi === 'sire') korakSirine(radi === 'sire')
   else if (radi === 'zamijeni' || radi === 'dodaj') {
     meni = meni === radi ? null : radi
@@ -526,6 +547,25 @@ nacrt.addEventListener('keydown', (e) => {
       izaberi(iz?.gore && iz.i === Number(g) ? null : { mjesto: zid, i: Number(g), gore: true })
       nacrt.querySelector<SVGElement>(`[data-gore="${g}"]`)?.focus()
     } else if (e.key === 'Delete' && iz?.gore) skloni()
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      const d = (e.key === 'ArrowLeft') === (zid === 0 || zid === 1) ? -1 : 1
+      const moj: Gdje = { mjesto: zid, i: Number(g), gore: true }
+      const na = e.shiftKey ? sljedece(k(), moj, d) : null
+      const p = na !== null && premjesti(k(), moj, na)
+      if (p) {
+        primijeni(p)
+        nacrt.querySelector<SVGElement>(`[data-gore="${p.gdje.i}"]`)?.focus()
+        recuGdje()
+      } else if (!e.shiftKey) {
+        // redom kojim stoje; ono što se ne bira preskače se
+        const svi_ = svi<SVGElement>('[data-gore]', nacrt).map((x) => Number(x.getAttribute('data-gore')))
+        const n = d === 1 ? svi_.find((x) => x > moj.i) : svi_.findLast((x) => x < moj.i)
+        if (n === undefined) return
+        if (iz) izaberi({ mjesto: zid, i: n, gore: true })
+        nacrt.querySelector<SVGElement>(`[data-gore="${n}"]`)?.focus()
+      }
+    }
     return
   }
   const i = Number((e.target as Element).getAttribute('data-el') ?? Number.NaN)
@@ -553,38 +593,36 @@ nacrt.addEventListener('keydown', (e) => {
 })
 
 // ---------- prevlačenje elementa, isto na nacrtu i u 3D-u ----------
-type Vuca = { k0: Kuhinja; g0: Gdje; spoj: string; na: number }
+type Vuca = { k0: Kuhinja; g0: Gdje; spoj: string; na: number; mjesta: { na: number; x: number; p: Potez }[] }
 let vuca: Vuca | null = null
 const isti = (a: Gdje | null, c: Gdje) => !!a && a.mjesto === c.mjesto && a.i === c.i && !a.gore === !c.gore
+/** Sredina elementa duž niza, u centimetrima. */
+const sredina = (kuh: Kuhinja, g: Gdje) => {
+  const n = nizNa(kuh, g.mjesto)
+  const red: readonly Element_[] = (g.gore ? n?.gornji : n?.donji) ?? []
+  const e = n && polozaji(n, red)[g.i]
+  return e ? (e.od + e.do) / 2 : 0
+}
 const pocniVucu = (g: Gdje) => {
-  if (iz?.mjesto !== g.mjesto || iz.i !== g.i) izaberi(g)
-  vuca = { k0: k(), g0: g, spoj: `vuca-${performance.now()}`, na: g.i }
+  if (!isti(iz, g)) izaberi(g)
+  const k0 = k()
+  const n = nizNa(k0, g.mjesto)
+  const mjesta: Vuca['mjesta'] = ((g.gore ? n?.gornji : n?.donji) ?? []).flatMap((_, na) => {
+    const p = na === g.i ? { kuhinja: k0, gdje: g } : premjesti(k0, g, na)
+    return p ? [{ na, x: sredina(p.kuhinja, p.gdje), p }] : []
+  })
+  vuca = { k0, g0: g, spoj: `vuca-${performance.now()}`, na: g.i, mjesta }
   vuce = true
 }
 /** Ostali prave mjesto: bira se položaj čija je sredina najbliža pokazivaču. */
 const vuciZa = (cm: number) => {
   const v = vuca
-  const n = v && nizNa(v.k0, v.g0.mjesto)
-  if (!v || !n) return
-  const svi_ = polozaji(n, n.donji)
-  const moj = svi_[v.g0.i]
-  if (!moj) return
-  const cilj = (moj.od + moj.do) / 2 + cm
-  const ostali = n.donji.filter((_, i) => i !== v.g0.i)
-  let naj = v.g0.i
-  let d = Number.POSITIVE_INFINITY
-  let x = n.pocetak + moj.sirina / 2
-  for (let na = 0; na <= ostali.length; na++) {
-    if (Math.abs(x - cilj) < d && (na === v.g0.i || mozeNa(v.k0, v.g0, na))) {
-      d = Math.abs(x - cilj)
-      naj = na
-    }
-    x += ostali[na]?.sirina ?? 0
-  }
-  if (naj === v.na) return
-  v.na = naj
-  const p = naj === v.g0.i ? { kuhinja: v.k0, gdje: v.g0 } : premjesti(v.k0, v.g0, naj)
-  if (p) primijeni(p, { spoj: v.spoj })
+  if (!v?.mjesta.length) return
+  const cilj = sredina(v.k0, v.g0) + cm
+  const naj = v.mjesta.reduce((a, c) => (Math.abs(c.x - cilj) < Math.abs(a.x - cilj) ? c : a))
+  if (naj.na === v.na) return
+  v.na = naj.na
+  primijeni(naj.p, { spoj: v.spoj })
 }
 const zavrsiVucu = (otkazano: boolean) => {
   const v = vuca
@@ -598,7 +636,7 @@ const zavrsiVucu = (otkazano: boolean) => {
   osvjezi()
   // fokus prati element koji je pomjeren
   if (iz && nacrt.contains(document.activeElement))
-    nacrt.querySelector<SVGElement>(`[data-el="${iz.i}"]`)?.focus({ preventScroll: true })
+    nacrt.querySelector<SVGElement>(`[data-${iz.gore ? 'gore' : 'el'}="${iz.i}"]`)?.focus({ preventScroll: true })
   if (!otkazano && v.na !== v.g0.i) recuGdje()
 }
 {
@@ -615,7 +653,7 @@ const zavrsiVucu = (otkazano: boolean) => {
         return true
       },
       pomjeri(dx, _dy, e) {
-        if (!g || g.gore || e.pointerType === 'touch') return
+        if (!g || e.pointerType === 'touch') return
         if (!vuca) pocniVucu(g)
         vuciZa((dx / (zadnji?.m ?? 100)) * 100 * smjer)
       },
@@ -920,12 +958,11 @@ const uCm = ([x, y]: readonly [number, number], dx: number, dy: number) =>
         const okv = okviri(k())
         const i = okv.findIndex((o) => o.niz.mjesto === iz?.mjesto)
         const x = (iz.gore ? okv[i]?.gornji : okv[i]?.donji)?.find((q) => q.i === iz?.i)
-        px = poCm(i, x ? (x.a + x.b) / 2 : 0, 0.5)
+        px = poCm(i, x ? (x.a + x.b) / 2 : 0, iz.gore ? 1.9 : 0.5)
         strana = iz.mjesto === 0 || iz.mjesto === 1 ? 1 : -1
         return true
       },
       pomjeri(dx, dy) {
-        if (iz?.gore) return
         if (!vuca && iz) pocniVucu(iz)
         vuciZa(uCm(px, dx, dy) * strana)
       },
