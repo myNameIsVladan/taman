@@ -1,0 +1,85 @@
+---
+// Kuhinja sa slike postaje kuhinja u konfiguratoru (US11).
+import Stranica from '../../izgled/Stranica.astro'
+import '../../izgled/stilovi/ai.css'
+import { type Jezik, put, putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const prerender = true
+export const getStaticPaths = putanjeJezika
+interface Props {
+  j: Jezik
+}
+const { j } = Astro.props
+const T = tekst(j).slk
+const F = tekst(j).foto
+---
+<Stranica j={j} naslov={T.naslov} opis={T.opis} strana="sa-slike">
+  <main id="sadrzaj" class="foto">
+    <div class="glava"><h1>{T.glava}</h1></div>
+    <section data-stanje="izbor" class="fo">
+      <figure class="fo-sl">
+        <img src="/slike/cijela/plava.webp" alt={T.primjer} width="1600" height="900" data-primjer-slika>
+        <figcaption class="sit" data-primjer-opis>{T.primjer}</figcaption>
+      </figure>
+      <div class="fo-t">
+        <h2 tabindex="-1">{T.izaberite}</h2>
+        <p>{T.uputstvo}</p>
+        <label class="fajl"><input type="file" id="slika" accept="image/*" aria-describedby="g-slika"><span data-fajl-tekst>{T.fajl}</span></label>
+        <p class="greska" id="g-slika" data-greska="slika" role="status"></p>
+        <label class="duz"><span>{T.duzina}</span><input type="text" id="duzina" inputmode="decimal" autocomplete="off" maxlength="8" placeholder={T.npr} aria-describedby="g-duzina o-duzina"></label>
+        <p class="sit" id="o-duzina">{T.duzinaOpis}</p>
+        <p class="greska" id="g-duzina" data-greska="duzina" role="status"></p>
+        <label class="sagl"><input type="checkbox" id="saglasnost" aria-describedby="g-sag"><span>{T.saglasnost}</span></label>
+        <p class="greska" id="g-sag" data-greska="saglasnost" role="status"></p>
+        <button type="button" class="dug" data-slozi>{T.slozite}</button>
+        <p class="sit"><span data-ostalo></span> <a href={put(j, 'privatnost')}>{F.detaljno}</a></p>
+      </div>
+    </section>
+    <section data-stanje="cita" class="fo" hidden>
+      <div class="fo-sl radi"><img alt={T.cita} data-moja></div>
+      <div class="fo-t">
+        <h2 tabindex="-1">{T.cita}</h2>
+        <p role="status">{T.traje}</p>
+        <button type="button" class="veza" data-odustani>{F.odustanite}</button>
+      </div>
+    </section>
+    <section data-stanje="gotovo" class="fo siroka" hidden>
+      <div class="par-sl">
+        <figure class="fo-sl"><img alt={T.vasa} data-moja><figcaption class="sit">{T.vasa}</figcaption></figure>
+        <figure class="fo-sl ceka" data-nasa><img alt={T.nasa} width="1536" height="864"><figcaption class="sit">{T.nasa}</figcaption></figure>
+      </div>
+      <div class="fo-t">
+        <h2 tabindex="-1">{T.gotovo}</h2>
+        <p>{T.nijeKopija}</p>
+        <dl class="proc" data-procitano></dl>
+        <ul class="napom" data-napomene></ul>
+        <a class="dug" data-na="napravite" href={put(j, 'napravite')}>{T.otvorite}</a>
+        <div class="dva-d">
+          <a class="veza" data-na="fotografija" href={put(j, 'fotografija')}>{T.naZid}</a>
+          <button type="button" class="veza" data-ponovo>{T.druga}</button>
+        </div>
+        <p class="sit" data-ostalo></p>
+      </div>
+    </section>
+    <section data-stanje="greska" class="fo" hidden>
+      <div class="fo-t">
+        <h2 tabindex="-1">{T.nije}</h2>
+        <p data-razlog></p>
+        <p>{F.neRacuna}</p>
+        <button type="button" class="dug" data-ponovo>{T.druga}</button>
+      </div>
+    </section>
+    <section data-stanje="limit" class="fo" hidden>
+      <div class="fo-t">
+        <h2 tabindex="-1">{T.dosta}</h2>
+        <p data-limit-opis></p>
+        <a class="dug" href={put(j, 'koraci')}>{T.koraci}</a>
+      </div>
+    </section>
+  </main>
+  <div class="iza" aria-hidden="true" inert><div data-scena></div></div>
+  <div id="javi" role="status"></div>
+  <script>
+    import '../../ekrani/sa-slike.ts'
+  </script>
+</Stranica>

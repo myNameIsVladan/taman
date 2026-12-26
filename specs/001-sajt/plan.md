@@ -60,6 +60,7 @@ Server:  /api/slika   /api/savjetnik ──► limit ──► OpenAI
 | O9 | Demo za firmu = isti kod, drugi `src/firma/`, drugi kontejner | više firmi u jednoj aplikaciji je van obima | baza firmi i panel |
 | O11 | AI slika ima odnos stranica kupčeve fotografije, a ne uvijek 1536×1024 | prije i poslije se poklapaju, i kod uspravne fotografije | isjecanje na 3:2 |
 | O12 | `checkOrigin` u Astru isključen; obje AI rute same porede Origin i Host | Astro ne zna port ni adresu iza Caddy-ja i odbijao je i naš sajt | podešavanje dozvoljenih domena po firmi |
+| O13 | Kuhinja sa slike: AI čita samo vrste, širine i oznake iz kataloga, a kuhinju slaže `src/kuhinja/sa-slike.ts` | rezultat se mijenja, ima mjere i cijenu, i uvijek prolazi pravila; ispod 0,2 centa po slici | alati koji od slike prave 3D model: jedan komad bez mjera i cijene |
 | O10 | Uvod ostaje u verziji sa Codex doradom (P6) | već ugrađen u izgled A i pregledan | Kling: čeka Vladanov odgovor o kreditima; mijenja samo kadrove |
 
 Obrazloženja, mjerenja i izvori: `istrazivanje.md`.

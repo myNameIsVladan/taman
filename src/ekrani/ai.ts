@@ -3,7 +3,14 @@ import { brojevi } from '../tekst/brojevi.ts'
 import { type Jezik, tekst } from '../tekst/index.ts'
 import { popuni } from '../tekst/recenice.ts'
 
-export type StanjeAi = { slike: number; poruke: number; ukljuceno: boolean; mjesecni?: boolean; kada?: string }
+export type StanjeAi = {
+  slike: number
+  poruke: number
+  citanja: number
+  ukljuceno: boolean
+  mjesecni?: boolean
+  kada?: string
+}
 export async function stanjeAi(): Promise<StanjeAi> {
   try {
     const r = await fetch('/api/stanje')
@@ -11,7 +18,7 @@ export async function stanjeAi(): Promise<StanjeAi> {
   } catch {
     // bez servera AI je kao isključen, a ostatak sajta radi
   }
-  return { slike: 0, poruke: 0, ukljuceno: false }
+  return { slike: 0, poruke: 0, citanja: 0, ukljuceno: false }
 }
 /** „sutra“ ili „od 1. 1. 2027“ */
 export function kada(j: Jezik, iso: string | undefined): string {

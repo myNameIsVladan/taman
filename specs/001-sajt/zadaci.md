@@ -152,6 +152,10 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 - [X] T079 [US9] `src/pages/api/savjetnik.ts` i `src/server/savjetnik.ts`
 - [X] T080 [US9] Panel savjetnika u konfiguratoru: razgovor, „Primijenite“, limit, put kroz četiri koraka
 - [X] T081 [US8] Probni pozivi sa pravim ključem **uz Vladanovo „da“ i navedenu najveću cijenu**: 5 fotografija i 20 poruka; stvarna cijena i kvalitet u `istrazivanje.md`. Urađeno 26. 12. 2026 na našim slikama (6 slika, 26 poruka, 0,29 $); fotografije pravih stanova još čekaju
+- [X] T081a [US8] Slika kuhinje uz fotografiju prostora: `src/pages/api/slika.ts`, `src/server/{slika,zahtjev}.ts`, `src/ekrani/{fotografija,uzor}.ts`
+- [X] T081b [US11] Test i račun `src/kuhinja/sa-slike.ts`: redoslijed sa slike, tačna dužina, bez upozorenja i kad je slika loše pročitana
+- [X] T081c [US11] Čitanje slike `src/server/prepoznaj.ts` i `src/pages/api/prepoznaj.ts`, dnevni broj u `src/server/limit.ts`
+- [X] T081d [US11] Stranica `src/pages/[...jezik]/sa-slike.astro` i `src/ekrani/sa-slike.ts`, ulazi sa „Kuhinja“ i iz konfiguratora, tok u `testovi/sa-slike.spec.ts`
 
 **Kontrolna tačka (Vladan):** kvalitet AI slike; bez dobrog rezultata AI slika ostaje isključena.
 
@@ -229,6 +233,8 @@ MVP je kraj faze 3: kupac unese mjere, dobije kuhinju, mijenja je i vidi cijenu.
 | FR-083 | T072, T073 |
 | FR-084 | T076 |
 | FR-085 | T072, T075 |
+| FR-086 | T081a |
+| FR-087, FR-088 | T081b, T081c, T081d |
 | FR-090, FR-091, FR-092, FR-093 | T078, T079 |
 | FR-094 | T079, T080 |
 | FR-100, FR-102 | T005 |

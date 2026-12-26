@@ -1,39 +1,29 @@
 import type { APIRoute } from 'astro'
 import { procitaj } from '../../kuhinja/link.ts'
-import { NAJVISE as FOTO, procitajJpeg } from '../../ponasanje/jpeg.ts'
-import { greska, json, saSajta, tijelo, zapisiGresku } from '../../server/odgovor.ts'
+import { greska, json, saSajta, zapisiGresku } from '../../server/odgovor.ts'
 import { adresaPosjetioca, kljuc, limit } from '../../server/okolina.ts'
 import { NAJVISE, Neuspjeh, napraviSliku } from '../../server/openai.ts'
-import { jeSoba, zahtjevAi } from '../../server/zahtjev.ts'
+import { jpeg, obrazac } from '../../server/slika.ts'
+import { provjeriSlike, zahtjevAi, zahtjevUzor } from '../../server/zahtjev.ts'
 
 export const prerender = false
 
-/** Samo mali JPEG bez skrivenih podataka; pregledač ga takvog i šalje. */
-async function slika(x: FormDataEntryValue | null) {
-  if (!(x instanceof File) || x.size > FOTO.bajtova) return null
-  const b = new Uint8Array(await x.arrayBuffer())
-  const m = procitajJpeg(b)
-  return m && !m.skriveno && Math.max(m.sirina, m.visina) <= FOTO.strana ? { b, ...m } : null
-}
-
 export const POST: APIRoute = async (c) => {
   if (!saSajta(c.request)) return greska('zahtjev')
-  const b = await tijelo(c.request, 2 * FOTO.bajtova + 20_000)
-  if (!b) return greska('losa_slika')
-  let f: FormData
-  try {
-    f = await new Response(b, { headers: { 'content-type': c.request.headers.get('content-type') ?? '' } }).formData()
-  } catch {
-    return greska('zahtjev')
-  }
+  const f = await obrazac(c.request, 2)
+  if (typeof f === 'string') return greska(f)
   if (f.get('saglasnost') !== 'da') return greska('bez_saglasnosti')
   const k = procitaj(String(f.get('zapis') ?? '').slice(0, 2000))
   if ('greska' in k) return greska('zahtjev')
-  const foto = await slika(f.get('fotografija'))
+  const foto = await jpeg(f.get('fotografija'))
   if (!foto || foto.sirina % 16 || foto.visina % 16) return greska('losa_slika')
   // bez 3D-a na uređaju kupca slika kuhinje ne postoji, pa ostaje samo opis
-  const render = f.has('kuhinja') ? await slika(f.get('kuhinja')) : null
+  const render = f.has('kuhinja') ? await jpeg(f.get('kuhinja')) : null
   if (f.has('kuhinja') && !render) return greska('losa_slika')
+  // slika tuđe kuhinje koja se kupcu sviđa ide umjesto naše
+  const uzor = f.has('uzor') ? await jpeg(f.get('uzor')) : null
+  if (f.has('uzor') && !uzor) return greska('losa_slika')
+  const druga = uzor ?? render
   if (!kljuc) return greska('ai_nedostupan')
   try {
     const adresa = adresaPosjetioca(c.request, () => c.clientAddress)
@@ -41,17 +31,17 @@ export const POST: APIRoute = async (c) => {
     if ('greska' in r) return greska(r.greska, r.kada)
     let placeno = 0
     try {
-      const provjera = await jeSoba({ kljuc }, foto.b)
+      const provjera = await provjeriSlike({ kljuc }, foto.b, uzor?.b)
       placeno = provjera.cijena
-      if (!provjera.da) {
+      if (provjera.greska) {
         r.nijeUspjelo(placeno)
-        return greska('nije_soba')
+        return greska(provjera.greska)
       }
       const o = await napraviSliku(
         { kljuc },
         {
-          slike: render ? [foto.b, render.b] : [foto.b],
-          zahtjev: zahtjevAi(k.kuhinja, !!render),
+          slike: druga ? [foto.b, druga.b] : [foto.b],
+          zahtjev: uzor ? zahtjevUzor() : zahtjevAi(k.kuhinja, !!render),
           w: foto.sirina,
           h: foto.visina,
         },

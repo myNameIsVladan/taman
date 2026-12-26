@@ -35,8 +35,8 @@ describe('limit AI potrošnje', () => {
       for (let i = 0; i < DNEVNO[vrsta]; i++) ok(l.rezervisi(vrsta, 'a', 10)).uspjelo(10)
       expect(l.rezervisi(vrsta, 'a', 10)).toEqual({ greska: 'dnevni_limit', kada: '2026-12-27' })
     }
-    expect(l.stanje('a')).toEqual({ slike: 0, poruke: 0 })
-    expect(l.stanje('b')).toEqual({ slike: 2, poruke: 10 })
+    expect(l.stanje('a')).toEqual({ slike: 0, poruke: 0, citanja: 5 })
+    expect(l.stanje('b')).toEqual({ slike: 2, poruke: 10, citanja: 5 })
   })
   it('dva poziva istog posjetioca u isto vrijeme ne zaobiđu dnevni broj', () => {
     const l = novi()

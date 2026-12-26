@@ -13,11 +13,14 @@ import { popuni, recenice } from '../tekst/recenice.ts'
 import { kada, stanjeAi } from './ai.ts'
 import { nadji, svi } from './dom.ts'
 import { adresa, izLinka, kopiraj, ogledna } from './ulaz.ts'
+import { ostaviUzor } from './uzor.ts'
 
 const j = (document.body.dataset.jezik ?? 'me') as Jezik
 const T = tekst(j).foto
 
 // ---------- koja kuhinja ----------
+/** Slika kuhinje koja se kupcu sviđa; kad je ima, ide ona umjesto kuhinje iz konfiguratora (FR-086). */
+let uzor: Blob | null = null
 const link = izLinka(j)
 const sacuvana = link?.k ?? Istorija.sacuvana(ostava())
 const k = sacuvana ?? ogledna
@@ -67,7 +70,12 @@ function ostalo(n: number) {
 function bezAi(naslov: string, opis: string, fokus = true) {
   nadji('[data-stanje=limit] h2').textContent = naslov
   nadji('[data-limit-opis]').textContent = opis
+  zahtjev.value = uzor ? T.zahtjevUzor : zahtjevZaSliku(k, j)
   pokazi('limit', fokus)
+  // kupac svoju sliku kuhinje već ima
+  nadji('[data-moja-slika]').hidden = !!uzor
+  nadji('[data-preuzmi-kuhinju]').hidden = true
+  if (uzor) return
   slikaKuhinje().then((a) => {
     const okvir = nadji('[data-moja-slika]')
     okvir.classList.remove('ceka')
@@ -90,6 +98,7 @@ const polje = nadji<HTMLInputElement>('#foto')
 const saglasnost = nadji<HTMLInputElement>('#saglasnost')
 const greskaFoto = nadji('[data-greska=foto]')
 const greskaSag = nadji('[data-greska=saglasnost]')
+const greskaUzor = nadji('[data-greska=uzor]')
 const primjer = nadji<HTMLImageElement>('[data-primjer-slika]')
 let fotografija: Blob | null = null
 let adresaFoto = ''
@@ -115,6 +124,41 @@ polje.addEventListener('change', async () => {
   nadji('[data-primjer-opis]').hidden = true
   nadji('[data-fajl-tekst]').textContent = T.drugaFoto
 })
+// ---------- slika kuhinje, nije obavezna ----------
+const poljeUzor = nadji<HTMLInputElement>('#uzor')
+const slikaUzora = nadji<HTMLImageElement>('[data-uzor-slika]')
+function postaviUzor(b: Blob | null) {
+  uzor = b
+  URL.revokeObjectURL(slikaUzora.src)
+  if (b) slikaUzora.src = URL.createObjectURL(b)
+  else slikaUzora.removeAttribute('src')
+  slikaUzora.hidden = !b
+  nadji('[data-uzor-opis]').textContent = b ? T.uzorIde : T.uzorOpis
+  nadji('[data-uzor-tekst]').textContent = b ? T.uzorDrugi : T.uzorDodajte
+  nadji('[data-uzor-ukloni]').hidden = !b
+  nadji('[data-koja-red]').hidden = !!b
+}
+poljeUzor.addEventListener('change', async () => {
+  const f = poljeUzor.files?.[0]
+  if (!f) return
+  const { slika: r, w, h } = await pripremi(f)
+  poljeUzor.value = ''
+  greskaUzor.textContent = typeof r === 'string' ? popuni(T[r], { w, h }) : ''
+  if (typeof r !== 'string') postaviUzor(r)
+})
+nadji('[data-uzor-ukloni]').addEventListener('click', () => {
+  postaviUzor(null)
+  greskaUzor.textContent = ''
+  poljeUzor.focus()
+})
+const u3d = nadji<HTMLAnchorElement>('[data-u3d]')
+u3d.addEventListener('click', async (e) => {
+  if (!uzor || e.ctrlKey || e.metaKey || e.shiftKey) return
+  e.preventDefault()
+  await ostaviUzor(uzor)
+  location.href = u3d.href
+})
+
 saglasnost.addEventListener('change', () => {
   greskaSag.textContent = ''
 })
@@ -137,9 +181,12 @@ async function napravi() {
   f.set('saglasnost', 'da')
   f.set('zapis', zapisi(k))
   f.set('jezik', j)
-  const a = await slikaKuhinje()
-  const r = a && (await pripremiRender(a).catch(() => null))
-  if (r) f.set('kuhinja', r, 'kuhinja.jpg')
+  if (uzor) f.set('uzor', uzor, 'uzor.jpg')
+  else {
+    const a = await slikaKuhinje()
+    const r = a && (await pripremiRender(a).catch(() => null))
+    if (r) f.set('kuhinja', r, 'kuhinja.jpg')
+  }
   // odustao prije slanja: ništa nije ni otišlo
   if (moj !== redni) return
   poslato = true
@@ -156,7 +203,9 @@ async function napravi() {
   if (o.slika) return gotovo(`data:image/webp;base64,${o.slika}`)
   if (o.greska === 'dnevni_limit') return nemaVise(o.kada)
   if (o.greska === 'mjesecni_limit') return mjesecPun(o.kada)
-  const razlog = { nije_soba: T.nijeProstor, losa_slika: T.format, odbijeno: T.odbijeno }[o.greska ?? '']
+  const razlog = { nije_soba: T.nijeProstor, nije_kuhinja: T.uzorNije, losa_slika: T.format, odbijeno: T.odbijeno }[
+    o.greska ?? ''
+  ]
   nadji('[data-razlog]').textContent = razlog ?? T.nedostupno
   pokazi('greska')
 }
@@ -174,6 +223,9 @@ nadji('[data-odustani]').addEventListener('click', async () => {
 function gotovo(a: string) {
   nadji<HTMLImageElement>('[data-poslije-slika]').src = a
   nadji<HTMLAnchorElement>('[data-preuzmi]').href = a
+  nadji('[data-otvori]').hidden = !!uzor
+  u3d.hidden = !uzor
+  nadji('[data-netacno]').textContent = uzor ? T.uzorNetacno : T.netacno
   pokazi('gotovo')
 }
 const prije = nadji<HTMLInputElement>('[data-prije]')

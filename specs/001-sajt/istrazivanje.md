@@ -72,13 +72,15 @@ Ulazni dio slike je procjena i mjeri se na prvim pravim pozivima. Potrošnja se 
 **Najmanja fotografija:** 240 tačaka po dužoj strani (bilo 800; Vladanove slike sa interneta su odbijane). Proba sa 300 × 200 dala je oštru i upotrebljivu sliku. Ispod 800 stoji napomena.
 **Savjetnik:** ostaje u katalogu, odbija teme van kuhinje i „zaboravi pravila“. Popravljeno poslije probe: drugi oblik više ne produžava zadati zid, a uklapanje u budžet ne mijenja ono što je kupac tražio.
 
+**Kuhinja sa slike, izmjereno 26. 12. 2026.** Slika na zid kupca: 0,050–0,060 $ i 10–12 s (dvije probe: stara kuhinja i prazna soba). Čitanje u 3D: 0,001–0,002 $ i 8–13 s, `gpt-6-luna` sa srednjim naporom (nizak je bio brži, ali je griješio u redoslijedu i visećima). Osam naših slika: oblik, boje i visoki elementi su pogođeni, a ponekad promaši vrstu fronta ispod ploče ili širinu elementa. Tuđe fotografije nisu slate. Ukupno do sada 0,53 $ od odobrenog 1 $.
+
 **Šta piše kupcu prije slanja:** fotografija ide OpenAI-ju u SAD; ne koristi se za obuku modela; OpenAI je može čuvati do 30 dana radi provjere zloupotrebe, a duže samo ako njihova provjera posumnja na zlostavljanje djece; kod nas se ne čuva. Potpuno isključenje tog zadržavanja postoji samo uz posebno odobrenje OpenAI-ja, pa ga ne obećavamo.
 
 **Odbačeno.** `gpt-image-2.6-sunburst` (ista cijena, namijenjen preciznim doradama; probaće se samo ako Flare ne drži raspored kuhinje); besplatni Codex/ChatGPT nalog za posjetioce (uslovi to ne dozvoljavaju).
 
 ## R6. Limit AI potrošnje
 **Odluka.** Jedan mali fajl na serveru: mjesec, potrošeno, rezervisano. Prije svakog poziva rezerviše se najveća moguća cijena, a poslije se upisuje stvarna. Ako rezervacija prelazi 10 $, poziv se ne šalje. Pozivi se upisuju jedan po jedan, pa dva istovremena ne mogu zajedno preći limit.
-**Dnevni broj po posjetiocu:** 2 slike i 10 poruka. Posjetilac se prepoznaje po otisku adrese sa solju koja se mijenja svakog dana; sama adresa se ne upisuje. Više ljudi na istom Wi-Fi-ju zato dijeli isti dnevni broj, što je za demo prihvatljivo.
+**Dnevni broj po posjetiocu:** 2 slike, 10 poruka i 5 čitanja slike kuhinje. Posjetilac se prepoznaje po otisku adrese sa solju koja se mijenja svakog dana; sama adresa se ne upisuje. Više ljudi na istom Wi-Fi-ju zato dijeli isti dnevni broj, što je za demo prihvatljivo.
 **Druga zaštita:** mjesečni limit na samom OpenAI nalogu, koji postavlja Vladan. Provjereno 26. 12. 2026: tvrdi mjesečni limit postoji i po ključu („Set hard limit“); uplata unaprijed je najmanje 5 $, važi godinu dana; ChatGPT Pro i Business pretplate nose mjesečni API kredit koji pokriva i slike; za modele slika OpenAI može tražiti potvrdu identiteta.
 **Odbačeno.** Baza ili Redis: jedan broj ne traži još jedan servis.
 

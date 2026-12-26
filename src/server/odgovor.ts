@@ -7,6 +7,7 @@ export type Greska =
   | 'bez_saglasnosti'
   | 'losa_slika'
   | 'nije_soba'
+  | 'nije_kuhinja'
   | 'odbijeno'
   | 'dnevni_limit'
   | 'mjesecni_limit'
@@ -16,6 +17,7 @@ const STATUS: Record<Greska, number> = {
   bez_saglasnosti: 400,
   losa_slika: 422,
   nije_soba: 422,
+  nije_kuhinja: 422,
   odbijeno: 422,
   dnevni_limit: 429,
   mjesecni_limit: 503,

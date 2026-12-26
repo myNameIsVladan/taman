@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path'
 import { z } from 'zod'
 
-export const DNEVNO = { slike: 2, poruke: 10 } as const
+export const DNEVNO = { slike: 2, poruke: 10, citanja: 5 } as const
 /** Neuspio pokušaj se kupcu ne računa, ali ga mi platimo; poslije ovoliko dnevno se staje. */
 const NEUSPJEHA = 6
 export type Vrsta = keyof typeof DNEVNO
@@ -20,7 +20,7 @@ const oblik = z.object({
   rezervisano: broj,
   dan: z.string(),
   so: z.string(),
-  posjetioci: z.record(z.string(), z.object({ slike: broj, poruke: broj, neuspjeha: broj })),
+  posjetioci: z.record(z.string(), z.object({ slike: broj, poruke: broj, citanja: broj.default(0), neuspjeha: broj })),
 })
 type Stanje = z.infer<typeof oblik>
 
@@ -64,7 +64,7 @@ export class Limit {
       .update(s.so + adresa)
       .digest('base64url')
       .slice(0, 22)
-    return { otisak, ima: s.posjetioci[otisak] ?? { slike: 0, poruke: 0, neuspjeha: 0 } }
+    return { otisak, ima: s.posjetioci[otisak] ?? { slike: 0, poruke: 0, citanja: 0, neuspjeha: 0 } }
   }
 
   get potroseno() {
@@ -78,7 +78,7 @@ export class Limit {
   stanje(adresa: string): Record<Vrsta, number> {
     const { ima } = this.#ko(adresa)
     const jos = (v: Vrsta) => (ima.neuspjeha >= NEUSPJEHA ? 0 : Math.max(0, DNEVNO[v] - ima[v]))
-    return { slike: jos('slike'), poruke: jos('poruke') }
+    return { slike: jos('slike'), poruke: jos('poruke'), citanja: jos('citanja') }
   }
   sljedeciDan() {
     const [g = 0, m = 1, d = 1] = this.#stanje().dan.split('-').map(Number)

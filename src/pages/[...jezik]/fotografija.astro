@@ -23,9 +23,16 @@ const T = tekst(j).foto
       <div class="fo-t">
         <h2 tabindex="-1">{T.izaberite}</h2>
         <p>{T.uputstvo}</p>
-        <p class="sit"><span data-koja></span> <a data-na="napravite" href={put(j, 'napravite')}>{T.promijenite}</a></p>
+        <p class="sit" data-koja-red><span data-koja></span> <a data-na="napravite" href={put(j, 'napravite')}>{T.promijenite}</a></p>
         <label class="fajl"><input type="file" id="foto" accept="image/*" aria-describedby="g-foto"><span data-fajl-tekst>{T.fajl}</span></label>
         <p class="greska" id="g-foto" data-greska="foto" role="status"></p>
+        <div class="uzor">
+          <img alt={T.uzorAlt} data-uzor-slika hidden>
+          <p><b>{T.uzorNaslov}</b> <span data-uzor-opis>{T.uzorOpis}</span></p>
+          <label class="veza fajl-v"><input type="file" id="uzor" accept="image/*" aria-describedby="g-uzor"><span data-uzor-tekst>{T.uzorDodajte}</span></label>
+          <button type="button" class="veza" data-uzor-ukloni hidden>{T.uzorUklonite}</button>
+        </div>
+        <p class="greska" id="g-uzor" data-greska="uzor" role="status"></p>
         <label class="sagl"><input type="checkbox" id="saglasnost" aria-describedby="g-sag"><span>{T.saglasnost}</span></label>
         <p class="greska" id="g-sag" data-greska="saglasnost" role="status"></p>
         <button type="button" class="dug" data-napravi>{T.napravite}</button>
@@ -51,11 +58,12 @@ const T = tekst(j).foto
       </div>
       <div class="fo-t">
         <h2 tabindex="-1">{T.gotovo}</h2>
-        <p><b class="ai">{T.aiOznaka}</b> {T.netacno}</p>
+        <p><b class="ai">{T.aiOznaka}</b> <span data-netacno>{T.netacno}</span></p>
         <p data-ostalo></p>
         <a class="dug" data-preuzmi download="kuhinja-ai.webp">{T.preuzmite}</a>
         <div class="dva-d">
-          <a class="veza" data-na="napravite" href={put(j, 'napravite')}>{T.otvorite}</a>
+          <a class="veza" data-na="napravite" href={put(j, 'napravite')} data-otvori>{T.otvorite}</a>
+          <a class="veza" href={put(j, 'sa-slike')} data-u3d hidden>{T.uzorU3d}</a>
           <button type="button" class="veza" data-ponovo>{T.jos}</button>
         </div>
       </div>

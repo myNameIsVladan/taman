@@ -123,6 +123,8 @@ Kupac ubaci fotografiju svoje stare kuhinje ili praznog prostora i dobije sliku 
 3. **Dato** potrošen dnevni ili mjesečni limit, **kad** kupac zatraži sliku, **onda** dobije sliku svoje kuhinje i gotov tekst zahtjeva koje može da upotrijebi u svom AI alatu. (FR-083, FR-084)
 4. **Dato** fotografija koja ne prikazuje prostor ili usluga koja ne odgovara, **kad** pokušaj ne uspije, **onda** piše razlog i šta dalje, a pokušaj se ne oduzima od dnevnog broja. (FR-085)
 
+5. **Dato** slika kuhinje koja se kupcu sviđa, **kad** je doda uz fotografiju prostora, **onda** na njegov zid ide ta kuhinja umjesto one iz konfiguratora; bez nje sve radi kao i do sada. (FR-086)
+
 ### US9: Razgovor sa AI savjetnikom (Prioritet: P3)
 Kupac svojim riječima kaže šta želi („svijetla, djeca, malo mjesta“) i dobije prijedlog koji jednim dodirom postaje njegova kuhinja.
 
@@ -144,6 +146,18 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 **Scenariji prihvatanja:**
 1. **Dato** novo ime, logo, boja i cjenovnik na jednom mjestu, **kad** ih Vladan zamijeni, **onda** se promijene na svim stranicama, u PDF-u i u odgovorima savjetnika. (FR-100, FR-101)
 2. **Dato** nepotpuno podešavanje, **kad** ga Vladan pokrene, **onda** dobije spisak onoga što nedostaje, a posjetilac nikada ne vidi praznu cijenu ni tuđe ime. (FR-102)
+
+### US11: Kuhinja sa slike u 3D-u (Prioritet: P3)
+Kupac doda sliku kuhinje koja mu se sviđa i dobije sličnu u konfiguratoru, sa mjerama, nacrtom i cijenom.
+
+**Zašto ovaj prioritet:** kupci često dođu sa slikom sa interneta; ovako ta slika odmah postaje nešto što firma može da napravi. Traženo 26. 12. 2026.
+**Samostalna provjera:** jedna slika kuhinje da kuhinju bez upozorenja, sa istim redoslijedom i najbližim bojama.
+
+**Scenariji prihvatanja:**
+1. **Dato** slika kuhinje i saglasnost, **kad** se pročita, **onda** kupac uporedo vidi svoju sliku i kuhinju u 3D-u, oblik, dužinu, materijale i cijenu, i otvara je u konfiguratoru jednim dodirom. (FR-087)
+2. **Dato** boja, oblik ili dio kojeg nemamo, **kad** se kuhinja složi, **onda** piše šta je uzeto kao najbliže, šta je izostavljeno i da kuhinja nije ista. (FR-088)
+3. **Dato** upisana dužina zida, **kad** se kuhinja složi, **onda** je zid tačno toliko dug; bez upisa piše da je dužina procjena. (FR-087)
+4. **Dato** slika na kojoj nema kuhinje ili potrošen dnevni broj, **kad** kupac pokuša, **onda** piše razlog i put kroz četiri koraka. (FR-083, FR-085)
 
 ### Granični slučajevi
 - Zid je kraći od najmanje kuhinje koja može da se koristi: sajt kaže koliko nedostaje i nudi najbliži oblik koji staje.
@@ -239,9 +253,12 @@ Prije sastanka Vladan zamijeni ime, logo, boju linije, materijale i cijene, pa f
 - **FR-080**: Prije slanja fotografije korisnik MORA dati saglasnost uz jasan tekst kome ide i koliko se tamo zadržava.
 - **FR-081**: Fotografija se MORA smanjiti i očistiti od podataka o lokaciji prije slanja; sajt je ne čuva.
 - **FR-082**: Rezultat MORA biti označen kao AI slika i prikazan uz original.
-- **FR-083**: AI MORA stati na 2 slike i 10 poruka po posjetiocu dnevno i na 10 $ mjesečno za cijeli sajt, a sljedećeg mjeseca se sam ponovo uključiti.
+- **FR-083**: AI MORA stati na 2 slike, 10 poruka i 5 čitanja slike kuhinje po posjetiocu dnevno i na 10 $ mjesečno za cijeli sajt, a sljedećeg mjeseca se sam ponovo uključiti.
 - **FR-084**: Kad je limit potrošen, korisnik MORA dobiti sliku svoje kuhinje i gotov tekst zahtjeva za svoj AI alat.
 - **FR-085**: Neuspio pokušaj MORA dati razumljiv razlog i ne računa se u dnevni broj korisnika.
+- **FR-086**: Korisnik MOŽE uz fotografiju prostora dodati i sliku kuhinje; tada na zid ide ona, a stranica MORA reći da je slična i da mjere nisu tačne.
+- **FR-087**: Kuhinja pročitana sa slike MORA imati samo stavke iz kataloga, proći provjeru kuhinje i otvoriti se u konfiguratoru sa cijenom iz cjenovnika.
+- **FR-088**: Stranica MORA reći da kuhinja nije ista kao na slici i navesti šta je uzeto kao najbliže, izostavljeno ili pretpostavljeno.
 - **FR-090**: Savjetnik MORA razumjeti želju napisanu običnim riječima, na oba jezika.
 - **FR-091**: Prijedlog savjetnika MORA sadržati samo stavke iz kataloga, proći provjeru kuhinje i moći da se primijeni jednim dodirom.
 - **FR-092**: Cijenu prijedloga MORA računati isti cjenovnik kao u konfiguratoru, nikad AI.
@@ -345,5 +362,6 @@ Početna pravila; majstor ih potvrđuje prije upotrebe sa pravim kupcima.
 - [P10] Glavna kuhinja se radi do kraja prije ostalih pet, pa se kvalitet odobrava na jednoj.
 
 ## Razjašnjenja
+- 2026-12-26: Dodaju se slika kuhinje na zid kupca i kuhinja sa slike u 3D-u (Vladan: „Da, obje“). Gotov 3D model iz slike je odbačen: nema elemenata koji se mijenjaju, mjera ni cijene.
 - 2026-12-25: Sajt se pravi u dvije verzije izgleda, A „Radni list“ i B „Dan kod kuće“ (Vladan: „idemo sa oba, napravi obije verzije“). *Zamijenjeno sljedećom odlukom.*
 - 2026-12-25: Gradi se samo izgled A „Radni list“ (Vladan: „samo cemo a verziju raditi, ne mora b“). Izgled B ostaje kao prototip.

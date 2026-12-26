@@ -101,7 +101,14 @@ export type Poruka = { role: 'system' | 'user' | 'assistant'; content: string | 
 
 export async function pitaj<T>(
   v: Veza,
-  p: { ime: string; oblik: z.ZodType<T>; poruke: Poruka[]; najviseTokena: number; napor: 'none' | 'low' },
+  p: {
+    ime: string
+    oblik: z.ZodType<T>
+    poruke: Poruka[]
+    najviseTokena: number
+    napor: 'none' | 'low' | 'medium'
+    ms?: number
+  },
 ): Promise<{ odgovor: T; cijena: number }> {
   const sirovo = await posalji(
     v,
@@ -114,7 +121,7 @@ export async function pitaj<T>(
       store: false,
       text: { format: { type: 'json_schema', name: p.ime, strict: true, schema: sema(p.oblik) } },
     },
-    20_000,
+    p.ms ?? 20_000,
   )
   const o = odgovorTeksta.safeParse(sirovo)
   if (!o.success) throw new Neuspjeh('nedostupno', null, 'nepoznat oblik odgovora')

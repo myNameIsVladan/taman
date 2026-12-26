@@ -15,6 +15,6 @@ export const GET: APIRoute = (c) => {
     })
   } catch (e) {
     zapisiGresku('stanje', e)
-    return json({ slike: 0, poruke: 0, ukljuceno: false })
+    return json({ slike: 0, poruke: 0, citanja: 0, ukljuceno: false })
   }
 }

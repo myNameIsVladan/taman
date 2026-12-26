@@ -47,6 +47,106 @@
     background: var(--kreda-t);
   }
 
+  /* slika kuhinje koja se kupcu sviđa, uz fotografiju prostora */
+  .uzor {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 16px;
+    width: 100%;
+    padding: 12px 0;
+    border-block: 1px solid var(--crta);
+    justify-items: start;
+  }
+  .uzor > * {
+    grid-column: 2;
+    margin: 0;
+  }
+  .uzor img {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: 132px;
+    height: 100px;
+    object-fit: cover;
+  }
+  .uzor:not(:has(img:not([hidden]))) > * {
+    grid-column: 1 / -1;
+  }
+  .fajl-v {
+    position: relative;
+    min-height: 44px;
+    align-content: center;
+    cursor: pointer;
+  }
+  .fajl-v input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .fajl-v:focus-within {
+    outline: 3px solid var(--kreda);
+    outline-offset: 3px;
+  }
+  .fo-t .greska:empty {
+    display: none;
+  }
+
+  /* kuhinja sa slike u 3D */
+  .duz {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    font-weight: 600;
+  }
+  .duz input {
+    width: 130px;
+    min-height: 44px;
+    padding: 0 12px;
+    font: inherit;
+    font-weight: 400;
+    color: var(--slovo);
+    background: var(--list);
+    border: var(--l2) solid var(--slovo);
+    border-radius: 0;
+  }
+  .duz input[aria-invalid="true"] {
+    border-color: var(--kreda-t);
+  }
+  .par-sl {
+    display: grid;
+    gap: 18px;
+  }
+  .par-sl .fo-sl:not([data-moja-slika]) img {
+    max-height: 46vh;
+  }
+  .proc {
+    width: 100%;
+    margin: 0;
+  }
+  .proc div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 12px;
+    padding: 7px 0;
+    border-top: 1px solid var(--crta);
+  }
+  .proc dt {
+    color: var(--tiho);
+  }
+  .proc dd {
+    margin: 0;
+  }
+  .napom {
+    margin: 0;
+    padding-left: 18px;
+    font-size: var(--t1);
+  }
+  .napom:empty {
+    display: none;
+  }
+
   /* savjetnik */
   .prij {
     border: var(--l2) solid var(--slovo);
