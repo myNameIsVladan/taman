@@ -52,7 +52,7 @@ Provjereno 2026-12-25 u npm registru: astro 7.5.3, @astrojs/node 11.2.2, zod 4.6
 **Odluka.** Fajl se pravi u pregledaču, sa jsPDF i svg2pdf.js. Tlocrt i izgled zida već postoje kao SVG crteži, pa u PDF idu kao oštre linije. Fontovi se ugrađuju zbog slova č, ć, š, ž i đ.
 **Razlog.** Prototip koristi štampu pregledača. Na telefonu je to nekoliko koraka kroz sistemski meni, a spec traži preuzimanje fajla.
 **Provjera u etapi 0:** jedan list sa slikom, crtežom i našim slovima, otvoren na računaru i telefonu. Ako ne prođe, ostaje štampa iz prototipa, koja daje tačno tri strane.
-**Rezultat etape 0, 2026-12-25: prolazi na računaru, telefon čeka Vladana.** `src/nacrt/pdf.ts`, probna strana `/proba-pdf`: tekst se izdvaja tačno, uključujući č ć š ž đ i €; crtež je od linija, a ne slika; fajl ima 91 KB i napravi se za 0,5 s. Biblioteke se učitavaju tek kad se zatraži PDF.
+**Rezultat etape 0, 2026-12-25: prolazi na računaru, telefon čeka Vladana.** `src/nacrt/pdf.ts`, probna strana (u fazi 5 zamijenjena stranom „Moja kuhinja“): tekst se izdvaja tačno, uključujući č ć š ž đ i €; crtež je od linija, a ne slika; fajl ima 91 KB i napravi se za 0,5 s. Biblioteke se učitavaju tek kad se zatraži PDF.
 
 **Odbačeno.** PDF sa servera (morao bi da pokreće pregledač i troši memoriju); pdf-lib 1.17 (nema novih verzija od 2021, crteži bi se pisali ispočetka).
 

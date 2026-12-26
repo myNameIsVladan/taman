@@ -1,0 +1,43 @@
+---
+// Dvije kuhinje iz linkova, samo razlike i cijena.
+import Stranica from '../../izgled/Stranica.astro'
+import '../../izgled/stilovi/moja.css'
+import { type Jezik, put, putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const prerender = true
+export const getStaticPaths = putanjeJezika
+interface Props {
+  j: Jezik
+}
+const { j } = Astro.props
+const t = tekst(j)
+const T = t.upo
+---
+<Stranica j={j} naslov={T.naslov} opis={T.opis} strana="uporedi" klasa="upk">
+  <main id="sadrzaj" class="upo">
+    <div class="glava"><h1>{T.h1}</h1><p data-razlika role="status"></p><p class="up-pr" data-primjer hidden>{T.primjer}</p></div>
+    <div class="up-m">
+      {[T.prva, T.druga].map((koja) => (
+        <article data-verzija>
+          <figure class="ceka"><img alt="" width="1280" height="720"></figure>
+          <h2><small>{koja}</small> <span data-ime></span></h2>
+          <p data-cijena></p>
+          <a class="veza" href={put(j, 'napravite')}>{T.otvorite}<span class="skriv">, {koja}</span></a>
+        </article>
+      ))}
+    </div>
+    <p class="mo-bez" data-bez3d hidden>{t.moja.bez3d}</p>
+    <table class="razl"><thead><tr><th scope="col">{T.sta}</th><th scope="col">{T.prva}</th><th scope="col">{T.druga}</th></tr></thead><tbody data-tabela></tbody></table>
+    <p data-iste hidden>{T.iste}</p>
+    <form class="up-f" novalidate>
+      <label for="drugi">{T.saLinkom}</label>
+      <div><input id="drugi" name="drugi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={T.zalijepite} aria-describedby="drugi-g"><button class="dug">{T.uporedite}</button></div>
+      <p class="greska" id="drugi-g" role="status"></p>
+    </form>
+  </main>
+  <div class="iza" aria-hidden="true" inert><div data-scena></div></div>
+  <div id="javi" role="status"></div>
+  <script>
+    import '../../ekrani/uporedi.ts'
+  </script>
+</Stranica>

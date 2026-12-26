@@ -151,7 +151,8 @@ const imeOd = (p: Polje, id: string) =>
           <p class="nap">{k.bezMarke}</p>
         </fieldset>
         <details class="sp"><summary>{k.spisak}</summary><div data-spisak></div></details>
-        <button class="dug tel" type="button" data-kopiraj>{k.kopirajte}</button>
+        <button class="veza" type="button" data-kopiraj>{k.kopirajte}</button>
+        <a class="dug tel" href={put(j, 'moja-kuhinja')} data-moja-veza>{t.meni.moja}</a>
       </div>
       <div class="racun-okvir">
         <div id="racun" hidden>
@@ -162,7 +163,7 @@ const imeOd = (p: Polje, id: string) =>
           <p>{k.ogledna}</p>
         </div>
         <button class="cij" type="button" data-otvori-cijenu aria-expanded="false" aria-controls="racun"><small><span>{k.okvirno}</span><u>{k.stavke}</u></small><b data-cijena>…</b></button>
-        <button class="dug" type="button" data-kopiraj>{k.kopirajte}</button>
+        <a class="dug" href={put(j, 'moja-kuhinja')} data-moja-veza>{t.meni.moja}</a>
       </div>
     </section>
   </main>

@@ -1,0 +1,32 @@
+---
+// Listovi nacrta onako kako izlaze u PDF-u; štampa pregledača je rezerva.
+import Stranica from '../../izgled/Stranica.astro'
+import '../../izgled/stilovi/moja.css'
+import { type Jezik, put, putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const prerender = true
+export const getStaticPaths = putanjeJezika
+interface Props {
+  j: Jezik
+}
+const { j } = Astro.props
+const t = tekst(j)
+const T = t.nac
+---
+<Stranica j={j} naslov={T.naslov} opis={T.opis} strana="nacrt" klasa="nac" gola>
+  <header class="alatna">
+    <a class="veza" data-na="moja-kuhinja" href={put(j, 'moja-kuhinja')}>{T.nazad}</a>
+    <p role="status" data-pdf-stanje>{T.crtam}</p>
+    <button type="button" class="veza" data-stampaj>{T.stampajte}</button>
+    <button type="button" class="dug" data-pdf>{t.moja.preuzmite}</button>
+  </header>
+  <main id="sadrzaj">
+    <h1 class="skriv">{T.naslov}</h1>
+    <div class="listovi" role="group" aria-label={T.listovi} data-listovi></div>
+  </main>
+  <div class="iza" aria-hidden="true" inert><div data-scena></div></div>
+  <div id="javi" role="status"></div>
+  <script>
+    import '../../ekrani/nacrt.ts'
+  </script>
+</Stranica>

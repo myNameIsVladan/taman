@@ -37,6 +37,8 @@ export type Opcije = {
   setnja?: (da: boolean) => void
   /** Izgubljen 3D: strana prelazi na slike i nacrt. */
   prekid?: () => void
+  /** Skrivena scena koja samo pravi slike: ne crta sama i ne mijenja veličinu bez potrebe. */
+  samoSlike?: boolean
   rub?: () => Rub
   slab?: boolean
   mirno?: boolean
@@ -677,10 +679,12 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     kuh.visible = !prazno
     const lad = pogled === 'ladica' ? punaLadica() : undefined
     for (const g of pokretni) postaviNa(g, otvoreno || g === lad ? 1 : 0)
-    R.setPixelRatio(1)
-    R.setSize(w, h, false)
-    komp.setPixelRatio(1)
-    komp.setSize(w, h)
+    if (!o.samoSlike || platno.width !== w || platno.height !== h) {
+      R.setPixelRatio(1)
+      R.setSize(w, h, false)
+      komp.setPixelRatio(1)
+      komp.setSize(w, h)
+    }
     rub = BEZ_RUBA
     kam.aspect = w / h
     const m = pogledi(k, O, w / h)[pogled]
@@ -702,7 +706,7 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
       postaviNa(g, stanja[i] ?? 0)
     })
     rub = staro.r
-    velicina()
+    if (!o.samoSlike) velicina()
     kam.position.copy(staro.p)
     kon.target.copy(staro.c)
     kam.fov = staro.f
@@ -733,8 +737,10 @@ export async function napraviScenu(platno: HTMLCanvasElement, prva: Kuhinja, o: 
     if (!prekinuto) crtaj(0, platno.clientWidth || 16, platno.clientHeight || 9, 0)
     o.prati?.(projekcija)
   })
-  gleda.observe(platno)
-  petlja()
+  if (!o.samoSlike) {
+    gleda.observe(platno)
+    petlja()
+  }
 
   return {
     postavi,

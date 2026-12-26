@@ -3,8 +3,7 @@ import type { jsPDF } from 'jspdf'
 
 const PISMO = 'Sofia'
 /** A4 položeno, u milimetrima. */
-export const LIST = { w: 297, h: 210, rub: 12 }
-export type Pdf = jsPDF
+const LIST = { w: 297, h: 210 }
 
 const uBase64 = async (put: string) => {
   const o = await fetch(put)
@@ -15,8 +14,8 @@ const uBase64 = async (put: string) => {
   return btoa(s)
 }
 
-/** Prazan dokument sa ugrađenim slovima; ostale strane dodaje pozivalac sa addPage(). */
-export async function noviPdf(naslov: string, firma: string): Promise<Pdf> {
+/** Prazan dokument sa ugrađenim slovima. */
+async function noviPdf(naslov: string, firma: string): Promise<jsPDF> {
   const [{ jsPDF }, obicno, jako] = await Promise.all([
     import('jspdf'),
     uBase64('/fontovi/pdf-400.ttf'),
@@ -29,16 +28,6 @@ export async function noviPdf(naslov: string, firma: string): Promise<Pdf> {
   pdf.addFileToVFS('pdf-700.ttf', jako).addFont('pdf-700.ttf', PISMO, 'bold')
   pdf.setFont(PISMO, 'normal')
   return pdf
-}
-
-type Stil = { velicina?: number; jako?: boolean; boja?: string; desno?: boolean; sirina?: number }
-/** Tekst sa osnovnom linijom na y (mm); velicina je u tačkama. */
-export function tekst(pdf: Pdf, sta: string, x: number, y: number, s: Stil = {}) {
-  pdf
-    .setFont(PISMO, s.jako ? 'bold' : 'normal')
-    .setFontSize(s.velicina ?? 12)
-    .setTextColor(s.boja ?? '#15181B')
-    .text(sta, x, y, { align: s.desno ? 'right' : 'left', ...(s.sirina ? { maxWidth: s.sirina } : {}) })
 }
 
 const STILOVI = [
@@ -57,7 +46,7 @@ const STILOVI = [
  * Crtež sa stranice kao linije u PDF-u. Boje i debljine dolaze iz CSS-a, koji PDF ne vidi,
  * pa se prvo prepišu na same elemente. Crtež mora biti prikazan na stranici.
  */
-export async function crtez(pdf: Pdf, svg: SVGSVGElement, x: number, y: number, sirina: number, visina: number) {
+async function crtez(pdf: jsPDF, svg: SVGSVGElement, x: number, y: number, sirina: number, visina: number) {
   const kopija = svg.cloneNode(true) as SVGSVGElement
   const izvor = [svg, ...svg.querySelectorAll<SVGElement>('*')]
   for (const [i, e] of [kopija, ...kopija.querySelectorAll<SVGElement>('*')].entries()) {
@@ -73,24 +62,32 @@ export async function crtez(pdf: Pdf, svg: SVGSVGElement, x: number, y: number, 
     }
     if (e.tagName === 'text' || e.tagName === 'tspan') {
       e.setAttribute('font-family', PISMO)
-      e.setAttribute('font-weight', Number(c.fontWeight) >= 600 ? 'bold' : 'normal')
+      const jako = Number(c.fontWeight) >= 600
+      e.setAttribute('font-weight', jako ? 'bold' : 'normal')
+      // širina se mjeri slovima iz PDF-a: svg2pdf je mjeri slovima pregledača, pa desne ivice pobjegnu
+      const dio = c.textAnchor === 'end' ? 1 : c.textAnchor === 'middle' ? 0.5 : 0
+      if (dio && !e.children.length) {
+        pdf.setFont(PISMO, jako ? 'bold' : 'normal')
+        const sirina = pdf.getStringUnitWidth(e.textContent ?? '') * Number.parseFloat(c.fontSize)
+        e.setAttribute('x', String(Number(e.getAttribute('x')) - sirina * dio))
+        e.setAttribute('text-anchor', 'start')
+      }
     }
     e.removeAttribute('class')
     e.removeAttribute('style')
   }
   if (!kopija.getAttribute('viewBox')) kopija.setAttribute('viewBox', `0 0 ${svg.clientWidth} ${svg.clientHeight}`)
+  // mjerenje je mijenjalo pismo, a svg2pdf kreće od zatečenog
+  pdf.setFont(PISMO, 'normal')
   await pdf.svg(kopija, { x, y, width: sirina, height: visina })
 }
 
-/** Slika isječena da popuni zadati okvir, kao object-fit: cover. */
-export function slika(pdf: Pdf, img: HTMLImageElement, x: number, y: number, sirina: number, visina: number) {
-  const c = document.createElement('canvas')
-  c.width = Math.min(img.naturalWidth, Math.round((sirina / 25.4) * 200))
-  c.height = Math.round((c.width * visina) / sirina)
-  const k = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight)
-  const [w, h] = [img.naturalWidth * k, img.naturalHeight * k]
-  const g = c.getContext('2d')
-  if (!g) throw new Error('Slika se ne može pripremiti za PDF')
-  g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h)
-  pdf.addImage(c.toDataURL('image/jpeg', 0.86), 'JPEG', x, y, sirina, visina)
+/** Listovi sa strane kao jedan PDF; vraća fajl, a preuzima ga pozivalac. */
+export async function pdfOd(listovi: SVGSVGElement[], naslov: string, firma: string): Promise<Blob> {
+  const pdf = await noviPdf(naslov, firma)
+  for (const [i, l] of listovi.entries()) {
+    if (i) pdf.addPage()
+    await crtez(pdf, l, 0, 0, LIST.w, LIST.h)
+  }
+  return pdf.output('blob')
 }

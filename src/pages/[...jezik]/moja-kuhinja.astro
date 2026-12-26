@@ -1,0 +1,77 @@
+---
+// Moja kuhinja: slika, nacrt, spisak, cijena, link i primjer upita za kuhinju iz linka ili iz uređaja.
+import Stranica from '../../izgled/Stranica.astro'
+import '../../izgled/stilovi/moja.css'
+import { type Jezik, put, putanjeJezika, tekst } from '../../tekst/index.ts'
+
+export const prerender = true
+export const getStaticPaths = putanjeJezika
+interface Props {
+  j: Jezik
+}
+const { j } = Astro.props
+const t = tekst(j)
+const T = t.moja
+---
+<Stranica j={j} naslov={T.naslov} opis={T.opis} strana="moja-kuhinja" klasa="mojak">
+  <main id="sadrzaj" class="moja">
+    <div class="mo-list">
+      <p class="mo-og" data-ogledna hidden>{T.ogledna}</p>
+      <div class="mo-gl"><h1 data-ime>{T.naslov}</h1><p><b data-cijena></b> <small>{T.okvirno}</small></p></div>
+      <div class="mo-sl" data-slike>
+        <figure class="ceka"><img data-jutro alt={T.jutro} width="1600" height="900"></figure>
+        <figure class="ceka"><img data-vece alt={T.vece} width="1600" height="900"></figure>
+      </div>
+      <p class="mo-bez" data-bez3d hidden>{T.bez3d}</p>
+    </div>
+    <aside class="mo-r">
+      <button class="dug" type="button" data-pdf>{T.preuzmite}</button>
+      <p class="mo-pdf" role="status" data-pdf-stanje></p>
+      <a class="veza" data-na="nacrt" href={put(j, 'nacrt')}>{T.pogledajte}</a>
+      <a class="veza" data-na="napravite" href={put(j, 'napravite')}>{T.mijenjajte}</a>
+      <a class="veza" data-na="uporedi" href={put(j, 'uporedi')}>{T.uporedite}</a>
+      <div class="link">
+        <label for="veza">{T.link}</label>
+        <div class="link-r"><input id="veza" readonly><button type="button" data-kopiraj>{T.kopirajte}</button></div>
+        <div class="qr-r"><div id="qr" role="img" aria-label={T.qr}></div><p>{T.skenirajte}</p></div>
+      </div>
+    </aside>
+    <div class="mo-list mo-dolje">
+      <div class="mo-n" data-crtezi></div>
+      <div class="mo-tab">
+        <div><h2>{T.izbor}</h2><dl class="red" data-izbor></dl></div>
+        <div>
+          <h2>{T.elementi}</h2><div data-spisak></div>
+          <h2>{T.cijena}</h2><dl class="red" data-stavke></dl>
+          <label class="kvac"><input type="checkbox" data-sa-uredjajima><span data-klasa></span><b data-uredjaji></b></label>
+        </div>
+      </div>
+    </div>
+    <section class="mo-u">
+      <h2>{T.upit}</h2>
+      <div class="upit">
+        <p class="demo">{T.demo}</p>
+        <h3>{T.kada}</h3>
+        <div class="termini" role="radiogroup" aria-label={T.termin} data-termini></div>
+        <h3>{T.dobija}</h3>
+        <div class="pismo">
+          <p><b>{T.nova}</b><span>{T.izmisljen}</span></p>
+          <dl>
+            <div><dt>{T.kuhinja}</dt><dd data-u-ime></dd></div>
+            <div><dt>{t.polja.ploca}</dt><dd data-u-ploca></dd></div>
+            <div><dt>{T.okvirna}</dt><dd data-u-cijena></dd></div>
+            <div><dt>{T.mjerenje}</dt><dd data-u-termin></dd></div>
+          </dl>
+          <p>{T.uz}</p>
+        </div>
+        <button type="button" class="dug" data-posalji>{T.pokazite}</button>
+        <p class="poslato" data-poslato tabindex="-1" hidden>{T.poslato}</p>
+      </div>
+    </section>
+  </main>
+  <div class="iza" aria-hidden="true" inert><div data-scena></div><div data-listovi></div></div>
+  <div id="javi" role="status"></div>
+  <script>
+    import '../../ekrani/moja.ts'
+  </script>
+</Stranica>

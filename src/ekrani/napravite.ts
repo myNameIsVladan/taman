@@ -1,17 +1,13 @@
 // Konfigurator: jedna kuhinja u istoriji, a sve na ekranu se računa iz nje.
 import { LIN, okviri, PLOCA_V, vrhKuhinje } from '../3d/prostor.ts'
 import type { Dodir, Projekcija, Scena } from '../3d/scena.ts'
-import { kuhinje } from '../firma/kuhinje/index.ts'
-import { materijali } from '../firma/materijali.ts'
-import { oprema } from '../firma/uredjaji.ts'
 import { cijena, na50, type Polje, razlike } from '../kuhinja/cijena.ts'
 import { ispravi } from '../kuhinja/ispravke.ts'
 import { Istorija } from '../kuhinja/istorija.ts'
 import { uLadicama } from '../kuhinja/ladice.ts'
-import { procitaj, zapisi } from '../kuhinja/link.ts'
+import { zapisi } from '../kuhinja/link.ts'
 import { type Izbor, jeVisok, KLASE, type Kuhinja, type Mjesto, polozaji, type VrstaDonjeg } from '../kuhinja/model.ts'
 import { type Gdje, provjeri, type Upozorenje } from '../kuhinja/pravila.ts'
-import { spisak } from '../kuhinja/spisak.ts'
 import {
   dodaci,
   dodaj,
@@ -28,6 +24,7 @@ import {
   zamijeni,
   zamjene,
 } from '../kuhinja/uredi.ts'
+import { imeIzbora, sadrzaj } from '../nacrt/sadrzaj.ts'
 import { crtajTlocrt } from '../nacrt/tlocrt.ts'
 import { type CrtezZida, crtajZid } from '../nacrt/zid.ts'
 import { javi } from '../ponasanje/javi.ts'
@@ -38,6 +35,7 @@ import { brojevi } from '../tekst/brojevi.ts'
 import { type Jezik, put, tekst } from '../tekst/index.ts'
 import { popuni, recenice, slijeva } from '../tekst/recenice.ts'
 import { el, nadji, svi, tabela, ucrtaj, ugaseno, ugasi } from './dom.ts'
+import { izLinka, kopiraj, ogledna, polazna } from './ulaz.ts'
 
 const j = (document.body.dataset.jezik ?? 'me') as Jezik
 const t = tekst(j)
@@ -47,22 +45,12 @@ const r = recenice(j)
 const tijelo = document.body
 
 // ---------- početna kuhinja: iz linka, od polazne, zapamćena, pa orah ----------
-const polazna = (id: string | null) => kuhinje.find((k) => k.id === id)?.kuhinja
-const izLinka = (): { k: Kuhinja; poruka: string } | { poruka: string } | null => {
-  const z = new URLSearchParams(location.hash.slice(1)).get('k')
-  if (!z) return null
-  const p = procitaj(z)
-  if ('greska' in p) return { poruka: T[p.greska] }
-  const sta = p.zamjene.map((f) => r.malo(t.polja[f])).join(', ')
-  return { k: p.kuhinja, poruka: sta ? popuni(T.zamjena, { sta }) : '' }
-}
 const spremiste = ostava()
-const link = izLinka()
+const link = izLinka(j)
 const upit = new URLSearchParams(location.search)
 const odabrana = polazna(upit.get('od'))
 const sacuvana = link || odabrana ? null : Istorija.sacuvana(spremiste)
-const orah = polazna('orah') as Kuhinja
-const I = new Istorija((link && 'k' in link ? link.k : null) ?? odabrana ?? sacuvana ?? orah, spremiste)
+const I = new Istorija(link?.k ?? odabrana ?? sacuvana ?? ogledna, spremiste)
 const pocetnaPoruka = link?.poruka || (sacuvana ? T.nastavak : '')
 
 let S: Scena | null = null
@@ -107,6 +95,7 @@ const uAdresu = () => {
   const h = `#k=${zapisi(k())}`
   if (location.hash !== h) history.replaceState(null, '', location.pathname + h)
   nadji<HTMLAnchorElement>('[data-koraci-veza]').href = put(j, 'koraci') + h
+  for (const a of svi<HTMLAnchorElement>('[data-moja-veza]')) a.href = put(j, 'moja-kuhinja') + h
 }
 let ceka = 0
 /** Najviše jedna gradnja po kadru; račun svjetla ide svojim putem u pozadini. */
@@ -130,11 +119,6 @@ function uSliku(kadar: boolean) {
 let trebaKadar = false
 
 // ---------- desni panel ----------
-const ime = (f: string, id: string) =>
-  (f === 'front' || f === 'rucka' || f === 'sudopera' || f === 'slavina'
-    ? oprema[f].find((x) => x.id === id)
-    : materijali.find((x) => x.id === id)
-  )?.ime[j] ?? id
 const saIzborom = (f: Polje, v: string): Kuhinja => {
   const i = k().izbor
   const obje = f === 'boja' && i.boja === i.bojaGore
@@ -170,16 +154,16 @@ function panel() {
 
   // cijena
   nadji('[data-cijena]').textContent = b.raspon(c)
+  const tekstovi = sadrzaj(kuh, j)
   nadji('[data-stavke]').replaceChildren(
-    ...c.stavke.map((s) => el('div', {}, el('dt', {}, t.stavke[s.kod]), el('dd', {}, b.evra(na50(s.iznos))))),
+    ...tekstovi.stavke.map(([ime, iznos]) => el('div', {}, el('dt', {}, ime), el('dd', {}, iznos))),
   )
   nadji<HTMLInputElement>('[data-sa-uredjajima]').checked = kuh.uredjaji.uCijeni
-  const klasa = oprema.klase.find((x) => x.id === kuh.uredjaji.klasa)?.ime[j] ?? ''
-  nadji('[data-klasa-ime]').textContent = popuni(T.klasaRed, { klasa: r.malo(klasa) })
-  nadji('[data-uredjaji]').textContent = b.evra(c.uredjaji)
+  nadji('[data-klasa-ime]').textContent = tekstovi.uredjaji[0]
+  nadji('[data-uredjaji]').textContent = tekstovi.uredjaji[1]
   nadji('[data-razlike]').replaceChildren(
     ...razlike(kuh).map((x) => {
-      const na = x.polje === 'led' ? (x.na === 'da' ? T.traka : T.bezSvjetla) : ime(x.polje, x.na)
+      const na = x.polje === 'led' ? (x.na === 'da' ? T.traka : T.bezSvjetla) : imeIzbora(j, x.polje, x.na)
       const d = el('button', { type: 'button' }, el('span', {}, `${t.polja[x.polje]}: ${r.malo(na)}`))
       d.append(el('b', {}, razlikaTekst(x.iznos)))
       d.addEventListener('click', () => postavi(x.kuhinja))
@@ -194,21 +178,8 @@ function panel() {
     ...kuh.nizovi.map((x) => el('option', { value: String(x.mjesto) }, `${r.mjesto(x.mjesto)}, ${b.metar(x.duzina)}`)),
   )
   oZidu()
-  const redovi = spisak(kuh)
   nadji('[data-spisak]').replaceChildren(
-    ...kuh.nizovi.map((x) =>
-      tabela(
-        `${r.mjesto(x.mjesto)}, ${x.duzina} cm`,
-        [T.vrsta, T.sirina, T.komada],
-        redovi
-          .filter((q) => q.mjesto === x.mjesto)
-          .map((q) => [
-            `${r.element(q.vrsta)}, ${q.gore ? T.gore : T.dolje}`,
-            q.dubina ? `${q.sirina} × ${q.dubina} cm` : `${q.sirina} cm`,
-            String(q.komada),
-          ]),
-      ),
-    ),
+    ...tekstovi.spisak.map((x) => tabela(x.naslov, [T.vrsta, T.sirina, T.komada], x.redovi)),
   )
 }
 
@@ -656,14 +627,13 @@ document.addEventListener('pointerdown', (e) => {
   if (!racun.hidden && !racun.contains(c) && !dugmeRacuna.contains(c)) otvoriRacun(false)
 })
 for (const d of svi('[data-kopiraj]'))
-  d.addEventListener('click', async () => {
+  d.addEventListener('click', () => {
     uAdresu()
-    try {
-      await navigator.clipboard.writeText(location.href)
-      javi(T.kopirano)
-    } catch {
-      prompt(T.link, location.href)
-    }
+    kopiraj(
+      location.href,
+      () => javi(T.kopirano),
+      () => prompt(T.link, location.href),
+    )
   })
 
 addEventListener('keydown', (e) => {
@@ -687,9 +657,9 @@ addEventListener('keydown', (e) => {
   vratiPonovi(z === 'z' && !e.shiftKey)
 })
 addEventListener('hashchange', () => {
-  const l = izLinka()
+  const l = izLinka(j)
   if (!l) return
-  if ('k' in l) {
+  if (l.k) {
     iz = null
     postavi(l.k, { kadar: true })
   }

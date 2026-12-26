@@ -15,7 +15,7 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 - [X] T004 Okvir stranice `src/izgled/Stranica.astro`: zaglavlje, meni, podnožje, jezik, `noindex`, slika za dijeljenje; `src/tekst/me.ts` i `en.ts` sa istim ključevima → provjera: test da oba fajla imaju iste ključeve
 - [X] T005 Podešavanje firme sa ponudom i cjenovnikom iz prototipa: `src/firma/{firma,materijali,uredjaji,cjenovnik}.ts` i `provjera.ts` → provjera: obrisana cijena prekida build i ispisuje šta nedostaje
 - [X] T006 **Proba svjetla:** dvije nove sobe (300 × 300 sa jednim prozorom, 600 × 500 sa dva) u `izrada/proba-svjetla/`, iste u Blenderu i u `src/3d/svjetlo.ts`; nebo iz same slike neba → prolazi: do 8% na zidovima i frontovima, do 15% na podu i ploči; inače rezerva iz R1
-- [ ] T007 [P] **Proba PDF-a:** jedan list sa slikom, crtežom i slovima č, ć, š, ž, đ u `src/nacrt/pdf.ts` → prolazi: tekst se može označiti, crtež je oštar, otvara se na računaru i telefonu. *Računar prolazi; čeka se telefon (`/proba-pdf`)*
+- [ ] T007 [P] **Proba PDF-a:** jedan list sa slikom, crtežom i slovima č, ć, š, ž, đ u `src/nacrt/pdf.ts` → prolazi: tekst se može označiti, crtež je oštar, otvara se na računaru i telefonu. *Računar prolazi; čeka se telefon (`/moja-kuhinja`, „Preuzmite PDF“; probna strana je obrisana)*
 - [X] T008 [P] **Proba brzine:** ispis broja slika u sekundi u konfiguratoru, dostupan na kućnoj mreži → Vladan pošalje broj sa svog telefona; cilj najmanje 30. *Izmjereno 2026-12-25 na prototipu (`proto/web/brzina.html`), redom puna oštrina / najsporiji trenuci / manja oštrina: Vladanov iPhone (Safari, 402 px, oštrina 3) 60 / 56 / 60; računar (GTX 1650) 74 / 74 / 74*
 
 **Kontrolna tačka:** rezultati tri probe upisani u `istrazivanje.md`. Ako je neka pala, uvodi se njena rezerva iz plana prije nastavka.
@@ -101,13 +101,13 @@ Poslije svake faze: `pnpm provjeri` (tipovi, stil, testovi, build) prolazi, pa l
 ## Faza 5: Moja kuhinja (US6)
 **Samostalna provjera:** ista kuhinja na ekranu, u PDF-u i na drugom uređaju.
 
-- [ ] T055 [P] [US6] Nacrti u `src/nacrt/tlocrt.ts` i `zid.ts` za sve oblike i svaki zid
-- [ ] T056 [US6] Cijeli PDF u `src/nacrt/pdf.ts` po `proto/web/a-nacrt.html`; broj strana raste sa brojem zidova; napomena da nije za izradu
-- [ ] T057 [US6] Test da su mjere, spisak i cijena u PDF-u jednaki ekranu, na 100 kuhinja (SC-004)
-- [ ] T058 [US6] `src/pages/[...jezik]/moja-kuhinja.astro` i `nacrt.astro`: link, QR, preuzimanje
-- [ ] T059 [US6] Primjer upita i termina, sa oznakom da se u demu ništa ne šalje
-- [ ] T060 [US6] Poređenje `src/pages/[...jezik]/uporedi.astro`: samo razlike i cijena
-- [ ] T061 [US6] Tok u `testovi/moja-kuhinja.spec.ts`: link na drugom uređaju, oštećen link, povratak
+- [X] T055 [P] [US6] Nacrti u `src/nacrt/tlocrt.ts` i `zid.ts` za sve oblike i svaki zid
+- [X] T056 [US6] Cijeli PDF u `src/nacrt/pdf.ts` (listovi u `src/nacrt/listovi.ts`, isti za ekran, štampu i PDF) po `proto/web/a-nacrt.html`; broj strana raste sa brojem zidova; napomena da nije za izradu
+- [X] T057 [US6] Test da su mjere, spisak i cijena u PDF-u jednaki ekranu, na 100 kuhinja (SC-004)
+- [X] T058 [US6] `src/pages/[...jezik]/moja-kuhinja.astro` i `nacrt.astro`: link, QR, preuzimanje
+- [X] T059 [US6] Primjer upita i termina, sa oznakom da se u demu ništa ne šalje
+- [X] T060 [US6] Poređenje `src/pages/[...jezik]/uporedi.astro`: samo razlike i cijena
+- [X] T061 [US6] Tok u `testovi/moja-kuhinja.spec.ts`: link na drugom uređaju, oštećen link, povratak
 
 **Kontrolna tačka (Vladan):** odobrenje glavne kuhinje. Ostalih pet ne počinje prije toga.
 

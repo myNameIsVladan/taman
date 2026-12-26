@@ -1,5 +1,6 @@
 // Četiri koraka: odgovori žive u kartici pregledača, prijedlozi se računaju iz njih.
 import { vrhKuhinje } from '../3d/prostor.ts'
+import { snimi } from '../3d/snimi.ts'
 import { cjenovnik } from '../firma/cjenovnik.ts'
 import { oprema } from '../firma/uredjaji.ts'
 import { procitaj, zapisi } from '../kuhinja/link.ts'
@@ -556,32 +557,22 @@ function upisi(p: Prijedlog) {
 }
 /** Jedna skrivena 3D scena nacrta obje slike, pa se ugasi. */
 async function slike(p: Prijedlog[], kljuc: string) {
-  const { ima3d, napraviScenu } = await import('../3d/scena.ts')
-  if (!ima3d()) {
-    document.body.classList.add('bez3d')
-    return
-  }
-  const platno = el('canvas')
-  nadji('.iza').replaceChildren(platno)
-  const prvi = p[0]
-  if (!prvi) return
-  const S = await napraviScenu(platno, prvi.kuhinja, { mirno: true })
-  try {
-    for (const x of p) {
-      if (kljuc !== slozeno) return
-      if (x !== prvi) await S.postavi(x.kuhinja)
-      const a = kartica(x.vrsta)
-      const slika = nadji<HTMLImageElement>('img', a)
-      slika.src = S.slikaj({ w: 1280, h: 720 })
-      slika.alt = popuni(T.slika, { koji: r.malo(T[x.vrsta]) })
-      slika.hidden = false
-      nadji('.pred-sl', a).classList.remove('ceka')
-      await new Promise(requestAnimationFrame)
-    }
-  } finally {
-    S.kraj()
-    platno.remove()
-  }
+  const uspjelo = await snimi(
+    nadji('.iza'),
+    p.map((x) => ({
+      kuhinja: x.kuhinja,
+      gotovo(adresa) {
+        const a = kartica(x.vrsta)
+        const slika = nadji<HTMLImageElement>('img', a)
+        slika.src = adresa
+        slika.alt = popuni(T.slika, { koji: r.malo(T[x.vrsta]) })
+        slika.hidden = false
+        nadji('.pred-sl', a).classList.remove('ceka')
+      },
+    })),
+    () => kljuc === slozeno,
+  )
+  if (!uspjelo) document.body.classList.add('bez3d')
 }
 
 // ---------- početak ----------

@@ -1,6 +1,6 @@
 ---
 import { firma } from '../../firma/firma.ts'
-import { kuhinje, NIVO_OD } from '../../firma/kuhinje/index.ts'
+import { kuhinje } from '../../firma/kuhinje/index.ts'
 import { predlozi, TONOVI, ZA_KOGA } from '../../firma/predlozi.ts'
 import '../../izgled/stilovi/pocetna.css'
 import Stranica from '../../izgled/Stranica.astro'
@@ -55,7 +55,6 @@ const koraci = [
 ]
 ---
 <Stranica {j} naslov={t.sajt.naslov} klasa="poc">
-  <Fragment slot="od">{od(NIVO_OD.osnovna)}</Fragment>
   <main id="sadrzaj">
     <h1 class="skriv">{t.dno.puno}</h1>
 

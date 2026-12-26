@@ -130,7 +130,8 @@ export function crtajZid(k: Kuhinja, mjesto: Mjesto, o: OpcijeZida): CrtezZida {
       })
   }
   if (mjere) {
-    const y = Y - vrh * m - 10
+    // na ostrvu iznad ploče stoji ploča za kuvanje
+    const y = Y - vrh * m - 10 - (okv.ostrvo ? 0.03 * m : 0)
     s += oznaka('path', {
       d: `M${px(od)},${y}H${px(od + L)}M${px(od)},${y - 5}v10M${px(od + L)},${y - 5}v10`,
       class: 'kota',

@@ -1,12 +1,12 @@
 // Početna: uvod i metar, zid koji se povlači, rečenica i nastavak posljednje kuhinje.
 import { vrhKuhinje } from '../3d/prostor.ts'
 import { kuhinje } from '../firma/kuhinje/index.ts'
-import { materijali } from '../firma/materijali.ts'
 import { cijena } from '../kuhinja/cijena.ts'
 import { Istorija } from '../kuhinja/istorija.ts'
 import { zapisi } from '../kuhinja/link.ts'
 import type { Kuhinja } from '../kuhinja/model.ts'
 import { slozi } from '../kuhinja/raspored/oblici.ts'
+import { imeKuhinje } from '../nacrt/sadrzaj.ts'
 import { crtajZid } from '../nacrt/zid.ts'
 import { ostava, smanjeno } from '../ponasanje/ostava.ts'
 import { korakTipke, povuci } from '../ponasanje/povuci.ts'
@@ -90,9 +90,7 @@ nadji('[data-preskoci]').addEventListener('click', (e) => {
 const NE_SADA = 'ne-sada'
 const posljednja = Istorija.sacuvana(ostava())
 if (posljednja) {
-  const boja = materijali.find((m) => m.id === posljednja.izbor.boja)?.ime[j] ?? ''
-  const duzina = posljednja.nizovi.find((n) => n.mjesto !== 'ostrvo')?.duzina ?? 0
-  nadji('[data-posljednja]').textContent = [boja, b.metar(duzina)].filter(Boolean).join(', ')
+  nadji('[data-posljednja]').textContent = imeKuhinje(posljednja, j)
   nadji('[data-nastavi-veza]').hidden = false
   const traje = ostava('sessionStorage')
   const okvir = nadji('[data-nastavi]')

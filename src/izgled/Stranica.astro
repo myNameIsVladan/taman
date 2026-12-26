@@ -2,7 +2,10 @@
 // Okvir svake stranice: zaglavlje, meni, podnožje, jezik i podaci za dijeljenje.
 import { kontrast, tamnija } from '../firma/boja.ts'
 import { firma } from '../firma/firma.ts'
+import { NIVO_OD } from '../firma/kuhinje/index.ts'
+import { brojevi } from '../tekst/brojevi.ts'
 import { type Jezik, put, tekst } from '../tekst/index.ts'
+import { popuni } from '../tekst/recenice.ts'
 import { veza } from './strane.ts'
 import './tokeni.css'
 import './stilovi/pismo.css'
@@ -89,7 +92,7 @@ const naBoji = kontrast(firma.bojaLinije, '#FFFFFF') >= 4.5 ? '#fff' : 'var(--sl
       <footer class="sastavnica">
         <div><small>{t.dno.projekat}</small><b>{t.dno.puno}</b><small>{firma.ogledna && t.dno.ogledno} {privatnost && <a href={privatnost}>{t.dno.privatnost}</a>}</small></div>
         <div><small>{t.dno.razmjera}</small><b>{t.dno.premaZidu}</b></div>
-        <div><small>{t.dno.cijena}</small><b><slot name="od">—</slot></b></div>
+        <div><small>{t.dno.cijena}</small><b>{popuni(t.poc.od, { cijena: brojevi(j).evra(NIVO_OD.osnovna) })}</b></div>
         <a class="dug" href={put(j, 'napravite')}>{t.meni.napravite}</a>
       </footer>
     )}
